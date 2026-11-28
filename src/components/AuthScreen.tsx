@@ -162,7 +162,8 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
                 <input
                   type="text"
                   required
-                  value={name}
+                  autoComplete="name"
+              value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={lang === "vi" ? "Nguyễn Văn An" : "Alex Morgan"}
                   className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
@@ -176,6 +177,7 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
               </label>
               <input
                 type="email"
+              autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -191,6 +193,7 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
               <div className="relative mt-1">
                 <input
                   type={showPw ? "text" : "password"}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
                   required
                   minLength={6}
                   value={password}

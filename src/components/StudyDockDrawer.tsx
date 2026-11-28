@@ -5,6 +5,7 @@ import {
   BarChart2,
   Bookmark,
   BookMarked,
+  CalendarDays,
   Brain,
   CalendarSearch,
   ClipboardCheck,
@@ -79,6 +80,7 @@ export function StudyDockDrawer({
   onOpenTeamSlot,
   onOpenFreeGap,
   onOpenSavingsPass,
+  onOpenSprintEssay,
 }: {
   open: boolean;
   onClose: () => void;
@@ -109,6 +111,7 @@ export function StudyDockDrawer({
   onOpenTeamSlot: () => void;
   onOpenFreeGap: () => void;
   onOpenSavingsPass: () => void;
+  onOpenSprintEssay: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -162,6 +165,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "sprintessay",
+      cat: "exam",
+      title: "Lưới Ôn 14 Ngày, Soát Tiểu Luận & Chia Tiền Nhóm",
+      desc: "Lưới D-14 → D-1, phát hiện câu dài/từ lặp tiểu luận & rút gọn chuyển khoản nhóm",
+      icon: CalendarDays,
+      color: "text-cyan-600",
+      onClick: onOpenSprintEssay,
     },
     {
       id: "savingspass",

@@ -98,6 +98,7 @@ import { EveningCountdownTableModal } from "@/components/EveningCountdownTableMo
 import { TeamSlotReadinessUnitModal } from "@/components/TeamSlotReadinessUnitModal";
 import { FreeGapFeynmanHydrationModal } from "@/components/FreeGapFeynmanHydrationModal";
 import { SavingsPassSubmitModal } from "@/components/SavingsPassSubmitModal";
+import { SprintEssaySettlementModal } from "@/components/SprintEssaySettlementModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -402,6 +403,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [teamSlotOpen, setTeamSlotOpen] = useState(false);
   const [freeGapOpen, setFreeGapOpen] = useState(false);
   const [savingsPassOpen, setSavingsPassOpen] = useState(false);
+  const [sprintEssayOpen, setSprintEssayOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -673,6 +675,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setTeamSlotOpen(false);
         setFreeGapOpen(false);
         setSavingsPassOpen(false);
+        setSprintEssayOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -903,12 +906,17 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenTeamSlot={() => setTeamSlotOpen(true)}
         onOpenFreeGap={() => setFreeGapOpen(true)}
         onOpenSavingsPass={() => setSavingsPassOpen(true)}
+        onOpenSprintEssay={() => setSprintEssayOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <SprintEssaySettlementModal
+        open={sprintEssayOpen}
+        onClose={() => setSprintEssayOpen(false)}
       />
       <SavingsPassSubmitModal
         open={savingsPassOpen}

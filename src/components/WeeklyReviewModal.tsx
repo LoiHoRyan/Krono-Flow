@@ -1,7 +1,9 @@
 "use client";
 
+import { kfNotify } from "@/lib/notify";
+
 import { useMemo, useState } from "react";
-import {
+import { Copy,
   X,
   TrendingUp,
   Sparkles,
@@ -140,9 +142,24 @@ export function WeeklyReviewModal({
               Nhìn lại 7 ngày qua và khởi động tuần mới gọn gàng
             </p>
           </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                const doneCnt = todos.filter((t) => t.isCompleted).length;
+                const mins = sessions.filter((s) => s.status === "completed").reduce((a, b) => a + b.actualMinutes, 0);
+                const summary = `### Tổng kết tuần KronoFlow\n- Thời gian tập trung: **${mins} phút (${(mins / 60).toFixed(1)} giờ)**\n- Công việc đã hoàn thành: **${doneCnt}/${todos.length}**`;
+                navigator.clipboard?.writeText(summary).catch(() => {});
+                kfNotify("Đã sao chép tóm tắt tuần Markdown!");
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-semibold hover:border-[var(--accent)]"
+            >
+              <Copy className="h-3 w-3" /> Chép MD
+            </button>
           <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]">
             <X className="h-4 w-4" />
           </button>
+          </div>
         </div>
 
         <div className="mt-4 flex gap-1.5">
