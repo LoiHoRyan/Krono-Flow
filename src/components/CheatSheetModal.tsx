@@ -1,5 +1,7 @@
 "use client";
 
+import { kfNotify } from "@/lib/notify";
+
 import { useEffect, useState } from "react";
 import { Code2, Copy, Check, Plus, Trash2, Search, X } from "lucide-react";
 

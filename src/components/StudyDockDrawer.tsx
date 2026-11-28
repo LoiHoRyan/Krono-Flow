@@ -22,6 +22,7 @@ import {
   PenTool,
   PiggyBank,
   Presentation,
+  Repeat,
   Radar,
   Search,
   ShieldAlert,
@@ -83,6 +84,7 @@ export function StudyDockDrawer({
   onOpenSavingsPass,
   onOpenSprintEssay,
   onOpenEnergyCurve,
+  onOpenSpacedDaily,
 }: {
   open: boolean;
   onClose: () => void;
@@ -115,6 +117,7 @@ export function StudyDockDrawer({
   onOpenSavingsPass: () => void;
   onOpenSprintEssay: () => void;
   onOpenEnergyCurve: () => void;
+  onOpenSpacedDaily: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -168,6 +171,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "spaceddaily",
+      cat: "exam",
+      title: "Ôn Lặp 1-3-7-14-30, Hạn Mức Ngày & Phím Tắt SV",
+      desc: "Lịch ôn ngắt quãng 5 mốc, tính tiền tiêu an toàn mỗi ngày & phím tắt Word/Excel/VS Code",
+      icon: Repeat,
+      color: "text-emerald-600",
+      onClick: onOpenSpacedDaily,
     },
     {
       id: "energycurve",

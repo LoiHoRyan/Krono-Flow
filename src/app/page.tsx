@@ -100,6 +100,7 @@ import { FreeGapFeynmanHydrationModal } from "@/components/FreeGapFeynmanHydrati
 import { SavingsPassSubmitModal } from "@/components/SavingsPassSubmitModal";
 import { SprintEssaySettlementModal } from "@/components/SprintEssaySettlementModal";
 import { EnergyCurvePackingModal } from "@/components/EnergyCurvePackingModal";
+import { SpacedDailyShortcutModal } from "@/components/SpacedDailyShortcutModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -406,6 +407,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [savingsPassOpen, setSavingsPassOpen] = useState(false);
   const [sprintEssayOpen, setSprintEssayOpen] = useState(false);
   const [energyCurveOpen, setEnergyCurveOpen] = useState(false);
+  const [spacedDailyOpen, setSpacedDailyOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -679,6 +681,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setSavingsPassOpen(false);
         setSprintEssayOpen(false);
         setEnergyCurveOpen(false);
+        setSpacedDailyOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -911,12 +914,17 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenSavingsPass={() => setSavingsPassOpen(true)}
         onOpenSprintEssay={() => setSprintEssayOpen(true)}
         onOpenEnergyCurve={() => setEnergyCurveOpen(true)}
+        onOpenSpacedDaily={() => setSpacedDailyOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <SpacedDailyShortcutModal
+        open={spacedDailyOpen}
+        onClose={() => setSpacedDailyOpen(false)}
       />
       <EnergyCurvePackingModal
         open={energyCurveOpen}
