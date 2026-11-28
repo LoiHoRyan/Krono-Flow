@@ -97,6 +97,7 @@ import { PaceBulkDecisionModal } from "@/components/PaceBulkDecisionModal";
 import { EveningCountdownTableModal } from "@/components/EveningCountdownTableModal";
 import { TeamSlotReadinessUnitModal } from "@/components/TeamSlotReadinessUnitModal";
 import { FreeGapFeynmanHydrationModal } from "@/components/FreeGapFeynmanHydrationModal";
+import { SavingsPassSubmitModal } from "@/components/SavingsPassSubmitModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -400,6 +401,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [eveningTableOpen, setEveningTableOpen] = useState(false);
   const [teamSlotOpen, setTeamSlotOpen] = useState(false);
   const [freeGapOpen, setFreeGapOpen] = useState(false);
+  const [savingsPassOpen, setSavingsPassOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -670,6 +672,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setEveningTableOpen(false);
         setTeamSlotOpen(false);
         setFreeGapOpen(false);
+        setSavingsPassOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -899,12 +902,17 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenEveningTable={() => setEveningTableOpen(true)}
         onOpenTeamSlot={() => setTeamSlotOpen(true)}
         onOpenFreeGap={() => setFreeGapOpen(true)}
+        onOpenSavingsPass={() => setSavingsPassOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <SavingsPassSubmitModal
+        open={savingsPassOpen}
+        onClose={() => setSavingsPassOpen(false)}
       />
       <FreeGapFeynmanHydrationModal
         open={freeGapOpen}
@@ -1870,6 +1878,24 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               <button type="button" onClick={() => setCmdOpen(false)}>
                 <X className="h-4 w-4 text-[var(--text-muted)]" />
               </button>
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1 text-[10px]">
+              {[
+                { lbl: "> music", run: () => { setMediaOpen(true); setCmdOpen(false); } },
+                { lbl: "> focus", run: () => { setTab("focus"); setCmdOpen(false); } },
+                { lbl: "> dock", run: () => { setDockOpen(true); setCmdOpen(false); } },
+                { lbl: "> ai", run: () => { setAiOpen(true); setCmdOpen(false); } },
+                { lbl: "> backup", run: () => { handleExportBackup(); setCmdOpen(false); } },
+              ].map((ch) => (
+                <button
+                  key={ch.lbl}
+                  type="button"
+                  onClick={ch.run}
+                  className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono font-semibold text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  {ch.lbl}
+                </button>
+              ))}
             </div>
             <input
               type="text"

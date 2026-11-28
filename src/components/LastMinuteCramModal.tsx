@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Flame, Printer, X, Pin, AlertTriangle, Code2 } from "lucide-react";
+import { Flame, Printer, X, Pin, AlertTriangle, Code2, Search } from "lucide-react";
 import type { NoteRecord, MistakeRecord } from "./NotesFlashcardsPanel";
-import { formatDuration } from "@/lib/utils";
+import { formatDuration, normalizeVi } from "@/lib/utils";
 
 export function LastMinuteCramModal({
   open,
@@ -17,11 +17,13 @@ export function LastMinuteCramModal({
   onClose: () => void;
 }) {
   const [secsLeft, setSecsLeft] = useState(15 * 60);
+  const [query, setQuery] = useState("");
   const [snippets, setSnippets] = useState<{ id: string; title: string; body: string }[]>([]);
 
   useEffect(() => {
     if (!open) return;
     setSecsLeft(15 * 60);
+    setQuery("");
     try {
       const raw = localStorage.getItem("kronoflow-cheatsheets");
       if (raw) setSnippets(JSON.parse(raw));
@@ -34,8 +36,16 @@ export function LastMinuteCramModal({
 
   if (!open) return null;
 
-  const pinnedNotes = notes.filter((n) => n.pinned);
-  const activeMistakes = mistakes.filter((m) => !m.resolved).slice(0, 8);
+  const q = normalizeVi(query.trim());
+  const pinnedNotes = notes.filter(
+    (n) => n.pinned && (!q || normalizeVi(`${n.title} ${n.content}`).includes(q))
+  );
+  const activeMistakes = mistakes
+    .filter((m) => !m.resolved && (!q || normalizeVi(`${m.question} ${m.solution}`).includes(q)))
+    .slice(0, 12);
+  const filteredSnippets = snippets.filter(
+    (sn) => !q || normalizeVi(`${sn.title} ${sn.body}`).includes(q)
+  );
 
   return (
     <div
@@ -79,13 +89,33 @@ export function LastMinuteCramModal({
           </div>
         </div>
 
+        {/* Instant Search Filter */}
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5">
+          <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Lọc nhanh ghi chú, lỗi sai hoặc công thức theo từ khóa..."
+            className="flex-1 bg-transparent text-xs outline-none placeholder:text-[var(--text-muted)]"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
         <div className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1 text-xs">
           <div>
             <h4 className="mb-2 flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
               <Pin className="h-3.5 w-3.5" /> Ghi chú đã ghim ({pinnedNotes.length})
             </h4>
             {pinnedNotes.length === 0 ? (
-              <p className="text-[var(--text-muted)]">Chưa có ghi chú nào được ghim.</p>
+              <p className="text-[var(--text-muted)]">Không có ghi chú đã ghim nào khớp bộ lọc.</p>
             ) : (
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {pinnedNotes.map((n) => (
@@ -108,7 +138,7 @@ export function LastMinuteCramModal({
               <AlertTriangle className="h-3.5 w-3.5" /> Lỗi sai cần tránh ({activeMistakes.length})
             </h4>
             {activeMistakes.length === 0 ? (
-              <p className="text-[var(--text-muted)]">Tuyệt vời! Bạn không còn lỗi sai tồn đọng.</p>
+              <p className="text-[var(--text-muted)]">Không còn lỗi sai tồn đọng nào khớp bộ lọc.</p>
             ) : (
               <div className="space-y-2">
                 {activeMistakes.map((m) => (
@@ -126,13 +156,13 @@ export function LastMinuteCramModal({
             )}
           </div>
 
-          {snippets.length > 0 && (
+          {filteredSnippets.length > 0 && (
             <div>
               <h4 className="mb-2 flex items-center gap-1.5 font-semibold text-[var(--accent)]">
-                <Code2 className="h-3.5 w-3.5" /> Công thức & Ghi nhớ nhanh ({snippets.length})
+                <Code2 className="h-3.5 w-3.5" /> Công thức & Ghi nhớ nhanh ({filteredSnippets.length})
               </h4>
               <div className="grid gap-2 sm:grid-cols-2">
-                {snippets.slice(0, 6).map((sn) => (
+                {filteredSnippets.slice(0, 8).map((sn) => (
                   <div
                     key={sn.id}
                     className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3"

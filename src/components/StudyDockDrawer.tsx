@@ -19,6 +19,7 @@ import {
   Monitor,
   Music2,
   PenTool,
+  PiggyBank,
   Presentation,
   Radar,
   Search,
@@ -77,6 +78,7 @@ export function StudyDockDrawer({
   onOpenEveningTable,
   onOpenTeamSlot,
   onOpenFreeGap,
+  onOpenSavingsPass,
 }: {
   open: boolean;
   onClose: () => void;
@@ -106,12 +108,14 @@ export function StudyDockDrawer({
   onOpenEveningTable: () => void;
   onOpenTeamSlot: () => void;
   onOpenFreeGap: () => void;
+  onOpenSavingsPass: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<DockCategory>("all");
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [compactGrid, setCompactGrid] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -158,6 +162,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "savingspass",
+      cat: "life",
+      title: "Quỹ Dự Phòng, Tạo Mật Khẩu & Soát Nộp Bài",
+      desc: "Lộ trình tiết kiệm sinh viên, tạo mật khẩu an toàn cục bộ & checklist 8 bước nộp bài",
+      icon: PiggyBank,
+      color: "text-pink-600",
+      onClick: onOpenSavingsPass,
     },
     {
       id: "freegap",
@@ -481,6 +494,18 @@ export function StudyDockDrawer({
               placeholder="Tìm công cụ (VD: email, vẽ, nhạc, gpa, rubric)..."
               className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setSelectedIdx(0);
+                }}
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
           <div className="flex gap-1 text-[11px] font-medium">
             {(
@@ -504,6 +529,14 @@ export function StudyDockDrawer({
                 {lbl} ({catCounts[k]})
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setCompactGrid((v) => !v)}
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[var(--text-secondary)] hover:border-[var(--accent)]"
+              title="Đổi kiểu hiển thị 2 cột chi tiết / 3 cột gọn"
+            >
+              {compactGrid ? "3 cột" : "2 cột"}
+            </button>
           </div>
         </div>
 
@@ -525,7 +558,7 @@ export function StudyDockDrawer({
           </div>
         )}
 
-        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+        <div className={`mt-3 grid gap-2 ${compactGrid ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           {filteredActions.length === 0 ? (
             <p className="col-span-2 py-6 text-center text-xs text-[var(--text-muted)]">
               Không tìm thấy công cụ nào khớp với &quot;{query}&quot;.
