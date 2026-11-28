@@ -14,7 +14,7 @@ import {
   Tag,
   Download,
 } from "lucide-react";
-import { cn, getLocalDateIso } from "@/lib/utils";
+import { cn, getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
 import { playUiTick } from "@/lib/ui-sounds";
 import type { SubjectOption } from "./PomodoroTimer";
 
@@ -588,7 +588,7 @@ export function HabitsVaultPanel({
                   >
                     <div className="min-w-0">
                       <a
-                        href={r.url}
+                        href={ensureExternalUrl(r.url)}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"

@@ -95,6 +95,7 @@ import { DeadlineRadarExamSimModal } from "@/components/DeadlineRadarExamSimModa
 import { GroupCpaSnippetModal } from "@/components/GroupCpaSnippetModal";
 import { PaceBulkDecisionModal } from "@/components/PaceBulkDecisionModal";
 import { EveningCountdownTableModal } from "@/components/EveningCountdownTableModal";
+import { TeamSlotReadinessUnitModal } from "@/components/TeamSlotReadinessUnitModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -396,6 +397,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [groupCpaOpen, setGroupCpaOpen] = useState(false);
   const [paceBulkOpen, setPaceBulkOpen] = useState(false);
   const [eveningTableOpen, setEveningTableOpen] = useState(false);
+  const [teamSlotOpen, setTeamSlotOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -664,6 +666,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setGroupCpaOpen(false);
         setPaceBulkOpen(false);
         setEveningTableOpen(false);
+        setTeamSlotOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -891,12 +894,17 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenGroupCpa={() => setGroupCpaOpen(true)}
         onOpenPaceBulk={() => setPaceBulkOpen(true)}
         onOpenEveningTable={() => setEveningTableOpen(true)}
+        onOpenTeamSlot={() => setTeamSlotOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <TeamSlotReadinessUnitModal
+        open={teamSlotOpen}
+        onClose={() => setTeamSlotOpen(false)}
       />
       <EveningCountdownTableModal
         open={eveningTableOpen}

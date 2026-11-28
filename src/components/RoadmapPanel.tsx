@@ -1,6 +1,6 @@
 "use client";
 
-import { kfConfirm } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { useState } from "react";
 import { CheckCircle2, Circle, Clock, Download, Map, Plus, Sparkles, Trash2, Upload,
@@ -85,6 +85,7 @@ export function RoadmapPanel({
   const handleDeleteRoadmap = async (id: string, rmTitle: string) => {
     if (!(await kfConfirm(`Bạn có chắc muốn xóa lộ trình "${rmTitle}" không?`))) return;
     await fetch(`/api/roadmaps/${id}`, { method: "DELETE" });
+    kfNotify(`Đã xóa lộ trình "${rmTitle}".`);
     onRefresh();
   };
 

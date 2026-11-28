@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso } from "@/lib/utils";
+import { getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
 
 import { kfNotify } from "@/lib/notify";
 
@@ -283,7 +283,7 @@ export function QuickPortalAndDailyModal({
                   className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2.5"
                 >
                   <a
-                    href={pl.url}
+                    href={ensureExternalUrl(pl.url)}
                     target="_blank"
                     rel="noreferrer"
                     className="flex min-w-0 flex-1 items-center gap-2 hover:text-[var(--accent)]"

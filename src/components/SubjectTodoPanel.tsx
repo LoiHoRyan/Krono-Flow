@@ -24,7 +24,7 @@ import {
   Link2,
   Download,
 } from "lucide-react";
-import { cn, normalizeVi, getLocalDateIso } from "@/lib/utils";
+import { cn, normalizeVi, getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
 import type { SessionLogItem } from "./PomodoroTimer";
 import type { NoteRecord, FlashcardRecord } from "./NotesFlashcardsPanel";
 import type { ExamRecord } from "./DashboardBento";
@@ -1123,7 +1123,7 @@ export function SubjectTodoPanel({
                         </span>
                         {todoLinks[todo.id] ? (
                           <a
-                            href={todoLinks[todo.id]}
+                            href={ensureExternalUrl(todoLinks[todo.id] ?? '')}
                             target="_blank"
                             rel="noreferrer"
                             title="Mở tài liệu đính kèm"

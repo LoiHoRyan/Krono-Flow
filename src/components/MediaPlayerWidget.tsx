@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso } from "@/lib/utils";
+import { getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
 
 import { kfNotify } from "@/lib/notify";
 
@@ -957,7 +957,7 @@ export function MediaPlayerWidget({
                     </>
                   )}
                   <a
-                    href={activeLink.url}
+                    href={ensureExternalUrl(activeLink.url)}
                     target="_blank"
                     rel="noreferrer"
                     className="rounded p-1 text-[var(--text-muted)] hover:text-[var(--accent)]"

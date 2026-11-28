@@ -26,3 +26,11 @@ export function getLocalDateIso(date: Date = new Date()): string {
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
+
+export function ensureExternalUrl(raw: string): string {
+  const s = (raw ?? "").trim();
+  if (!s) return "#";
+  if (/^(javascript|data|vbscript):/i.test(s)) return "#";
+  if (/^https?:\/\//i.test(s)) return s;
+  return `https://${s}`;
+}

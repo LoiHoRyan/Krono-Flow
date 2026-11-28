@@ -5,6 +5,7 @@ import {
   BarChart2,
   Bookmark,
   BookMarked,
+  CalendarSearch,
   ClipboardCheck,
   Coffee,
   Compass,
@@ -73,6 +74,7 @@ export function StudyDockDrawer({
   onOpenGroupCpa,
   onOpenPaceBulk,
   onOpenEveningTable,
+  onOpenTeamSlot,
 }: {
   open: boolean;
   onClose: () => void;
@@ -100,6 +102,7 @@ export function StudyDockDrawer({
   onOpenGroupCpa: () => void;
   onOpenPaceBulk: () => void;
   onOpenEveningTable: () => void;
+  onOpenTeamSlot: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -152,6 +155,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "teamslot",
+      cat: "life",
+      title: "Tìm Giờ Họp Nhóm, Sẵn sàng Thi & Đổi Đơn vị",
+      desc: "Chốt lịch rảnh chung cả nhóm, chấm điểm sẵn sàng trước thi & quy đổi đơn vị",
+      icon: CalendarSearch,
+      color: "text-emerald-600",
+      onClick: onOpenTeamSlot,
     },
     {
       id: "eveningtable",
