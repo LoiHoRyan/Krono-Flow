@@ -28,6 +28,7 @@ import {
   Sparkles,
   Star,
   StickyNote,
+  Sun,
   Table2,
   Timer,
   Users,
@@ -39,7 +40,7 @@ import {
 const PINS_KEY = "kronoflow-dock-pins-v1";
 const RECENT_KEY = "kronoflow-dock-recent-v1";
 
-type DockCategory = "all" | "exam" | "tech" | "life";
+type DockCategory = "all" | "pinned" | "exam" | "tech" | "life";
 
 function normVi(s: string): string {
   return s
@@ -81,6 +82,7 @@ export function StudyDockDrawer({
   onOpenFreeGap,
   onOpenSavingsPass,
   onOpenSprintEssay,
+  onOpenEnergyCurve,
 }: {
   open: boolean;
   onClose: () => void;
@@ -112,6 +114,7 @@ export function StudyDockDrawer({
   onOpenFreeGap: () => void;
   onOpenSavingsPass: () => void;
   onOpenSprintEssay: () => void;
+  onOpenEnergyCurve: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -150,7 +153,7 @@ export function StudyDockDrawer({
 
   const actions: {
     id: string;
-    cat: Exclude<DockCategory, "all">;
+    cat: Exclude<DockCategory, "all" | "pinned">;
     title: string;
     desc: string;
     icon: typeof Search;
@@ -165,6 +168,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "energycurve",
+      cat: "life",
+      title: "Nhịp Sinh Học, Điểm Cộng/Curve & Hành Lý",
+      desc: "Xếp lịch học theo giờ tỉnh táo nhất, ước lượng điểm cộng/curve & checklist đi xa",
+      icon: Sun,
+      color: "text-amber-500",
+      onClick: onOpenEnergyCurve,
     },
     {
       id: "sprintessay",
@@ -414,7 +426,8 @@ export function StudyDockDrawer({
   const qNorm = normVi(query.trim());
   const filteredActions = actions
     .filter((a) => {
-      if (category !== "all" && a.cat !== category) return false;
+      if (category === "pinned" && !pinned.includes(a.id)) return false;
+      if (category !== "all" && category !== "pinned" && a.cat !== category) return false;
       if (qNorm && !normVi(`${a.title} ${a.desc}`).includes(qNorm)) return false;
       return true;
     })
@@ -442,6 +455,7 @@ export function StudyDockDrawer({
 
   const catCounts: Record<DockCategory, number> = {
     all: actions.length,
+    pinned: actions.filter((a) => pinned.includes(a.id)).length,
     exam: actions.filter((a) => a.cat === "exam").length,
     tech: actions.filter((a) => a.cat === "tech").length,
     life: actions.filter((a) => a.cat === "life").length,
@@ -523,6 +537,7 @@ export function StudyDockDrawer({
             {(
               [
                 ["all", "Tất cả"],
+                ["pinned", "Đã ghim ⭐"],
                 ["exam", "Ôn thi"],
                 ["tech", "Kỹ thuật"],
                 ["life", "Đời sống"],

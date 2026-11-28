@@ -1074,6 +1074,7 @@ export function MediaPlayerWidget({
                 }}
                 className="flex gap-1.5"
               >
+                <div className="relative flex flex-1 items-center">
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -1084,8 +1085,22 @@ export function MediaPlayerWidget({
                       ? "Tìm danh sách phát YouTube..."
                       : "Nhập từ khóa để tìm trên nền tảng..."
                   }
-                  className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 pl-3 pr-7 text-xs outline-none focus:border-[var(--accent)]"
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSearchHits([]);
+                    }}
+                    title="Xóa từ khóa"
+                    className="absolute right-2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                </div>
                 <button
                   type="submit"
                   disabled={searching}

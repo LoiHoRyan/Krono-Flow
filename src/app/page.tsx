@@ -99,6 +99,7 @@ import { TeamSlotReadinessUnitModal } from "@/components/TeamSlotReadinessUnitMo
 import { FreeGapFeynmanHydrationModal } from "@/components/FreeGapFeynmanHydrationModal";
 import { SavingsPassSubmitModal } from "@/components/SavingsPassSubmitModal";
 import { SprintEssaySettlementModal } from "@/components/SprintEssaySettlementModal";
+import { EnergyCurvePackingModal } from "@/components/EnergyCurvePackingModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -404,6 +405,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [freeGapOpen, setFreeGapOpen] = useState(false);
   const [savingsPassOpen, setSavingsPassOpen] = useState(false);
   const [sprintEssayOpen, setSprintEssayOpen] = useState(false);
+  const [energyCurveOpen, setEnergyCurveOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -676,6 +678,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setFreeGapOpen(false);
         setSavingsPassOpen(false);
         setSprintEssayOpen(false);
+        setEnergyCurveOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -907,12 +910,17 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenFreeGap={() => setFreeGapOpen(true)}
         onOpenSavingsPass={() => setSavingsPassOpen(true)}
         onOpenSprintEssay={() => setSprintEssayOpen(true)}
+        onOpenEnergyCurve={() => setEnergyCurveOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <EnergyCurvePackingModal
+        open={energyCurveOpen}
+        onClose={() => setEnergyCurveOpen(false)}
       />
       <SprintEssaySettlementModal
         open={sprintEssayOpen}
