@@ -1,5 +1,7 @@
 "use client";
 
+import { kfNotify } from "@/lib/notify";
+
 import { getLocalDateIso } from "@/lib/utils";
 
 import { useState, useEffect } from "react";
@@ -78,12 +80,17 @@ export function ExpensesPanel({
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+    const parsedAmt = Number(amount);
+    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) {
+      kfNotify("Số tiền phải lớn hơn 0.", "warn");
+      return;
+    }
     const res = await fetch("/api/expenses", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: title.trim(),
-        amount: Number(amount),
+        amount: parsedAmt,
         category,
         spentDate,
       }),
@@ -111,6 +118,7 @@ export function ExpensesPanel({
 
   const handleDelete = async (id: string) => {
     await fetch(`/api/expenses/${id}`, { method: "DELETE" });
+    kfNotify("Đã xóa khoản chi tiêu.");
     onRefresh();
   };
 

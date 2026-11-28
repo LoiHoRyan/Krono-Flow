@@ -1,30 +1,75 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { NotebookPen, Trash2, X } from "lucide-react";
+import { Copy, NotebookPen, Save, Trash2, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { kfNotify } from "@/lib/notify";
+import { getLocalDateIso } from "@/lib/utils";
 
 export function QuickScratchpad({
   open,
   onClose,
+  onRefresh,
 }: {
   open: boolean;
   onClose: () => void;
+  onRefresh?: () => void;
 }) {
   const { lang } = useLang();
   const [text, setText] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("kronoflow-scratchpad");
-    if (saved) setText(saved);
+    try {
+      const saved = localStorage.getItem("kronoflow-scratchpad");
+      if (saved) setText(saved);
+    } catch {
+      // ignore
+    }
   }, []);
 
   const handleChange = (val: string) => {
     setText(val);
-    localStorage.setItem("kronoflow-scratchpad", val);
+    try {
+      localStorage.setItem("kronoflow-scratchpad", val);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCopy = () => {
+    if (!text.trim()) return;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    kfNotify(lang === "vi" ? "Đã sao chép nội dung giấy nháp!" : "Copied scratchpad!");
+  };
+
+  const handleSaveToNotes = async () => {
+    const content = text.trim();
+    if (!content) return;
+    setSaving(true);
+    try {
+      const firstLine = content.split("\n")[0]?.slice(0, 48).trim() || `Ghi chú nháp ${getLocalDateIso()}`;
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: firstLine, content }),
+      });
+      if (res.ok) {
+        kfNotify(lang === "vi" ? "Đã lưu giấy nháp thành Ghi chú mới!" : "Saved scratchpad to Notes!");
+        onRefresh?.();
+      } else {
+        kfNotify(lang === "vi" ? "Không thể lưu ghi chú lúc này." : "Failed to save note.", "warn");
+      }
+    } catch {
+      kfNotify(lang === "vi" ? "Lỗi kết nối khi lưu ghi chú." : "Network error.", "warn");
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (!open) return null;
+
+  const words = text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0;
 
   return (
     <div
@@ -42,7 +87,16 @@ export function QuickScratchpad({
               {lang === "vi" ? "Giấy nháp nhanh (Scratchpad)" : "Quick Scratchpad"}
             </h3>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleCopy}
+              disabled={!text.trim()}
+              title={lang === "vi" ? "Sao chép nhanh" : "Copy"}
+              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] disabled:opacity-40"
+            >
+              <Copy className="h-4 w-4" />
+            </button>
             <button
               type="button"
               onClick={() => handleChange("")}
@@ -63,8 +117,8 @@ export function QuickScratchpad({
 
         <p className="mt-2 text-xs text-[var(--text-muted)]">
           {lang === "vi"
-            ? "Tự động lưu tức thì khi bạn gõ — tiện ghi công thức hoặc ý tưởng lúc đang học."
-            : "Auto-saved locally as you type — jot down formulas or ideas without leaving your tab."}
+            ? "Tự động lưu tức thì khi bạn gõ — có thể đẩy thẳng vào kho Ghi chú PostgreSQL bất cứ lúc nào."
+            : "Auto-saved locally as you type — push straight into PostgreSQL Notes anytime."}
         </p>
 
         <textarea
@@ -78,6 +132,21 @@ export function QuickScratchpad({
           }
           className="mt-3 flex-1 resize-none rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 text-sm leading-relaxed text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
         />
+
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+            {words} từ · {text.length} ký tự
+          </span>
+          <button
+            type="button"
+            disabled={saving || !text.trim()}
+            onClick={() => void handleSaveToNotes()}
+            className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold disabled:opacity-50"
+          >
+            <Save className="h-3.5 w-3.5" />
+            {saving ? "Đang lưu..." : lang === "vi" ? "Lưu thành Ghi chú" : "Save to Notes"}
+          </button>
+        </div>
       </aside>
     </div>
   );

@@ -96,6 +96,7 @@ import { GroupCpaSnippetModal } from "@/components/GroupCpaSnippetModal";
 import { PaceBulkDecisionModal } from "@/components/PaceBulkDecisionModal";
 import { EveningCountdownTableModal } from "@/components/EveningCountdownTableModal";
 import { TeamSlotReadinessUnitModal } from "@/components/TeamSlotReadinessUnitModal";
+import { FreeGapFeynmanHydrationModal } from "@/components/FreeGapFeynmanHydrationModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -398,6 +399,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [paceBulkOpen, setPaceBulkOpen] = useState(false);
   const [eveningTableOpen, setEveningTableOpen] = useState(false);
   const [teamSlotOpen, setTeamSlotOpen] = useState(false);
+  const [freeGapOpen, setFreeGapOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -667,6 +669,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setPaceBulkOpen(false);
         setEveningTableOpen(false);
         setTeamSlotOpen(false);
+        setFreeGapOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -811,7 +814,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     <div className="relative min-h-screen lg:flex" style={bgStyle}>
       <TopFocusBar />
       <ConfettiBurst triggerKey={confettiKey} />
-      <QuickScratchpad open={padOpen} onClose={() => setPadOpen(false)} />
+      <QuickScratchpad open={padOpen} onClose={() => setPadOpen(false)} onRefresh={props.onRefresh} />
       <ShortcutsModal
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
@@ -895,12 +898,19 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenPaceBulk={() => setPaceBulkOpen(true)}
         onOpenEveningTable={() => setEveningTableOpen(true)}
         onOpenTeamSlot={() => setTeamSlotOpen(true)}
+        onOpenFreeGap={() => setFreeGapOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <FreeGapFeynmanHydrationModal
+        open={freeGapOpen}
+        onClose={() => setFreeGapOpen(false)}
+        slots={props.slots}
+        onRefresh={props.onRefresh}
       />
       <TeamSlotReadinessUnitModal
         open={teamSlotOpen}

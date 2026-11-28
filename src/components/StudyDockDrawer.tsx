@@ -5,6 +5,7 @@ import {
   BarChart2,
   Bookmark,
   BookMarked,
+  Brain,
   CalendarSearch,
   ClipboardCheck,
   Coffee,
@@ -75,6 +76,7 @@ export function StudyDockDrawer({
   onOpenPaceBulk,
   onOpenEveningTable,
   onOpenTeamSlot,
+  onOpenFreeGap,
 }: {
   open: boolean;
   onClose: () => void;
@@ -103,6 +105,7 @@ export function StudyDockDrawer({
   onOpenPaceBulk: () => void;
   onOpenEveningTable: () => void;
   onOpenTeamSlot: () => void;
+  onOpenFreeGap: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -155,6 +158,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "freegap",
+      cat: "exam",
+      title: "Giờ trống TKB, Ôn Feynman 4 Bước & Uống nước",
+      desc: "Quét khoảng trống tự học từ TKB, tự giảng Feynman lưu Ghi chú & đếm ly nước",
+      icon: Brain,
+      color: "text-sky-500",
+      onClick: onOpenFreeGap,
     },
     {
       id: "teamslot",
