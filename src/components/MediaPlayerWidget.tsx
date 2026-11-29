@@ -110,7 +110,7 @@ function parseMediaLink(raw: string, loopOne: boolean): ParsedEmbed {
 
   const ytPlaylist = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
   const ytVideo =
-    url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/) ??
+    url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/live\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/) ??
     null;
 
   if (ytVideo && ytVideo[1]) {

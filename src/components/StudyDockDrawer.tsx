@@ -26,6 +26,7 @@ import {
   PiggyBank,
   Presentation,
   Repeat,
+  Rocket,
   Radar,
   Search,
   ShieldAlert,
@@ -91,6 +92,7 @@ export function StudyDockDrawer({
   onOpenPartTimeText,
   onOpenInstallmentEmail,
   onOpenStarPeer,
+  onOpenBacklogStats,
 }: {
   open: boolean;
   onClose: () => void;
@@ -127,6 +129,7 @@ export function StudyDockDrawer({
   onOpenPartTimeText: () => void;
   onOpenInstallmentEmail: () => void;
   onOpenStarPeer: () => void;
+  onOpenBacklogStats: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -181,6 +184,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "backlogstats",
+      cat: "exam",
+      title: "Học Bù, Thống Kê Nhanh & Đề Xuất Đồ Án",
+      desc: "Chia chỉ tiêu xóa nợ bài tập, tính Mean/Median/StdDev & tạo bản pitch 1 trang",
+      icon: Rocket,
+      color: "text-indigo-500",
+      onClick: onOpenBacklogStats,
     },
     {
       id: "starpeer",
