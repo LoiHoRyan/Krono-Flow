@@ -1,5 +1,7 @@
 "use client";
 
+import { kfNotify } from "@/lib/notify";
+
 import { useEffect, useState } from "react";
 import {
   Calendar as CalendarIcon,
@@ -164,19 +166,26 @@ export function SmartCalendar({
   const handleQuickAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickTitle.trim()) return;
-    const res = await fetch("/api/timeblocks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        blockDate: selectedDay,
-        startTime: quickStart,
-        endTime: quickEnd,
-        title: quickTitle.trim(),
-      }),
-    });
-    if (res.ok) {
-      setQuickTitle("");
-      onRefresh();
+    try {
+      const res = await fetch("/api/timeblocks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          blockDate: selectedDay,
+          startTime: quickStart,
+          endTime: quickEnd,
+          title: quickTitle.trim(),
+        }),
+      });
+      if (res.ok) {
+        setQuickTitle("");
+        kfNotify("Đã thêm khung giờ vào Lịch!");
+        onRefresh();
+      } else {
+        kfNotify("Không thể thêm khung giờ lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm khung giờ.", "warn");
     }
   };
 

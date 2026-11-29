@@ -1,5 +1,7 @@
 "use client";
 
+import { kfConfirm, kfNotify } from "@/lib/notify";
+
 import { useEffect, useState } from "react";
 import {
   Check,
@@ -223,8 +225,18 @@ export function HabitsVaultPanel({
   };
 
   const deleteBook = async (id: string) => {
-    await fetch(`/api/books/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa cuốn sách này khỏi Kệ sách không?"))) return;
+    try {
+      const res = await fetch(`/api/books/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa sách khỏi Kệ sách.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa sách lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa sách.", "warn");
+    }
   };
 
   // 7 ngày gần nhất cho Habit Grid
@@ -270,8 +282,18 @@ export function HabitsVaultPanel({
   };
 
   const deleteHabit = async (id: string) => {
-    await fetch(`/api/habits/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Xóa thói quen này sẽ mất toàn bộ lịch sử streak. Bạn chắc chắn chứ?"))) return;
+    try {
+      const res = await fetch(`/api/habits/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa thói quen.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa thói quen lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa thói quen.", "warn");
+    }
   };
 
   const handleAddResource = async (e: React.FormEvent) => {
@@ -298,8 +320,18 @@ export function HabitsVaultPanel({
   };
 
   const deleteResource = async (id: string) => {
-    await fetch(`/api/resources/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa tài liệu này khỏi Kho lưu trữ không?"))) return;
+    try {
+      const res = await fetch(`/api/resources/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa tài liệu.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa tài liệu lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa tài liệu.", "warn");
+    }
   };
 
   const handleSaveReflection = async (e: React.FormEvent) => {

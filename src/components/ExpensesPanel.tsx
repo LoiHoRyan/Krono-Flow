@@ -1,6 +1,6 @@
 "use client";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { getLocalDateIso } from "@/lib/utils";
 
@@ -117,12 +117,21 @@ export function ExpensesPanel({
   };
 
   const handleDelete = async (id: string) => {
-    await fetch(`/api/expenses/${id}`, { method: "DELETE" });
-    kfNotify("Đã xóa khoản chi tiêu.");
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa khoản chi tiêu này không?"))) return;
+    try {
+      const res = await fetch(`/api/expenses/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa khoản chi tiêu.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa khoản chi tiêu lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa khoản chi tiêu.", "warn");
+    }
   };
 
-  const [selectedMonth, setSelectedMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [selectedMonth, setSelectedMonth] = useState(() => getLocalDateIso().slice(0, 7));
   const prevMonthPrefix = (() => {
     const [y, m] = selectedMonth.split("-").map(Number);
     const d = new Date((y ?? 2026), (m ?? 1) - 2, 1);

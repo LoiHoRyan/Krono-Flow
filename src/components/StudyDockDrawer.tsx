@@ -102,6 +102,7 @@ export function StudyDockDrawer({
   onOpenScholarshipPalette,
   onOpenCreditAttendance,
   onOpenFileNamer,
+  onOpenCitationBudget,
 }: {
   open: boolean;
   onClose: () => void;
@@ -144,6 +145,7 @@ export function StudyDockDrawer({
   onOpenScholarshipPalette: () => void;
   onOpenCreditAttendance: () => void;
   onOpenFileNamer: () => void;
+  onOpenCitationBudget: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -198,6 +200,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "citation-budget-thesis",
+      cat: "exam",
+      title: "Trích Dẫn APA/IEEE, Hạn Mức Ngày & Soát Đồ Án",
+      desc: "Tạo trích dẫn APA 7 / IEEE chuẩn, chia hạn mức chi tiêu sinh viên mỗi ngày & 12 bước soát đồ án.",
+      icon: BookMarked,
+      color: "text-amber-500",
+      onClick: onOpenCitationBudget,
     },
     {
       id: "filenamer-videospeed",

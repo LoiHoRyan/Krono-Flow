@@ -1,5 +1,7 @@
 "use client";
 
+import { kfConfirm, kfNotify } from "@/lib/notify";
+
 import { useEffect, useState } from "react";
 import { CheckCircle2, Circle, Clock, Flag, Plus, Sparkles, Trash2,
   LayoutGrid,
@@ -163,8 +165,18 @@ export function GoalsTimeblockPanel({
   };
 
   const deleteBlock = async (id: string) => {
-    await fetch(`/api/timeblocks/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa khung giờ tập trung này không?"))) return;
+    try {
+      const res = await fetch(`/api/timeblocks/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa khung giờ tập trung.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa khung giờ lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa khung giờ.", "warn");
+    }
   };
 
   const handleAddGoal = async (e: React.FormEvent) => {
@@ -199,8 +211,18 @@ export function GoalsTimeblockPanel({
   };
 
   const deleteGoal = async (id: string) => {
-    await fetch(`/api/goals/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa mục tiêu này không?"))) return;
+    try {
+      const res = await fetch(`/api/goals/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa mục tiêu.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa mục tiêu lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa mục tiêu.", "warn");
+    }
   };
 
   const dayBlocks = timeBlocks.filter((b) => b.blockDate === selectedDate);
