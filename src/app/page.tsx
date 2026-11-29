@@ -101,6 +101,7 @@ import { SavingsPassSubmitModal } from "@/components/SavingsPassSubmitModal";
 import { SprintEssaySettlementModal } from "@/components/SprintEssaySettlementModal";
 import { EnergyCurvePackingModal } from "@/components/EnergyCurvePackingModal";
 import { SpacedDailyShortcutModal } from "@/components/SpacedDailyShortcutModal";
+import { PartTimeExamTextModal } from "@/components/PartTimeExamTextModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -408,6 +409,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [sprintEssayOpen, setSprintEssayOpen] = useState(false);
   const [energyCurveOpen, setEnergyCurveOpen] = useState(false);
   const [spacedDailyOpen, setSpacedDailyOpen] = useState(false);
+  const [partTimeTextOpen, setPartTimeTextOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -682,6 +684,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setSprintEssayOpen(false);
         setEnergyCurveOpen(false);
         setSpacedDailyOpen(false);
+        setPartTimeTextOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -915,12 +918,17 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenSprintEssay={() => setSprintEssayOpen(true)}
         onOpenEnergyCurve={() => setEnergyCurveOpen(true)}
         onOpenSpacedDaily={() => setSpacedDailyOpen(true)}
+        onOpenPartTimeText={() => setPartTimeTextOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <PartTimeExamTextModal
+        open={partTimeTextOpen}
+        onClose={() => setPartTimeTextOpen(false)}
       />
       <SpacedDailyShortcutModal
         open={spacedDailyOpen}
@@ -2203,6 +2211,38 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               <span>Tất cả không gian</span>
               <button type="button" onClick={() => setMobileMoreOpen(false)}>
                 <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mb-3 grid grid-cols-3 gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMoreOpen(false);
+                  setDockOpen(true);
+                }}
+                className="flex flex-col items-center gap-1 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] py-2.5 font-semibold text-[var(--accent)]"
+              >
+                <LayoutGrid className="h-4 w-4" /> Công cụ
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMoreOpen(false);
+                  setSpotlightOpen(true);
+                }}
+                className="flex flex-col items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 font-semibold"
+              >
+                <Search className="h-4 w-4" /> Tìm kiếm
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMoreOpen(false);
+                  setMediaOpen((v) => !v);
+                }}
+                className="flex flex-col items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 font-semibold"
+              >
+                <Music2 className="h-4 w-4" /> Nhạc
               </button>
             </div>
             <div className="grid grid-cols-3 gap-2">

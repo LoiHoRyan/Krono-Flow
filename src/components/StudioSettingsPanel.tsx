@@ -765,6 +765,21 @@ export function StudioSettingsPanel({
                   >
                     Dọn cache tạm
                   </button>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  localStorage.removeItem("kronoflow-media-pos-v1");
+                  localStorage.removeItem("kronoflow-sticky-pos-v1");
+                } catch {
+                  // ignore
+                }
+                kfNotify("Đã đặt lại vị trí mặc định cho bảng Nhạc và Giấy nhớ!");
+              }}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              Đặt lại góc Nhạc/Giấy nhớ
+            </button>
                 </div>
               );
             })()}

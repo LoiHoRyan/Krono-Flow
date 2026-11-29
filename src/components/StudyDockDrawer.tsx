@@ -5,6 +5,7 @@ import {
   BarChart2,
   Bookmark,
   BookMarked,
+  Briefcase,
   CalendarDays,
   Brain,
   CalendarSearch,
@@ -85,6 +86,7 @@ export function StudyDockDrawer({
   onOpenSprintEssay,
   onOpenEnergyCurve,
   onOpenSpacedDaily,
+  onOpenPartTimeText,
 }: {
   open: boolean;
   onClose: () => void;
@@ -118,6 +120,7 @@ export function StudyDockDrawer({
   onOpenSprintEssay: () => void;
   onOpenEnergyCurve: () => void;
   onOpenSpacedDaily: () => void;
+  onOpenPartTimeText: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -125,6 +128,7 @@ export function StudyDockDrawer({
   const [category, setCategory] = useState<DockCategory>("all");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [compactGrid, setCompactGrid] = useState(false);
+  const [sortAZ, setSortAZ] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -171,6 +175,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "parttimetext",
+      cat: "life",
+      title: "Ca Làm Thêm, Sáng Ngày Thi & Xử Lý Chữ VN",
+      desc: "Tính thu nhập part-time, tính ngược giờ dậy sáng thi & dọn chữ copy từ PDF",
+      icon: Briefcase,
+      color: "text-amber-600",
+      onClick: onOpenPartTimeText,
     },
     {
       id: "spaceddaily",
@@ -446,7 +459,9 @@ export function StudyDockDrawer({
     .sort((a, b) => {
       const pa = pinned.includes(a.id) ? 0 : 1;
       const pb = pinned.includes(b.id) ? 0 : 1;
-      return pa - pb;
+      if (pa !== pb) return pa - pb;
+      if (sortAZ) return a.title.localeCompare(b.title, 'vi');
+      return 0;
     });
 
   const runAction = (act: (typeof actions)[number]) => {
@@ -575,6 +590,18 @@ export function StudyDockDrawer({
               title="Đổi kiểu hiển thị 2 cột chi tiết / 3 cột gọn"
             >
               {compactGrid ? "3 cột" : "2 cột"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortAZ((v) => !v)}
+              className={`rounded-lg border px-2 py-1 ${
+                sortAZ
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
+              }`}
+              title="Sắp xếp công cụ theo thứ tự A–Z"
+            >
+              A–Z
             </button>
           </div>
         </div>
