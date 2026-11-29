@@ -103,6 +103,7 @@ import { EnergyCurvePackingModal } from "@/components/EnergyCurvePackingModal";
 import { SpacedDailyShortcutModal } from "@/components/SpacedDailyShortcutModal";
 import { PartTimeExamTextModal } from "@/components/PartTimeExamTextModal";
 import { InstallmentEmailLangModal } from "@/components/InstallmentEmailLangModal";
+import { StarPeerUrlCleanerModal } from "@/components/StarPeerUrlCleanerModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -412,6 +413,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [spacedDailyOpen, setSpacedDailyOpen] = useState(false);
   const [partTimeTextOpen, setPartTimeTextOpen] = useState(false);
   const [installmentEmailOpen, setInstallmentEmailOpen] = useState(false);
+  const [starPeerOpen, setStarPeerOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -688,6 +690,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setSpacedDailyOpen(false);
         setPartTimeTextOpen(false);
         setInstallmentEmailOpen(false);
+        setStarPeerOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -923,12 +926,17 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenSpacedDaily={() => setSpacedDailyOpen(true)}
         onOpenPartTimeText={() => setPartTimeTextOpen(true)}
         onOpenInstallmentEmail={() => setInstallmentEmailOpen(true)}
+        onOpenStarPeer={() => setStarPeerOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <StarPeerUrlCleanerModal
+        open={starPeerOpen}
+        onClose={() => setStarPeerOpen(false)}
       />
       <InstallmentEmailLangModal
         open={installmentEmailOpen}

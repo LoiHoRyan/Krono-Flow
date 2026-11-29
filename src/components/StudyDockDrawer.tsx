@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  Award,
   BarChart2,
   Bookmark,
   BookMarked,
@@ -89,6 +90,7 @@ export function StudyDockDrawer({
   onOpenSpacedDaily,
   onOpenPartTimeText,
   onOpenInstallmentEmail,
+  onOpenStarPeer,
 }: {
   open: boolean;
   onClose: () => void;
@@ -124,6 +126,7 @@ export function StudyDockDrawer({
   onOpenSpacedDaily: () => void;
   onOpenPartTimeText: () => void;
   onOpenInstallmentEmail: () => void;
+  onOpenStarPeer: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -178,6 +181,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "starpeer",
+      cat: "tech",
+      title: "Phỏng Vấn STAR, Chấm Điểm Chéo & Dọn Link",
+      desc: "Kho câu chuyện phỏng vấn STAR, chia điểm đóng góp nhóm & xóa mã theo dõi link",
+      icon: Award,
+      color: "text-purple-600",
+      onClick: onOpenStarPeer,
     },
     {
       id: "installmentemail",

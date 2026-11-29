@@ -631,22 +631,23 @@ export function MediaPlayerWidget({
     setQueue((prev) => (prev.some((x) => x.url === item.url) ? prev : [...prev, item]));
   };
 
-  const handleOnlineSearch = async (overrideQuery?: string, overrideFilter?: typeof searchFilter) => {
+  const handleOnlineSearch = async (overrideQuery?: string, overrideFilter?: typeof searchFilter, overridePlatform?: typeof searchPlatform) => {
     const q = (overrideQuery ?? searchQuery).trim();
     if (!q) return;
     if (overrideQuery !== undefined) setSearchQuery(q);
     const activeFilter = overrideFilter ?? searchFilter;
+    const activePlatform = overridePlatform ?? searchPlatform;
     recordRecentSearch(q);
 
-    if (searchPlatform === "tiktok") {
+    if (activePlatform === "tiktok") {
       window.open(`https://www.tiktok.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
       return;
     }
-    if (searchPlatform === "facebook") {
+    if (activePlatform === "facebook") {
       window.open(`https://www.facebook.com/watch/search/?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
       return;
     }
-    if (searchPlatform === "instagram") {
+    if (activePlatform === "instagram") {
       window.open(`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
       return;
     }
@@ -655,7 +656,7 @@ export function MediaPlayerWidget({
     setSearchError(false);
     setFallbackSearchUrl("");
     try {
-      const typeParam = searchPlatform === "yt-playlist" ? "playlist" : "video";
+      const typeParam = activePlatform === "yt-playlist" ? "playlist" : "video";
       const res = await fetch(
         `/api/media-search?q=${encodeURIComponent(q)}&type=${typeParam}&filter=${activeFilter}&limit=30`
       );
@@ -1029,7 +1030,12 @@ export function MediaPlayerWidget({
                   <button
                     key={id}
                     type="button"
-                    onClick={() => setSearchPlatform(id)}
+                    onClick={() => {
+                      setSearchPlatform(id);
+                      if ((id === "yt-video" || id === "yt-playlist") && searchQuery.trim()) {
+                        void handleOnlineSearch(searchQuery, searchFilter, id);
+                      }
+                    }}
                     className={`rounded-lg px-2 py-1 text-[10px] font-semibold transition ${
                       searchPlatform === id
                         ? "bg-[var(--accent)] text-white"

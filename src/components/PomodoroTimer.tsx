@@ -82,6 +82,12 @@ export function PomodoroTimer({
   const [rehRunning, setRehRunning] = useState(false);
   const [muteBell, setMuteBell] = useState(false);
   const [autoBreak, setAutoBreak] = useState(false);
+  const [notifPerm, setNotifPerm] = useState<string>("granted");
+  useEffect(() => {
+    if (typeof window !== "undefined" && "Notification" in window) {
+      setNotifPerm(Notification.permission);
+    }
+  }, []);
   const [flowOpen, setFlowOpen] = useState(false);
   const [flowRunning, setFlowRunning] = useState(false);
   const [flowSecs, setFlowSecs] = useState(0);
@@ -646,12 +652,13 @@ export function PomodoroTimer({
           >
             {autoBreak ? "Tự nghỉ: Bật" : "Tự nghỉ"}
           </button>
-          {typeof window !== "undefined" && "Notification" in window && Notification.permission === "default" && (
+          {notifPerm === "default" && (
             <button
               type="button"
               onClick={() => {
                 Notification.requestPermission()
                   .then((perm) => {
+                    setNotifPerm(perm);
                     if (perm === "granted") kfNotify("Đã bật thông báo trình duyệt khi hết phiên học!");
                     else kfNotify("Bạn có thể bật lại thông báo trong cài đặt trình duyệt.", "info");
                   })
