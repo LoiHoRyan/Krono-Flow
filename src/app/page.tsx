@@ -102,6 +102,7 @@ import { SprintEssaySettlementModal } from "@/components/SprintEssaySettlementMo
 import { EnergyCurvePackingModal } from "@/components/EnergyCurvePackingModal";
 import { SpacedDailyShortcutModal } from "@/components/SpacedDailyShortcutModal";
 import { PartTimeExamTextModal } from "@/components/PartTimeExamTextModal";
+import { InstallmentEmailLangModal } from "@/components/InstallmentEmailLangModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -410,6 +411,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [energyCurveOpen, setEnergyCurveOpen] = useState(false);
   const [spacedDailyOpen, setSpacedDailyOpen] = useState(false);
   const [partTimeTextOpen, setPartTimeTextOpen] = useState(false);
+  const [installmentEmailOpen, setInstallmentEmailOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -685,6 +687,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setEnergyCurveOpen(false);
         setSpacedDailyOpen(false);
         setPartTimeTextOpen(false);
+        setInstallmentEmailOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -919,12 +922,18 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenEnergyCurve={() => setEnergyCurveOpen(true)}
         onOpenSpacedDaily={() => setSpacedDailyOpen(true)}
         onOpenPartTimeText={() => setPartTimeTextOpen(true)}
+        onOpenInstallmentEmail={() => setInstallmentEmailOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <InstallmentEmailLangModal
+        open={installmentEmailOpen}
+        onClose={() => setInstallmentEmailOpen(false)}
+        userName={props.user?.name ?? "KronoFlow"}
       />
       <PartTimeExamTextModal
         open={partTimeTextOpen}

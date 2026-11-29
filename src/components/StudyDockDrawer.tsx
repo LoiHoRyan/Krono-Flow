@@ -18,6 +18,7 @@ import {
   Layers,
   LayoutGrid,
   Lock,
+  Mail,
   Monitor,
   Music2,
   PenTool,
@@ -87,6 +88,7 @@ export function StudyDockDrawer({
   onOpenEnergyCurve,
   onOpenSpacedDaily,
   onOpenPartTimeText,
+  onOpenInstallmentEmail,
 }: {
   open: boolean;
   onClose: () => void;
@@ -121,6 +123,7 @@ export function StudyDockDrawer({
   onOpenEnergyCurve: () => void;
   onOpenSpacedDaily: () => void;
   onOpenPartTimeText: () => void;
+  onOpenInstallmentEmail: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -175,6 +178,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "installmentemail",
+      cat: "life",
+      title: "Tính Trả Góp, Soạn Email & Điểm Ngoại Ngữ",
+      desc: "Tính tiền góp laptop/học phí, tạo email xin nghỉ/thực tập & đổi IELTS/TOEIC",
+      icon: Mail,
+      color: "text-blue-600",
+      onClick: onOpenInstallmentEmail,
     },
     {
       id: "parttimetext",

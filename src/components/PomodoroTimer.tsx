@@ -574,6 +574,22 @@ export function PomodoroTimer({
             >
               {lb}
             </button>
+              {typeof window !== "undefined" && "Notification" in window && Notification.permission === "default" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    Notification.requestPermission()
+                      .then((perm) => {
+                        if (perm === "granted") kfNotify("Đã bật thông báo trình duyệt khi hết phiên học!");
+                        else kfNotify("Bạn có thể bật lại thông báo trong cài đặt trình duyệt.", "info");
+                      })
+                      .catch(() => {});
+                  }}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  Bật thông báo Desktop
+                </button>
+              )}
           ))}
         </div>
       )}

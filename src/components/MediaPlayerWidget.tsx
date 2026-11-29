@@ -245,6 +245,7 @@ export function MediaPlayerWidget({
   const [searchQuery, setSearchQuery] = useState("");
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const [searchHits, setSearchHits] = useState<OnlineSearchHit[]>([]);
   const [fallbackSearchUrl, setFallbackSearchUrl] = useState("");
 
@@ -651,6 +652,7 @@ export function MediaPlayerWidget({
     }
 
     setSearching(true);
+    setSearchError(false);
     setFallbackSearchUrl("");
     try {
       const typeParam = searchPlatform === "yt-playlist" ? "playlist" : "video";
@@ -663,9 +665,11 @@ export function MediaPlayerWidget({
         setFallbackSearchUrl(json.fallbackUrl ?? "");
       } else {
         setSearchHits([]);
+        setSearchError(true);
       }
     } catch {
       setSearchHits([]);
+      setSearchError(true);
     } finally {
       setSearching(false);
     }
@@ -1247,9 +1251,24 @@ export function MediaPlayerWidget({
               {/* Empty / Suggestions State */}
               {!searching && searchHits.length === 0 && (
                 <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-3 text-center">
-                  <p className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Gõ tên bài hát, nghệ sĩ hoặc chọn nhanh gợi ý tìm kiếm:
-                  </p>
+                  {searchError ? (
+                    <div className="mb-1 space-y-1">
+                      <p className="text-[11px] font-semibold text-amber-600">
+                        Không tải được kết quả lúc này (mạng yếu hoặc YouTube tạm giới hạn).
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void handleOnlineSearch()}
+                        className="rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--accent)]"
+                      >
+                        Thử tìm lại
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-[11px] font-medium text-[var(--text-secondary)]">
+                      Gõ tên bài hát, nghệ sĩ hoặc chọn nhanh gợi ý tìm kiếm:
+                    </p>
+                  )}
                   <div className="mt-2 flex flex-wrap justify-center gap-1.5">
                     {QUICK_SEARCH_CHIPS.map((chip) => (
                       <button
