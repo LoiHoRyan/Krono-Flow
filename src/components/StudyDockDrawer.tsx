@@ -13,6 +13,7 @@ import {
   ClipboardCheck,
   Coffee,
   Compass,
+  FileCheck2,
   Flame,
   Cpu,
   Clock,
@@ -93,6 +94,7 @@ export function StudyDockDrawer({
   onOpenInstallmentEmail,
   onOpenStarPeer,
   onOpenBacklogStats,
+  onOpenRaciPaper,
 }: {
   open: boolean;
   onClose: () => void;
@@ -130,6 +132,7 @@ export function StudyDockDrawer({
   onOpenInstallmentEmail: () => void;
   onOpenStarPeer: () => void;
   onOpenBacklogStats: () => void;
+  onOpenRaciPaper: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -184,6 +187,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "racipaper",
+      cat: "tech",
+      title: "Ma Trận RACI, Tóm Tắt Bài Báo & Tiền In Ấn",
+      desc: "Phân vai đồ án RACI, lưu thẻ tóm tắt bài báo vào Ghi chú & dự trù tiền in",
+      icon: FileCheck2,
+      color: "text-emerald-600",
+      onClick: onOpenRaciPaper,
     },
     {
       id: "backlogstats",

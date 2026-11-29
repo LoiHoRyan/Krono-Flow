@@ -73,6 +73,7 @@ interface ParsedEmbed {
 const LINKS_STORAGE_KEY = "kronoflow-media-links";
 const RECENT_SEARCH_KEY = "kronoflow-media-recent-searches-v1";
 const POS_STORAGE_KEY = "kronoflow-media-pos-v1";
+const PREFS_STORAGE_KEY = "kronoflow-media-prefs-v1";
 
 const MOOD_LABELS: Record<Exclude<MoodTag, "all">, string> = {
   study: "Ôn thi",
@@ -292,6 +293,13 @@ export function MediaPlayerWidget({
         if (Array.isArray(parsedRecent)) {
           setRecentSearches(parsedRecent.filter((s): s is string => typeof s === "string").slice(0, 6));
         }
+      }
+      const rawPrefs = localStorage.getItem(PREFS_STORAGE_KEY);
+      if (rawPrefs) {
+        const pr = JSON.parse(rawPrefs) as { volume?: number; loopLink?: boolean; dockRight?: boolean };
+        if (typeof pr.volume === "number" && pr.volume >= 0 && pr.volume <= 1) setVolume(pr.volume);
+        if (typeof pr.loopLink === "boolean") setLoopLink(pr.loopLink);
+        if (typeof pr.dockRight === "boolean") setDockRight(pr.dockRight);
       }
       const rawPos = localStorage.getItem(POS_STORAGE_KEY);
       if (rawPos) {
@@ -532,9 +540,13 @@ export function MediaPlayerWidget({
 
   useEffect(() => {
     const el = audioRef.current;
-    if (!el) return;
-    el.volume = volume;
-  }, [volume]);
+    if (el) el.volume = volume;
+    try {
+      localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ volume, loopLink, dockRight }));
+    } catch {
+      // ignore
+    }
+  }, [volume, loopLink, dockRight]);
 
   useEffect(() => {
     const el = audioRef.current;

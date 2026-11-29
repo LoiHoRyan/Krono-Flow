@@ -105,6 +105,7 @@ import { PartTimeExamTextModal } from "@/components/PartTimeExamTextModal";
 import { InstallmentEmailLangModal } from "@/components/InstallmentEmailLangModal";
 import { StarPeerUrlCleanerModal } from "@/components/StarPeerUrlCleanerModal";
 import { BacklogStatsPitchModal } from "@/components/BacklogStatsPitchModal";
+import { RaciPaperPrintModal } from "@/components/RaciPaperPrintModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -416,6 +417,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [installmentEmailOpen, setInstallmentEmailOpen] = useState(false);
   const [starPeerOpen, setStarPeerOpen] = useState(false);
   const [backlogStatsOpen, setBacklogStatsOpen] = useState(false);
+  const [raciPaperOpen, setRaciPaperOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -694,6 +696,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setInstallmentEmailOpen(false);
         setStarPeerOpen(false);
         setBacklogStatsOpen(false);
+        setRaciPaperOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -931,12 +934,18 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenInstallmentEmail={() => setInstallmentEmailOpen(true)}
         onOpenStarPeer={() => setStarPeerOpen(true)}
         onOpenBacklogStats={() => setBacklogStatsOpen(true)}
+        onOpenRaciPaper={() => setRaciPaperOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <RaciPaperPrintModal
+        open={raciPaperOpen}
+        onClose={() => setRaciPaperOpen(false)}
+        onRefresh={props.onRefresh}
       />
       <BacklogStatsPitchModal
         open={backlogStatsOpen}
