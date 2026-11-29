@@ -1,7 +1,6 @@
 "use client";
 
 import { kfNotify } from "@/lib/notify";
-
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ambientEngine, AmbientType } from "@/lib/ambient-audio";
 import { formatDuration } from "@/lib/utils";
@@ -74,26 +73,37 @@ export function TimerProvider({
         setIsRunning(false);
         ambientEngine.stop();
         ambientEngine.playBell();
-          if (localStorage.getItem("kronoflow-auto-break") === "on" && true) {
+        try {
+          if (localStorage.getItem("kronoflow-auto-break") === "on") {
             setMode("short_break");
             setCustomMinutes(5);
             setSecondsLeft(5 * 60);
           }
+        } catch {
+          // ignore
+        }
         setAmbient("none");
         const { activeSessionId: sid, customMinutes: mins, notes: curNotes, onSessionCompleted: cb } =
           stateRef.current;
 
+        let savedOk = true;
         if (sid) {
-          await fetch(`/api/sessions/${sid}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              status: "completed",
-              actualMinutes: mins,
-              notes: curNotes.trim() || undefined,
-            }),
-          });
-          setActiveSessionId(null);
+          try {
+            const res = await fetch(`/api/sessions/${sid}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                status: "completed",
+                actualMinutes: mins,
+                notes: curNotes.trim() || undefined,
+              }),
+            });
+            savedOk = res.ok;
+          } catch {
+            savedOk = false;
+          } finally {
+            setActiveSessionId(null);
+          }
         }
 
         if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
@@ -102,8 +112,13 @@ export function TimerProvider({
           });
         }
 
-        setStatusMessage("Đã hoàn thành phiên học, phát chuông và lưu vào PostgreSQL.");
-        kfNotify(`Hoàn thành ${mins} phút tập trung! Hãy nghỉ giải lao 2 phút nhé.`);
+        if (savedOk) {
+          setStatusMessage("Đã hoàn thành phiên học, phát chuông và lưu vào PostgreSQL.");
+          kfNotify(`Hoàn thành ${mins} phút tập trung! Hãy nghỉ giải lao 2 phút nhé.`);
+        } else {
+          setStatusMessage("Đã hoàn thành phiên học, nhưng kết nối lưu PostgreSQL bị gián đoạn.");
+          kfNotify("Hoàn thành phiên học nhưng chưa đồng bộ được lên máy chủ.", "warn");
+        }
         cb();
       }
     };
@@ -163,19 +178,25 @@ export function TimerProvider({
     if (isRunning) return;
     setStatusMessage(null);
     if (!activeSessionId) {
-      const res = await fetch("/api/sessions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subjectId: selectedSubjectId || null,
-          mode,
-          plannedMinutes: customMinutes,
-          notes: notes.trim() || undefined,
-        }),
-      });
-      if (res.ok) {
-        const json = await res.json();
-        setActiveSessionId(json.data?.id ?? null);
+      try {
+        const res = await fetch("/api/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subjectId: selectedSubjectId || null,
+            mode,
+            plannedMinutes: customMinutes,
+            notes: notes.trim() || undefined,
+          }),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          setActiveSessionId(json.data?.id ?? null);
+        } else {
+          kfNotify("Đồng hồ vẫn chạy nhưng chưa ghi nhận phiên mới trên máy chủ.", "warn");
+        }
+      } catch {
+        kfNotify("Mạng gián đoạn — đồng hồ vẫn đếm giờ cục bộ.", "warn");
       }
     }
     setIsRunning(true);
@@ -192,13 +213,18 @@ export function TimerProvider({
     workerRef.current?.postMessage({ type: "RESET" });
     if (activeSessionId) {
       const elapsedMinutes = Math.max(0, Math.round((customMinutes * 60 - secondsLeft) / 60));
-      await fetch(`/api/sessions/${activeSessionId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "aborted", actualMinutes: elapsedMinutes }),
-      });
-      setActiveSessionId(null);
-      onSessionCompleted();
+      try {
+        await fetch(`/api/sessions/${activeSessionId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "aborted", actualMinutes: elapsedMinutes }),
+        });
+      } catch {
+        kfNotify("Đã đặt lại đồng hồ (không thể đồng bộ trạng thái hủy lên máy chủ).", "warn");
+      } finally {
+        setActiveSessionId(null);
+        onSessionCompleted();
+      }
     }
     setSecondsLeft(customMinutes * 60);
   };

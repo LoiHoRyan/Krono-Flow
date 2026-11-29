@@ -1,3 +1,4 @@
+import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
@@ -41,7 +42,10 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const body = await safeJson(req);
+    if (!body) {
+      return NextResponse.json({ error: "Dữ liệu JSON không hợp lệ." }, { status: 400 });
+    }
     const parsed = createRoadmapSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

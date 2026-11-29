@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GripHorizontal, Palette, Plus, RotateCcw, StickyNote, Trash2, X } from "lucide-react";
+import { Copy, GripHorizontal, Palette, Plus, RotateCcw, StickyNote, Trash2, X } from "lucide-react";
+import { kfNotify } from "@/lib/notify";
 
 interface StickyItem {
   id: string;
@@ -48,11 +49,13 @@ export function StickyNotesOverlay({
       }
       const rawPos = localStorage.getItem(STICKY_POS_KEY);
       if (rawPos) {
-        const p = JSON.parse(rawPos) as { x?: number; y?: number };
-        if (typeof p?.x === "number" && typeof p?.y === "number") {
+        const parsed = JSON.parse(rawPos) as { x?: number; y?: number };
+        if (typeof parsed.x === "number" && typeof parsed.y === "number") {
+          const maxX = Math.max(8, window.innerWidth - 336);
+          const maxY = Math.max(8, window.innerHeight - 160);
           setPos({
-            x: Math.max(8, Math.min(window.innerWidth - 330, p.x)),
-            y: Math.max(8, Math.min(window.innerHeight - 220, p.y)),
+            x: Math.min(Math.max(8, parsed.x), maxX),
+            y: Math.min(Math.max(8, parsed.y), maxY),
           });
         }
       }
@@ -65,11 +68,10 @@ export function StickyNotesOverlay({
     if (!dragging) return;
     const onMove = (e: PointerEvent) => {
       const w = boxRef.current?.offsetWidth ?? 320;
-      const h = boxRef.current?.offsetHeight ?? 320;
-      setPos({
-        x: Math.max(8, Math.min(window.innerWidth - w - 8, e.clientX - dragOff.current.dx)),
-        y: Math.max(8, Math.min(window.innerHeight - Math.min(h, window.innerHeight - 16) - 8, e.clientY - dragOff.current.dy)),
-      });
+      const h = boxRef.current?.offsetHeight ?? 240;
+      const nx = Math.min(Math.max(8, e.clientX - dragOff.current.dx), Math.max(8, window.innerWidth - w - 8));
+      const ny = Math.min(Math.max(8, e.clientY - dragOff.current.dy), Math.max(8, window.innerHeight - h - 8));
+      setPos({ x: nx, y: ny });
     };
     const onUp = () => {
       setDragging(false);
@@ -123,6 +125,19 @@ export function StickyNotesOverlay({
     if (stickies.length >= 4) return;
     const tone = TONES[stickies.length % TONES.length] ?? "amber";
     save([...stickies, { id: `st-${Date.now()}`, text: "", tone }]);
+  };
+
+  const copyNote = async (text: string) => {
+    if (!text.trim()) {
+      kfNotify("Tờ giấy nhớ đang trống.", "info");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      kfNotify("Đã sao chép nội dung giấy nhớ!", "success");
+    } catch {
+      kfNotify("Không thể sao chép tự động.", "warn");
+    }
   };
 
   return (
@@ -180,7 +195,15 @@ export function StickyNotesOverlay({
       <div className="max-h-[55vh] space-y-2 overflow-y-auto pr-0.5">
         {stickies.map((n) => (
           <div key={n.id} className={`rounded-xl border p-2 text-xs shadow-sm ${TONE_CLS[n.tone]}`}>
-            <div className="mb-1 flex items-center justify-end gap-1">
+            <div className="mb-1 flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => void copyNote(n.text)}
+                title="Sao chép nội dung"
+                className="opacity-70 hover:opacity-100"
+              >
+                <Copy className="h-3 w-3" />
+              </button>
               <button
                 type="button"
                 onClick={() => {

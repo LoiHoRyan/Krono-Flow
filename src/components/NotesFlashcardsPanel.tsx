@@ -325,7 +325,10 @@ export function NotesFlashcardsPanel({
 
   const printMistakesA4 = () => {
     const win = window.open("", "_blank");
-    if (!win) return;
+    if (!win) {
+      kfNotify("Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hãy cho phép pop-up để in A4.", "warn");
+      return;
+    }
     const rows = mistakes
       .map(
         (m, i) =>
@@ -558,7 +561,10 @@ ${note.content}`, count: 5 }),
 
   const printFlashcardsA4 = () => {
     const win = window.open("", "_blank");
-    if (!win) return;
+    if (!win) {
+      kfNotify("Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hãy cho phép pop-up để in A4.", "warn");
+      return;
+    }
     const cardsHtml = flashcards
       .map(
         (c, i) =>

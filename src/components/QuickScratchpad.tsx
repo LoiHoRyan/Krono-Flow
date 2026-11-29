@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, NotebookPen, Save, Trash2, X } from "lucide-react";
+import { Copy, Download, NotebookPen, Save, Trash2, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { kfNotify } from "@/lib/notify";
 import { getLocalDateIso } from "@/lib/utils";
@@ -28,6 +28,15 @@ export function QuickScratchpad({
     }
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   const handleChange = (val: string) => {
     setText(val);
     try {
@@ -41,6 +50,21 @@ export function QuickScratchpad({
     if (!text.trim()) return;
     navigator.clipboard?.writeText(text).catch(() => {});
     kfNotify(lang === "vi" ? "Đã sao chép nội dung giấy nháp!" : "Copied scratchpad!");
+  };
+
+  const handleDownloadTxt = () => {
+    const content = text.trim();
+    if (!content) return;
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kronoflow-scratchpad-${getLocalDateIso()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    kfNotify(lang === "vi" ? "Đã tải xuống tệp nháp .txt!" : "Downloaded scratchpad .txt!");
   };
 
   const handleSaveToNotes = async () => {
@@ -99,6 +123,15 @@ export function QuickScratchpad({
             </button>
             <button
               type="button"
+              onClick={handleDownloadTxt}
+              disabled={!text.trim()}
+              title={lang === "vi" ? "Tải xuống .txt" : "Download .txt"}
+              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] disabled:opacity-40"
+            >
+              <Download className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
               onClick={() => handleChange("")}
               title={lang === "vi" ? "Xóa nháp" : "Clear"}
               className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-rose-500"
@@ -108,6 +141,7 @@ export function QuickScratchpad({
             <button
               type="button"
               onClick={onClose}
+              title={lang === "vi" ? "Đóng (Esc)" : "Close (Esc)"}
               className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" />
@@ -117,8 +151,8 @@ export function QuickScratchpad({
 
         <p className="mt-2 text-xs text-[var(--text-muted)]">
           {lang === "vi"
-            ? "Tự động lưu tức thì khi bạn gõ — có thể đẩy thẳng vào kho Ghi chú PostgreSQL bất cứ lúc nào."
-            : "Auto-saved locally as you type — push straight into PostgreSQL Notes anytime."}
+            ? "Tự động lưu tức thì khi bạn gõ — có thể tải .txt hoặc đẩy thẳng vào kho Ghi chú PostgreSQL."
+            : "Auto-saved locally as you type — download .txt or push straight into PostgreSQL Notes."}
         </p>
 
         <textarea

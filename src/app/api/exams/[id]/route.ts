@@ -10,6 +10,9 @@ export async function DELETE(
 ) {
   try {
     const { id } = await context.params;
+    if (!id || typeof id !== "string" || id.length > 100) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
     const user = await getOrCreateDemoUser();
     await db
       .delete(exams)

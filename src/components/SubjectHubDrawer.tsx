@@ -41,6 +41,15 @@ export function SubjectHubDrawer({
   const [newChap, setNewChap] = useState("");
 
   useEffect(() => {
+    if (!subject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [subject, onClose]);
+
+  useEffect(() => {
     try {
       const raw = localStorage.getItem("kronoflow-syllabus");
       if (raw) setSyllabusMap(JSON.parse(raw));

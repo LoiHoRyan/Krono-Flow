@@ -186,7 +186,10 @@ export function ExamToolkitModal({
   const printCribSheetA4 = () => {
     const title = selectedSub ? `Phiếu Ôn thi A4 — ${selectedSub.name}` : "Phiếu Ôn thi Tóm tắt A4 — KronoFlow";
     const win = window.open("", "_blank", "width=900,height=700");
-    if (!win) return;
+    if (!win) {
+      kfNotify("Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hãy cho phép pop-up để in A4.", "warn");
+      return;
+    }
     const html = `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <style>

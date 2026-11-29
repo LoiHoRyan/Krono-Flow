@@ -308,7 +308,10 @@ export function ScheduleGpaPanel({
               type="button"
               onClick={() => {
                 const win = window.open("", "_blank");
-                if (!win) return;
+                if (!win) {
+      kfNotify("Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hãy cho phép pop-up để in A4.", "warn");
+      return;
+    }
                 const cols = DAYS.map((d) => {
                   const list = slots
                     .filter((s) => s.dayOfWeek === d.id)

@@ -1,3 +1,4 @@
+import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -11,7 +12,13 @@ export async function PATCH(
 ) {
   try {
     const { id } = await context.params;
-    const body = await req.json();
+    if (!id || typeof id !== "string" || id.length > 100) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
+    const body = await safeJson(req);
+    if (!body) {
+      return NextResponse.json({ error: "Dữ liệu JSON không hợp lệ." }, { status: 400 });
+    }
     const parsed = finishSessionSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -54,6 +61,9 @@ export async function DELETE(
 ) {
   try {
     const { id } = await context.params;
+    if (!id || typeof id !== "string" || id.length > 100) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
     const user = await getOrCreateDemoUser();
     const [deleted] = await db
       .delete(studySessions)

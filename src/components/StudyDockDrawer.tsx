@@ -20,6 +20,7 @@ import {
   Layers,
   LayoutGrid,
   GraduationCap,
+  FileText,
   Lock,
   Mail,
   Monitor,
@@ -99,6 +100,8 @@ export function StudyDockDrawer({
   onOpenRaciPaper,
   onOpenLogbookScore,
   onOpenScholarshipPalette,
+  onOpenCreditAttendance,
+  onOpenFileNamer,
 }: {
   open: boolean;
   onClose: () => void;
@@ -139,6 +142,8 @@ export function StudyDockDrawer({
   onOpenRaciPaper: () => void;
   onOpenLogbookScore: () => void;
   onOpenScholarshipPalette: () => void;
+  onOpenCreditAttendance: () => void;
+  onOpenFileNamer: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -193,6 +198,24 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "filenamer-videospeed",
+      cat: "tech",
+      title: "Đặt Tên File Nộp Bài, Tốc Độ Video & Nhịp Slide",
+      desc: "Tạo tên file không dấu chuẩn học thuật, tính giờ xem video 1.5x–2x & chia nhịp slide thuyết trình.",
+      icon: FileText,
+      color: "text-teal-500",
+      onClick: onOpenFileNamer,
+    },
+    {
+      id: "credit-attendance",
+      cat: "exam",
+      title: "Tiến Độ Tín Chỉ, Chuyên Cần & Đổi Điểm",
+      desc: "Tính % tín chỉ tốt nghiệp từ bảng Điểm, số buổi nghỉ an toàn chống cấm thi & đổi điểm 10 ↔ 4.0.",
+      icon: GraduationCap,
+      color: "text-indigo-500",
+      onClick: onOpenCreditAttendance,
     },
     {
       id: "scholarpalette",

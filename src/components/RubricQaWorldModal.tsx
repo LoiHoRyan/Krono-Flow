@@ -1,5 +1,7 @@
 "use client";
 
+import { kfNotify } from "@/lib/notify";
+
 import { useEffect, useState } from "react";
 import {
   CheckSquare,
@@ -140,7 +142,10 @@ export function RubricQaWorldModal({
       (a, b) => new Date(a.examDate).getTime() - new Date(b.examDate).getTime()
     );
     const win = window.open("", "_blank", "width=900,height=700");
-    if (!win) return;
+    if (!win) {
+      kfNotify("Trình duyệt đang chặn cửa sổ bật lên (pop-up). Hãy cho phép pop-up để in A4.", "warn");
+      return;
+    }
     const rows = sorted
       .map((ex, i) => {
         const dt = new Date(ex.examDate);

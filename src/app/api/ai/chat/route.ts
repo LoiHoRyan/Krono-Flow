@@ -1,4 +1,14 @@
 import { getLocalDateIso } from "@/lib/utils";
+
+function toVnDateIso(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
 import { NextResponse } from "next/server";
 import { asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -53,9 +63,9 @@ export async function POST(req: Request) {
       db.select().from(mistakes).where(eq(mistakes.userId, user.id)).orderBy(desc(mistakes.createdAt)).limit(8),
     ]);
 
-    const todayKey = getLocalDateIso();
+    const todayKey = toVnDateIso(new Date());
     const todayMins = sesRows
-      .filter((s) => s.status === "completed" && s.startedAt.toISOString().slice(0, 10) === todayKey)
+      .filter((s) => s.status === "completed" && toVnDateIso(s.startedAt) === todayKey)
       .reduce((a, b) => a + b.actualMinutes, 0);
     const pendingTodos = todoRows.filter((t) => !t.isCompleted);
     const unresolvedMistakes = misRows.filter((m) => !m.resolved);
@@ -64,7 +74,7 @@ export async function POST(req: Request) {
       `Người dùng: ${user.name} (mục tiêu ${user.dailyGoalMinutes} phút/ngày, hôm nay đã học ${todayMins} phút).`,
       `Môn học: ${subRows.map((s) => s.name).join(", ") || "Chưa có"}.`,
       `Việc chưa xong (${pendingTodos.length}): ${pendingTodos.slice(0, 5).map((t) => t.title).join("; ") || "Không có"}.`,
-      `Kỳ thi sắp tới: ${examRows.map((e) => `${e.title} (${e.examDate.toISOString().slice(0, 10)})`).join("; ") || "Chưa có"}.`,
+      `Kỳ thi sắp tới: ${examRows.map((e) => `${e.title} (${toVnDateIso(e.examDate)})`).join("; ") || "Chưa có"}.`,
       `Lỗi sai chưa khắc phục (${unresolvedMistakes.length}): ${unresolvedMistakes.slice(0, 4).map((m) => m.question).join("; ") || "Không có"}.`,
     ].join("\n");
 
@@ -110,7 +120,7 @@ ${userText}` }],
       const remainingGoal = Math.max(0, user.dailyGoalMinutes - todayMins);
       const topTasks = pendingTodos.slice(0, 3).map((t) => `- [ ] **${t.title}** (${t.priority})`).join("\n");
       const nextExam = examRows[0]
-        ? `- Kỳ thi gần nhất: **${examRows[0].title}** (${examRows[0].examDate.toISOString().slice(0, 10)})`
+        ? `- Kỳ thi gần nhất: **${examRows[0].title}** (${toVnDateIso(examRows[0].examDate)})`
         : "- Chưa có lịch thi nào được gắn.";
       const mistakeLines = unresolvedMistakes
         .slice(0, 3)

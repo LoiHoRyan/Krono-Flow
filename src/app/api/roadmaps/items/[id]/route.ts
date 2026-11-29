@@ -1,3 +1,4 @@
+import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -10,7 +11,13 @@ export async function PATCH(
 ) {
   try {
     const { id } = await context.params;
-    const body = await req.json();
+    if (!id || typeof id !== "string" || id.length > 100) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
+    const body = await safeJson(req);
+    if (!body) {
+      return NextResponse.json({ error: "Dữ liệu JSON không hợp lệ." }, { status: 400 });
+    }
     const parsed = updateRoadmapItemSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

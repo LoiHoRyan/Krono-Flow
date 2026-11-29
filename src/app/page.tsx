@@ -108,6 +108,8 @@ import { BacklogStatsPitchModal } from "@/components/BacklogStatsPitchModal";
 import { RaciPaperPrintModal } from "@/components/RaciPaperPrintModal";
 import { LogbookScorecardTimezoneModal } from "@/components/LogbookScorecardTimezoneModal";
 import { ScholarshipPaletteSleepModal } from "@/components/ScholarshipPaletteSleepModal";
+import { CreditAttendanceScaleModal } from "@/components/CreditAttendanceScaleModal";
+import { FileNamerVideoSpeedModal } from "@/components/FileNamerVideoSpeedModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -422,6 +424,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [raciPaperOpen, setRaciPaperOpen] = useState(false);
   const [logbookScoreOpen, setLogbookScoreOpen] = useState(false);
   const [scholarPaletteOpen, setScholarPaletteOpen] = useState(false);
+  const [creditAttendanceOpen, setCreditAttendanceOpen] = useState(false);
+  const [fileNamerOpen, setFileNamerOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -703,6 +707,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setRaciPaperOpen(false);
         setLogbookScoreOpen(false);
         setScholarPaletteOpen(false);
+        setCreditAttendanceOpen(false);
+        setFileNamerOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -947,6 +953,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenRaciPaper={() => setRaciPaperOpen(true)}
         onOpenLogbookScore={() => setLogbookScoreOpen(true)}
         onOpenScholarshipPalette={() => setScholarPaletteOpen(true)}
+        onOpenCreditAttendance={() => setCreditAttendanceOpen(true)}
+        onOpenFileNamer={() => setFileNamerOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -957,6 +965,15 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <ScholarshipPaletteSleepModal
         open={scholarPaletteOpen}
         onClose={() => setScholarPaletteOpen(false)}
+      />
+      <CreditAttendanceScaleModal
+        open={creditAttendanceOpen}
+        onClose={() => setCreditAttendanceOpen(false)}
+        grades={props.grades}
+      />
+      <FileNamerVideoSpeedModal
+        open={fileNamerOpen}
+        onClose={() => setFileNamerOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

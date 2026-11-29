@@ -11,6 +11,9 @@ export async function DELETE(
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { id } = await context.params;
+    if (!id || typeof id !== "string" || id.length > 100) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
   await db.delete(resources).where(and(eq(resources.id, id), eq(resources.userId, user.id)));
   return NextResponse.json({ ok: true });
 }

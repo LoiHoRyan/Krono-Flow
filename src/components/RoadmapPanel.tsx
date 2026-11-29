@@ -35,58 +35,97 @@ export function RoadmapPanel({
   const [stepsRaw, setStepsRaw] = useState("");
   const [wideMode, setWideMode] = useState(false);
   const [catFilter, setCatFilter] = useState("Tất cả");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const lines = stepsRaw
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
-    if (!title.trim() || lines.length === 0) return;
-
-    const res = await fetch("/api/roadmaps", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: title.trim(),
-        category: "Tự tạo",
-        items: lines.map((line) => ({ title: line, estimatedMinutes: 60 })),
-      }),
-    });
-
-    if (res.ok) {
-      setTitle("");
-      setStepsRaw("");
-      onRefresh();
+    if (!title.trim() || lines.length === 0) {
+      kfNotify("Vui lòng nhập tên lộ trình và ít nhất 1 bước học.", "warn");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/roadmaps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.trim(),
+          category: "Tự tạo",
+          items: lines.map((line) => ({ title: line, estimatedMinutes: 60 })),
+        }),
+      });
+      if (res.ok) {
+        setTitle("");
+        setStepsRaw("");
+        kfNotify("Đã tạo lộ trình mới!");
+        onRefresh();
+      } else {
+        kfNotify("Không thể tạo lộ trình lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo lộ trình.", "warn");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleImportTemplate = async (tpl: (typeof ROADMAP_TEMPLATES)[number]) => {
-    const res = await fetch("/api/roadmaps", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(tpl),
-    });
-    if (res.ok) onRefresh();
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/roadmaps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(tpl),
+      });
+      if (res.ok) {
+        kfNotify(`Đã nạp mẫu "${tpl.title}"!`);
+        onRefresh();
+      } else {
+        kfNotify("Không thể nạp mẫu lộ trình.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi nạp mẫu.", "warn");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const cycleItemStatus = async (item: RoadmapItemRecord) => {
     playUiTick("check");
     const order: RoadmapItemRecord["status"][] = ["todo", "in_progress", "done"];
     const next = order[(order.indexOf(item.status) + 1) % order.length] ?? "todo";
-    await fetch(`/api/roadmaps/items/${item.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: next }),
-    });
-    onRefresh();
+    try {
+      const res = await fetch(`/api/roadmaps/items/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: next }),
+      });
+      if (!res.ok) kfNotify("Không thể cập nhật trạng thái bước học.", "warn");
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật lộ trình.", "warn");
+    }
   };
 
   const handleDeleteRoadmap = async (id: string, rmTitle: string) => {
     if (!(await kfConfirm(`Bạn có chắc muốn xóa lộ trình "${rmTitle}" không?`))) return;
-    await fetch(`/api/roadmaps/${id}`, { method: "DELETE" });
-    kfNotify(`Đã xóa lộ trình "${rmTitle}".`);
-    onRefresh();
+    try {
+      const res = await fetch(`/api/roadmaps/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify(`Đã xóa lộ trình "${rmTitle}".`);
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa lộ trình.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa lộ trình.", "warn");
+    }
   };
 
   const handleExportSingle = (rm: RoadmapRecord) => {

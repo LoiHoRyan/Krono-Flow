@@ -51,6 +51,15 @@ export function AiCopilotDrawer({
   onRefresh: () => void;
 }) {
   const { lang } = useLang();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
   const [aiTab, setAiTab] = useState<"chat" | "flashcards" | "roadmap" | "quiz">("chat");
   const [quizTopic, setQuizTopic] = useState("");
   const [quizCount, setQuizCount] = useState(5);
