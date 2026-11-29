@@ -107,6 +107,7 @@ import { StarPeerUrlCleanerModal } from "@/components/StarPeerUrlCleanerModal";
 import { BacklogStatsPitchModal } from "@/components/BacklogStatsPitchModal";
 import { RaciPaperPrintModal } from "@/components/RaciPaperPrintModal";
 import { LogbookScorecardTimezoneModal } from "@/components/LogbookScorecardTimezoneModal";
+import { ScholarshipPaletteSleepModal } from "@/components/ScholarshipPaletteSleepModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -420,6 +421,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [backlogStatsOpen, setBacklogStatsOpen] = useState(false);
   const [raciPaperOpen, setRaciPaperOpen] = useState(false);
   const [logbookScoreOpen, setLogbookScoreOpen] = useState(false);
+  const [scholarPaletteOpen, setScholarPaletteOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -700,6 +702,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setBacklogStatsOpen(false);
         setRaciPaperOpen(false);
         setLogbookScoreOpen(false);
+        setScholarPaletteOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -943,12 +946,17 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenBacklogStats={() => setBacklogStatsOpen(true)}
         onOpenRaciPaper={() => setRaciPaperOpen(true)}
         onOpenLogbookScore={() => setLogbookScoreOpen(true)}
+        onOpenScholarshipPalette={() => setScholarPaletteOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <ScholarshipPaletteSleepModal
+        open={scholarPaletteOpen}
+        onClose={() => setScholarPaletteOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

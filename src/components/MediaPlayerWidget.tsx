@@ -263,6 +263,7 @@ export function MediaPlayerWidget({
   const ambientStartedRef = useRef(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const tracksRef = useRef<LocalTrack[]>([]);
   tracksRef.current = tracks;
 
@@ -747,6 +748,13 @@ export function MediaPlayerWidget({
     setAmbientVol({ rain: 0, brown: 0, white: 0, ocean: 0 });
   };
 
+  useEffect(() => {
+    if (open && sourceTab === "search") {
+      const t = window.setTimeout(() => searchInputRef.current?.focus(), 60);
+      return () => window.clearTimeout(t);
+    }
+  }, [open, sourceTab]);
+
   const panelPosStyle: React.CSSProperties | undefined = pos
     ? { left: `${pos.x}px`, top: `${pos.y}px`, right: "auto", bottom: "auto" }
     : undefined;
@@ -1112,6 +1120,7 @@ export function MediaPlayerWidget({
               >
                 <div className="relative flex flex-1 items-center">
                 <input
+                  ref={searchInputRef}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={

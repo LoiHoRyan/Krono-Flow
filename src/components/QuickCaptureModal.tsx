@@ -132,7 +132,14 @@ export function QuickCaptureModal({
           })}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <form
+          onSubmit={handleSubmit}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+              e.preventDefault();
+              e.currentTarget.requestSubmit();
+            }
+          }} className="mt-4 space-y-3">
           <input
             type="text"
             autoFocus

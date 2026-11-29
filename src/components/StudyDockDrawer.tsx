@@ -19,6 +19,7 @@ import {
   Clock,
   Layers,
   LayoutGrid,
+  GraduationCap,
   Lock,
   Mail,
   Monitor,
@@ -97,6 +98,7 @@ export function StudyDockDrawer({
   onOpenBacklogStats,
   onOpenRaciPaper,
   onOpenLogbookScore,
+  onOpenScholarshipPalette,
 }: {
   open: boolean;
   onClose: () => void;
@@ -136,6 +138,7 @@ export function StudyDockDrawer({
   onOpenBacklogStats: () => void;
   onOpenRaciPaper: () => void;
   onOpenLogbookScore: () => void;
+  onOpenScholarshipPalette: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -190,6 +193,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "scholarpalette",
+      cat: "life",
+      title: "Xét Học Bổng, Phối Màu Slide & Ngủ 90 Phút",
+      desc: "Đối chiếu ngưỡng học bổng GPA+ĐRL, chép bảng màu HEX PowerPoint & báo thức 90p",
+      icon: GraduationCap,
+      color: "text-blue-600",
+      onClick: onOpenScholarshipPalette,
     },
     {
       id: "logbookscore",
