@@ -647,6 +647,20 @@ export function MediaPlayerWidget({
     const q = (overrideQuery ?? searchQuery).trim();
     if (!q) return;
     if (overrideQuery !== undefined) setSearchQuery(q);
+    if (/^https?:\/\//i.test(q) || /(youtube\.com\/|youtu\.be\/|open\.spotify\.com\/|soundcloud\.com\/|tiktok\.com\/)/i.test(q)) {
+      const normalized = /^https?:\/\//i.test(q) ? q : `https://${q}`;
+      const parsed = parseMediaLink(normalized, loopLink);
+      const item: SavedMediaLink = {
+        id: `direct-${Date.now()}`,
+        title: `${parsed.label} — ${normalized.slice(0, 38)}`,
+        url: normalized,
+        platform: parsed.platform,
+        mood: linkMood,
+      };
+      setActiveLink(item);
+      kfNotify("Đã nhận diện đường dẫn và phát trực tiếp!");
+      return;
+    }
     const activeFilter = overrideFilter ?? searchFilter;
     const activePlatform = overridePlatform ?? searchPlatform;
     recordRecentSearch(q);

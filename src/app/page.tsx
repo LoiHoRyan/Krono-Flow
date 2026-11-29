@@ -106,6 +106,7 @@ import { InstallmentEmailLangModal } from "@/components/InstallmentEmailLangModa
 import { StarPeerUrlCleanerModal } from "@/components/StarPeerUrlCleanerModal";
 import { BacklogStatsPitchModal } from "@/components/BacklogStatsPitchModal";
 import { RaciPaperPrintModal } from "@/components/RaciPaperPrintModal";
+import { LogbookScorecardTimezoneModal } from "@/components/LogbookScorecardTimezoneModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -418,6 +419,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [starPeerOpen, setStarPeerOpen] = useState(false);
   const [backlogStatsOpen, setBacklogStatsOpen] = useState(false);
   const [raciPaperOpen, setRaciPaperOpen] = useState(false);
+  const [logbookScoreOpen, setLogbookScoreOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -697,6 +699,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setStarPeerOpen(false);
         setBacklogStatsOpen(false);
         setRaciPaperOpen(false);
+        setLogbookScoreOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -769,6 +772,9 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       } else if (e.altKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         setStandbyOpen((v) => !v);
+      } else if (e.altKey && e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        setMediaOpen((v) => !v);
       } else if (e.altKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
         const el = document.querySelector<HTMLInputElement>('main input[type="text"]');
@@ -849,6 +855,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
           if (act === "spotlight") setSpotlightOpen(true);
           else if (act === "dock") setDockOpen(true);
           else if (act === "standby") setStandbyOpen(true);
+          else if (act === "media") setMediaOpen((v) => !v);
           else if (act === "ai") setAiOpen(true);
           else if (act === "quick") setQuickOpen(true);
           else if (act === "pad") setPadOpen((v) => !v);
@@ -935,12 +942,21 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenStarPeer={() => setStarPeerOpen(true)}
         onOpenBacklogStats={() => setBacklogStatsOpen(true)}
         onOpenRaciPaper={() => setRaciPaperOpen(true)}
+        onOpenLogbookScore={() => setLogbookScoreOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
         onClose={() => setRubricQaOpen(false)}
         exams={props.exams}
         subjects={props.subjects}
+      />
+      <LogbookScorecardTimezoneModal
+        open={logbookScoreOpen}
+        onClose={() => setLogbookScoreOpen(false)}
+        sessions={props.sessions}
+        todos={props.todos}
+        habits={props.habits}
+        flashcards={props.flashcards}
       />
       <RaciPaperPrintModal
         open={raciPaperOpen}

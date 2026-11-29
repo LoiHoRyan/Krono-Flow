@@ -37,6 +37,7 @@ import {
   Sun,
   Table2,
   Timer,
+  Trophy,
   Users,
   Wrench,
   X,
@@ -95,6 +96,7 @@ export function StudyDockDrawer({
   onOpenStarPeer,
   onOpenBacklogStats,
   onOpenRaciPaper,
+  onOpenLogbookScore,
 }: {
   open: boolean;
   onClose: () => void;
@@ -133,6 +135,7 @@ export function StudyDockDrawer({
   onOpenStarPeer: () => void;
   onOpenBacklogStats: () => void;
   onOpenRaciPaper: () => void;
+  onOpenLogbookScore: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -187,6 +190,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "logbookscore",
+      cat: "exam",
+      title: "Phong Độ Tuần, Nhật Ký Thực Tập & Đổi Giờ VN",
+      desc: "Chấm điểm phong độ S/A/B/C từ dữ liệu thật, nhật ký thực tập & đổi giờ quốc tế",
+      icon: Trophy,
+      color: "text-amber-500",
+      onClick: onOpenLogbookScore,
     },
     {
       id: "racipaper",
