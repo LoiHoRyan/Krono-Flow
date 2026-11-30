@@ -16,7 +16,7 @@ import {
   Tag,
   Download,
 } from "lucide-react";
-import { cn, getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
+import { cn, getLocalDateIso, ensureExternalUrl , safeSetItem } from "@/lib/utils";
 import { playUiTick } from "@/lib/ui-sounds";
 import type { SubjectOption } from "./PomodoroTimer";
 
@@ -138,7 +138,7 @@ export function HabitsVaultPanel({
   const setTodaySleep = (hrs: number) => {
     const next = { ...sleepMap, [todayKey]: hrs };
     setSleepMap(next);
-    localStorage.setItem("kronoflow-sleep-logs", JSON.stringify(next));
+    safeSetItem("kronoflow-sleep-logs", JSON.stringify(next));
   };
   const [vaultMeta, setVaultMeta] = useState<Record<string, { tags: string[]; pinned?: boolean }>>({});
   const VAULT_TAGS = ["Slide", "Đề cũ", "Video", "PDF", "Tóm tắt"];
@@ -154,7 +154,7 @@ export function HabitsVaultPanel({
 
   const updateVaultMeta = (next: Record<string, { tags: string[]; pinned?: boolean }>) => {
     setVaultMeta(next);
-    localStorage.setItem("kronoflow-vault-meta", JSON.stringify(next));
+    safeSetItem("kronoflow-vault-meta", JSON.stringify(next));
   };
 
   const toggleVaultPin = (id: string) => {
@@ -190,7 +190,7 @@ export function HabitsVaultPanel({
 
   useEffect(() => {
     if (highlight || improvement) {
-      localStorage.setItem(
+      safeSetItem(
         "kronoflow-draft-reflection",
         JSON.stringify({ h: highlight, i: improvement })
       );
@@ -836,7 +836,7 @@ export function HabitsVaultPanel({
                 onChange={(e) => {
                   const v = Math.max(10, Number(e.target.value));
                   setWeeklyPageGoal(v);
-                  localStorage.setItem("kronoflow-weekly-pages", String(v));
+                  safeSetItem("kronoflow-weekly-pages", String(v));
                 }}
                 className="w-16 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
               />

@@ -1,6 +1,6 @@
 "use client";
 
-import { kfConfirm, kfPrompt } from "@/lib/notify";
+import {kfConfirm, kfPrompt, kfNotify } from "@/lib/notify";
 
 import { useState, useEffect } from "react";
 import {
@@ -345,7 +345,9 @@ export function SubjectTodoPanel({
     const relSess = sessions.filter((s) => s.subjectId === id).length;
     const msg = `Xóa môn "${sub?.name ?? ""}"? Hiện có ${relTodos} công việc và ${relSess} phiên học gắn với môn này.`;
     if (!(await kfConfirm(msg))) return;
-    await fetch(`/api/subjects/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/subjects/${id}`, { method: "DELETE" });
+    if (res.ok) kfNotify("Đã xóa môn học.");
+    else kfNotify("Không thể xóa môn học lúc này.", "warn");
     onRefresh();
   };
 
@@ -417,7 +419,9 @@ export function SubjectTodoPanel({
 
   const deleteTodo = async (id: string) => {
     const target = todos.find((t) => t.id === id);
-    await fetch(`/api/todos/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/todos/${id}`, { method: "DELETE" });
+    if (res.ok) kfNotify("Đã xóa công việc.");
+    else kfNotify("Không thể xóa công việc lúc này.", "warn");
     onRefresh();
     if (target && onUndoableDelete) {
       onUndoableDelete(`Đã xóa việc "${target.title}"`, async () => {

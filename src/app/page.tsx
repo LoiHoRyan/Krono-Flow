@@ -112,6 +112,7 @@ import { CreditAttendanceScaleModal } from "@/components/CreditAttendanceScaleMo
 import { FileNamerVideoSpeedModal } from "@/components/FileNamerVideoSpeedModal";
 import { CitationOutlineBudgetModal } from "@/components/CitationOutlineBudgetModal";
 import { QuizPacerSlideDensityModal } from "@/components/QuizPacerSlideDensityModal";
+import { OutlineLangCvModal } from "@/components/OutlineLangCvModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -430,6 +431,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [fileNamerOpen, setFileNamerOpen] = useState(false);
   const [citationBudgetOpen, setCitationBudgetOpen] = useState(false);
   const [quizPacerOpen, setQuizPacerOpen] = useState(false);
+  const [outlineLangCvOpen, setOutlineLangCvOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -715,6 +717,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setFileNamerOpen(false);
         setCitationBudgetOpen(false);
         setQuizPacerOpen(false);
+        setOutlineLangCvOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -963,6 +966,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenFileNamer={() => setFileNamerOpen(true)}
         onOpenCitationBudget={() => setCitationBudgetOpen(true)}
         onOpenQuizPacer={() => setQuizPacerOpen(true)}
+        onOpenOutlineLangCv={() => setOutlineLangCvOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -990,6 +994,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <QuizPacerSlideDensityModal
         open={quizPacerOpen}
         onClose={() => setQuizPacerOpen(false)}
+      />
+      <OutlineLangCvModal
+        open={outlineLangCvOpen}
+        onClose={() => setOutlineLangCvOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

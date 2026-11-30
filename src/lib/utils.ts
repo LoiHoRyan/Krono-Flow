@@ -34,3 +34,24 @@ export function ensureExternalUrl(raw: string): string {
   if (/^https?:\/\//i.test(s)) return s;
   return `https://${s}`;
 }
+
+
+export function safeSetItem(key: string, value: string): void {
+  try {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore QuotaExceededError or Private Mode restrictions
+  }
+}
+
+export function safeRemoveItem(key: string): void {
+  try {
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+}

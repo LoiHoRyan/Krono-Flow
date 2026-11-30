@@ -2,7 +2,7 @@
 
 import { kfNotify, kfConfirm, kfPrompt } from "@/lib/notify";
 
-import { cn, getLocalDateIso } from "@/lib/utils";
+import { cn, getLocalDateIso , safeSetItem } from "@/lib/utils";
 
 import { useEffect, useState } from "react";
 import {
@@ -197,7 +197,7 @@ export function DashboardBento({
     const nextSteps = cur.includes(step) ? cur.filter((x) => x !== step) : [...cur, step];
     const updated = { ...examChecks, [examId]: nextSteps };
     setExamChecks(updated);
-    localStorage.setItem("kronoflow-exam-checklists", JSON.stringify(updated));
+    safeSetItem("kronoflow-exam-checklists", JSON.stringify(updated));
   };
 
   useEffect(() => {
@@ -235,7 +235,7 @@ export function DashboardBento({
     if (!q || !q.trim()) return;
     const next = [q.trim(), ...customQuotes].slice(0, 15);
     setCustomQuotes(next);
-    localStorage.setItem("kronoflow-custom-quotes", JSON.stringify(next));
+    safeSetItem("kronoflow-custom-quotes", JSON.stringify(next));
     setQuoteIdx(0);
   };
 
@@ -289,13 +289,13 @@ export function DashboardBento({
     const order = ["none", "sunrise", "forest", "aurora"];
     const next = order[(order.indexOf(coverPreset) + 1) % order.length] ?? "none";
     setCoverPreset(next);
-    localStorage.setItem("kronoflow-cover-banner", next);
+    safeSetItem("kronoflow-cover-banner", next);
   };
 
   const toggleCleanMode = () => {
     const next = !cleanMode;
     setCleanMode(next);
-    localStorage.setItem("kronoflow-clean-dashboard", next ? "on" : "off");
+    safeSetItem("kronoflow-clean-dashboard", next ? "on" : "off");
   };
 
   const copyDailyStandup = () => {
@@ -343,7 +343,7 @@ export function DashboardBento({
   const toggleWidget = (key: keyof typeof widgets) => {
     setWidgets((prev) => {
       const next = { ...prev, [key]: !prev[key] };
-      localStorage.setItem("kronoflow-dash-widgets", JSON.stringify(next));
+      safeSetItem("kronoflow-dash-widgets", JSON.stringify(next));
       return next;
     });
   };
@@ -371,7 +371,7 @@ export function DashboardBento({
     const next = n === waterCups ? n - 1 : n;
     setWaterCups(next);
     const key = `kronoflow-water-${getLocalDateIso()}`;
-    localStorage.setItem(key, String(next));
+    safeSetItem(key, String(next));
   };
 
   useEffect(() => {
@@ -777,7 +777,7 @@ export function DashboardBento({
                     value={semEndDate}
                     onChange={(e) => {
                       setSemEndDate(e.target.value);
-                      localStorage.setItem("kronoflow-sem-end", e.target.value);
+                      safeSetItem("kronoflow-sem-end", e.target.value);
                     }}
                     className="rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1 py-0.5 font-mono text-[10px]"
                   />

@@ -39,6 +39,7 @@ import {
   Sun,
   Table2,
   Timer,
+  ListChecks,
   Trophy,
   Users,
   Wrench,
@@ -104,6 +105,7 @@ export function StudyDockDrawer({
   onOpenFileNamer,
   onOpenCitationBudget,
   onOpenQuizPacer,
+  onOpenOutlineLangCv,
 }: {
   open: boolean;
   onClose: () => void;
@@ -148,6 +150,7 @@ export function StudyDockDrawer({
   onOpenFileNamer: () => void;
   onOpenCitationBudget: () => void;
   onOpenQuizPacer: () => void;
+  onOpenOutlineLangCv: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -202,6 +205,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "outline-lang-cv",
+      cat: "exam",
+      title: "Đề Cương Checklist, Ngoại Ngữ & Soát CV",
+      desc: "Biến mục lục ôn thi thành checklist, tính ngày đạt IELTS/TOEIC/JLPT & rà 10 tiêu chí CV thực tập.",
+      icon: ListChecks,
+      color: "text-emerald-500",
+      onClick: onOpenOutlineLangCv,
     },
     {
       id: "quiz-slide-reading",

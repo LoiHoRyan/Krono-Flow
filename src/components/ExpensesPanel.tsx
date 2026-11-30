@@ -2,7 +2,7 @@
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
 
-import { getLocalDateIso } from "@/lib/utils";
+import { getLocalDateIso , safeSetItem } from "@/lib/utils";
 
 import { useState, useEffect } from "react";
 import { Plus, Trash2, Wallet, TrendingDown,
@@ -57,7 +57,7 @@ export function ExpensesPanel({
     setSavingsName(name);
     setSavingsTarget(target);
     setSavingsCurrent(current);
-    localStorage.setItem("kronoflow-savings-goal", JSON.stringify({ name, target, current }));
+    safeSetItem("kronoflow-savings-goal", JSON.stringify({ name, target, current }));
   };
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function ExpensesPanel({
   const updateBudget = (val: number) => {
     const safe = Math.max(100000, val);
     setMonthlyBudget(safe);
-    localStorage.setItem("kronoflow-monthly-budget", String(safe));
+    safeSetItem("kronoflow-monthly-budget", String(safe));
   };
   const [amount, setAmount] = useState("50000");
   const [category, setCategory] = useState(CATEGORIES[0] ?? "Khác");

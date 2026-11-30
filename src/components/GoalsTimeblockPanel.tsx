@@ -9,7 +9,7 @@ import { CheckCircle2, Circle, Clock, Flag, Plus, Sparkles, Trash2,
   Maximize2,
   Minimize2,
 } from "lucide-react";
-import { cn, getLocalDateIso } from "@/lib/utils";
+import { cn, getLocalDateIso , safeSetItem } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
 import { GroupProjectPanel } from "./GroupProjectPanel";
 
@@ -69,7 +69,7 @@ export function GoalsTimeblockPanel({
   const updateTop3 = (idx: number, patch: Partial<{ text: string; done: boolean }>) => {
     const next = top3.map((it, i) => (i === idx ? { ...it, ...patch } : it));
     setTop3(next);
-    localStorage.setItem("kronoflow-top3-week", JSON.stringify(next));
+    safeSetItem("kronoflow-top3-week", JSON.stringify(next));
   };
   useEffect(() => {
     const t = setInterval(() => {

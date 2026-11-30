@@ -1,5 +1,7 @@
 "use client";
 
+import { safeSetItem } from "@/lib/utils";
+
 import { kfNotify } from "@/lib/notify";
 
 import { useEffect, useState } from "react";
@@ -81,7 +83,7 @@ export function CheatSheetModal({
 
   const persist = (next: SnippetItem[]) => {
     setItems(next);
-    localStorage.setItem("kronoflow-cheatsheets", JSON.stringify(next));
+    safeSetItem("kronoflow-cheatsheets", JSON.stringify(next));
   };
 
   const addItem = (e: React.FormEvent) => {

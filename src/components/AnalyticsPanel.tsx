@@ -10,7 +10,7 @@ import { Download, Flame, TrendingUp, Award, Clock, Layers, Trophy, Lock,
   Printer,
   Copy,
 } from "lucide-react";
-import { cn, getLocalDateIso } from "@/lib/utils";
+import { cn, getLocalDateIso , safeSetItem } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
 import type { SessionLogItem, SubjectOption } from "./PomodoroTimer";
 import type { TodoItem } from "./SubjectTodoPanel";
@@ -538,7 +538,7 @@ export function AnalyticsPanel({
                     onChange={(e) => {
                       const v = Math.max(5, Number(e.target.value));
                       setMonthlyGoalHrs(v);
-                      localStorage.setItem("kronoflow-monthly-goal-hrs", String(v));
+                      safeSetItem("kronoflow-monthly-goal-hrs", String(v));
                     }}
                     className="w-14 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-primary)]"
                   />
