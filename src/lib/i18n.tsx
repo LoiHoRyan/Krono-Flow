@@ -1,5 +1,7 @@
 "use client";
 
+import { safeSetItem } from "@/lib/utils";
+
 import { createContext, useContext, useEffect, useState } from "react";
 
 export type Lang = "vi" | "en";
@@ -116,7 +118,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLang = (l: Lang) => {
     setLangState(l);
-    localStorage.setItem("kronoflow-lang", l);
+    safeSetItem("kronoflow-lang", l);
   };
 
   const toggleLang = () => setLang(lang === "vi" ? "en" : "vi");

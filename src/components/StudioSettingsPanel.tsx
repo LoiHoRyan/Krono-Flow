@@ -22,7 +22,7 @@ import {
   Volume2,
   Activity,
 } from "lucide-react";
-import {cn, getLocalDateIso, safeSetItem } from "@/lib/utils";
+import {cn, getLocalDateIso, safeSetItem, safeRemoveItem } from "@/lib/utils";
 import {
   FONT_STYLES,
   PRESET_AVATARS,
@@ -752,7 +752,7 @@ export function StudioSettingsPanel({
                         }
                         for (const k of keys) {
                           if (!keepPrefixes.some((p) => k.startsWith(p))) {
-                            localStorage.removeItem(k);
+                            safeRemoveItem(k);
                             removed += 1;
                           }
                         }
@@ -769,8 +769,8 @@ export function StudioSettingsPanel({
               type="button"
               onClick={() => {
                 try {
-                  localStorage.removeItem("kronoflow-media-pos-v1");
-                  localStorage.removeItem("kronoflow-sticky-pos-v1");
+                  safeRemoveItem("kronoflow-media-pos-v1");
+                  safeRemoveItem("kronoflow-sticky-pos-v1");
                 } catch {
                   // ignore
                 }

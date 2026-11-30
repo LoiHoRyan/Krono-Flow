@@ -53,7 +53,7 @@ import {
   Moon,
   ChevronUp,
 } from "lucide-react";
-import { cn, formatDuration, normalizeVi, getLocalDateIso } from "@/lib/utils";
+import {cn, formatDuration, normalizeVi, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { playUiTick } from "@/lib/ui-sounds";
 import { applyThemeToDocument, computeLevelInfo, WALLPAPERS } from "@/lib/themes";
 import { LanguageProvider, LanguageToggle, useLang } from "@/lib/i18n";
@@ -114,6 +114,7 @@ import { CitationOutlineBudgetModal } from "@/components/CitationOutlineBudgetMo
 import { QuizPacerSlideDensityModal } from "@/components/QuizPacerSlideDensityModal";
 import { OutlineLangCvModal } from "@/components/OutlineLangCvModal";
 import { StudyBalanceHabitMathModal } from "@/components/StudyBalanceHabitMathModal";
+import { InternSprintWordLimitModal } from "@/components/InternSprintWordLimitModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -290,7 +291,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
 
   useEffect(() => {
     try {
-      localStorage.setItem("kronoflow-last-tab-v1", tab);
+      safeSetItem("kronoflow-last-tab-v1", tab);
     } catch {
       // ignore
     }
@@ -310,10 +311,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setScrollMap((prev) => ({ ...prev, [tab]: window.scrollY }));
       }
       if (next !== "dashboard") {
-        localStorage.setItem("kronoflow-last-context", next);
+        safeSetItem("kronoflow-last-context", next);
       }
       setTabRaw(next);
-      localStorage.setItem("kronoflow-last-tab", next);
+      safeSetItem("kronoflow-last-tab", next);
       playUiTick("tab");
       setTimeout(() => {
         const y = scrollMap[next] ?? 0;
@@ -434,6 +435,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [quizPacerOpen, setQuizPacerOpen] = useState(false);
   const [outlineLangCvOpen, setOutlineLangCvOpen] = useState(false);
   const [studyBalanceOpen, setStudyBalanceOpen] = useState(false);
+  const [internSprintOpen, setInternSprintOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -450,7 +452,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     setCrispBorder((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem("kronoflow-crisp-border", next ? "on" : "off");
+        safeSetItem("kronoflow-crisp-border", next ? "on" : "off");
         document.documentElement.dataset.crispBorder = next ? "on" : "off";
       } catch {
         // ignore
@@ -476,7 +478,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     setUiDensity((cur) => {
       const next = cur === "cozy" ? "compact" : cur === "compact" ? "spacious" : "cozy";
       try {
-        localStorage.setItem("kronoflow-ui-density", next);
+        safeSetItem("kronoflow-ui-density", next);
         document.documentElement.dataset.uiDensity = next;
       } catch {
         // ignore
@@ -498,7 +500,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     setToolbarCollapsed((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem("kronoflow-toolbar-collapsed", next ? "on" : "off");
+        safeSetItem("kronoflow-toolbar-collapsed", next ? "on" : "off");
       } catch {
         // ignore
       }
@@ -529,7 +531,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     const next: "95%" | "100%" | "108%" =
       fontScale === "100%" ? "108%" : fontScale === "108%" ? "95%" : "100%";
     setFontScale(next);
-    localStorage.setItem("kronoflow-font-scale", next);
+    safeSetItem("kronoflow-font-scale", next);
     document.documentElement.style.fontSize = next;
     notify(`Cỡ chữ toàn trang: ${next === "95%" ? "Gọn (95%)" : next === "108%" ? "Lớn (108%)" : "Gốc (100%)"}`);
   };
@@ -600,7 +602,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const cycleWarm = () => {
     const next = warmLevel === 0 ? 20 : warmLevel === 20 ? 40 : 0;
     setWarmLevel(next);
-    localStorage.setItem("kronoflow-warm-filter", String(next));
+    safeSetItem("kronoflow-warm-filter", String(next));
   };
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
@@ -664,7 +666,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       ? pinnedTabs.filter((x) => x !== id)
       : [...pinnedTabs, id].slice(0, 4);
     setPinnedTabs(next);
-    localStorage.setItem("kronoflow-pinned-nav", JSON.stringify(next));
+    safeSetItem("kronoflow-pinned-nav", JSON.stringify(next));
   };
 
   const cycleSidebar = () => {
@@ -721,6 +723,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setQuizPacerOpen(false);
         setOutlineLangCvOpen(false);
         setStudyBalanceOpen(false);
+        setInternSprintOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -777,7 +780,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setToolbarCollapsed((v) => {
           const next = !v;
           try {
-            localStorage.setItem("kronoflow-toolbar-collapsed", next ? "on" : "off");
+            safeSetItem("kronoflow-toolbar-collapsed", next ? "on" : "off");
           } catch {
             // ignore
           }
@@ -837,7 +840,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     const a = document.createElement("a");
     a.href = url;
     a.download = `kronoflow-backup-${getLocalDateIso()}.json`;
-    localStorage.setItem("kronoflow-last-backup", new Date().toISOString());
+    safeSetItem("kronoflow-last-backup", new Date().toISOString());
     a.click();
     URL.revokeObjectURL(url);
     notify("Đã tải xuống tệp sao lưu JSON!");
@@ -971,6 +974,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenQuizPacer={() => setQuizPacerOpen(true)}
         onOpenOutlineLangCv={() => setOutlineLangCvOpen(true)}
         onOpenStudyBalance={() => setStudyBalanceOpen(true)}
+        onOpenInternSprint={() => setInternSprintOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1006,6 +1010,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <StudyBalanceHabitMathModal
         open={studyBalanceOpen}
         onClose={() => setStudyBalanceOpen(false)}
+      />
+      <InternSprintWordLimitModal
+        open={internSprintOpen}
+        onClose={() => setInternSprintOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
@@ -1530,7 +1538,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                   const next = !toolbarCollapsed;
                   setToolbarCollapsed(next);
                   try {
-                    localStorage.setItem("kronoflow-toolbar-collapsed", next ? "on" : "off");
+                    safeSetItem("kronoflow-toolbar-collapsed", next ? "on" : "off");
                   } catch {
                     // ignore
                   }
@@ -1740,7 +1748,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                     onClick={() => {
                       const next = !dndMode;
                       setDndMode(next);
-                      localStorage.setItem("kronoflow-dnd", next ? "on" : "off");
+                      safeSetItem("kronoflow-dnd", next ? "on" : "off");
                       notify(next ? "Đã bật chế độ Im lặng (DND)" : "Đã tắt chế độ Im lặng");
                     }}
                     onContextMenu={(e) => {
@@ -1968,7 +1976,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               type="button"
               onClick={() => {
                 setShowHints(false);
-                localStorage.setItem("kronoflow-hide-hints", "1");
+                safeSetItem("kronoflow-hide-hints", "1");
               }}
               className="hover:text-[var(--text-primary)]"
             >

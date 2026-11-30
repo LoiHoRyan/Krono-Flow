@@ -15,7 +15,7 @@ import {
   ClipboardCheck,
   AlertCircle,
 } from "lucide-react";
-import { cn , safeSetItem } from "@/lib/utils";
+import {cn , safeSetItem, safeRemoveItem } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
 import { MarkdownView } from "./MarkdownView";
 
@@ -311,7 +311,7 @@ export function AiCopilotDrawer({
   const saveUserKey = (val: string) => {
     setUserKey(val);
     if (val.trim()) safeSetItem("kronoflow-gemini-key", val.trim());
-    else localStorage.removeItem("kronoflow-gemini-key");
+    else safeRemoveItem("kronoflow-gemini-key");
   };
 
   const aiReady = hasServerKey || Boolean(userKey.trim());

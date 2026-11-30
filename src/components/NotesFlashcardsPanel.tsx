@@ -36,7 +36,7 @@ import {
   Shuffle,
   BookA,
 } from "lucide-react";
-import {cn, normalizeVi, getLocalDateIso, safeSetItem } from "@/lib/utils";
+import {cn, normalizeVi, getLocalDateIso, safeSetItem, safeRemoveItem } from "@/lib/utils";
 import { MarkdownView } from "./MarkdownView";
 import { PdfStudyReaderModal } from "./PdfStudyReaderModal";
 import { playUiTick } from "@/lib/ui-sounds";
@@ -674,7 +674,7 @@ ${note.content}`, count: 5 }),
     if (res.ok) {
       setNoteTitle("");
       setNoteContent("");
-      localStorage.removeItem("kronoflow-draft-note");
+      safeRemoveItem("kronoflow-draft-note");
       onRefresh();
     }
   };
@@ -726,7 +726,7 @@ ${note.content}`, count: 5 }),
       setMQuestion("");
       setMReason("");
       setMSolution("");
-      localStorage.removeItem("kronoflow-draft-mistake");
+      safeRemoveItem("kronoflow-draft-mistake");
       onRefresh();
     }
   };

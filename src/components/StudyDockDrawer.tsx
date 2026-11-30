@@ -108,6 +108,7 @@ export function StudyDockDrawer({
   onOpenQuizPacer,
   onOpenOutlineLangCv,
   onOpenStudyBalance,
+  onOpenInternSprint,
 }: {
   open: boolean;
   onClose: () => void;
@@ -154,6 +155,7 @@ export function StudyDockDrawer({
   onOpenQuizPacer: () => void;
   onOpenOutlineLangCv: () => void;
   onOpenStudyBalance: () => void;
+  onOpenInternSprint: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -208,6 +210,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "intern-word-lms",
+      cat: "life",
+      title: "Săn Thực Tập, Giới Hạn Từ & Dung Lượng LMS",
+      desc: "Theo dõi hồ sơ thực tập/học bổng, kiểm tra Min–Max từ tiểu luận & đổi dung lượng upload LMS.",
+      icon: Briefcase,
+      color: "text-violet-500",
+      onClick: onOpenInternSprint,
     },
     {
       id: "study-balance-teams",

@@ -1,3 +1,4 @@
+import { safeSetItem } from "@/lib/utils";
 export type UiSoundStyle = "wood" | "bubble";
 
 let sharedAudioCtx: AudioContext | null = null;
@@ -24,7 +25,7 @@ export function isUiSoundsEnabled(): boolean {
 
 export function setUiSoundsEnabled(enabled: boolean): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem("kronoflow-ui-sounds", enabled ? "on" : "off");
+  safeSetItem("kronoflow-ui-sounds", enabled ? "on" : "off");
 }
 
 export function getUiSoundStyle(): UiSoundStyle {
@@ -34,7 +35,7 @@ export function getUiSoundStyle(): UiSoundStyle {
 
 export function setUiSoundStyle(style: UiSoundStyle): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem("kronoflow-ui-sound-style", style);
+  safeSetItem("kronoflow-ui-sound-style", style);
 }
 
 export function playUiTick(kind: "check" | "flip" | "tab" = "check", force = false): void {
