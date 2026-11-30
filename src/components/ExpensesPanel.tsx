@@ -131,6 +131,7 @@ export function ExpensesPanel({
     }
   };
 
+  const [expenseQuery, setExpenseQuery] = useState("");
   const [selectedMonth, setSelectedMonth] = useState(() => getLocalDateIso().slice(0, 7));
   const prevMonthPrefix = (() => {
     const [y, m] = selectedMonth.split("-").map(Number);
@@ -215,7 +216,7 @@ export function ExpensesPanel({
           </div>
           {(() => {
             const now = new Date();
-            const curYm = now.toISOString().slice(0, 7);
+            const curYm = getLocalDateIso(now).slice(0, 7);
             if (selectedMonth !== curYm || monthTotal <= 0) return null;
             const daysPassed = Math.max(1, now.getDate());
             const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -321,7 +322,7 @@ export function ExpensesPanel({
             {allTotal.toLocaleString("vi-VN")} ₫
           </div>
           {(() => {
-            const curYr = new Date().toISOString().slice(0, 4);
+            const curYr = getLocalDateIso().slice(0, 4);
             const yrTotal = expenses
               .filter((e) => e.spentDate.startsWith(curYr))
               .reduce((a, b) => a + b.amount, 0);

@@ -1,6 +1,6 @@
 "use client";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -294,8 +294,18 @@ export function AiCopilotDrawer({
   };
 
   const handleClear = async () => {
-    await fetch("/api/ai/chat", { method: "DELETE" });
-    setMessages([]);
+    if (!(await kfConfirm("Bạn có chắc muốn xóa toàn bộ lịch sử trò chuyện AI Copilot không?"))) return;
+    try {
+      const res = await fetch("/api/ai/chat", { method: "DELETE" });
+      if (res.ok) {
+        setMessages([]);
+        kfNotify("Đã xóa lịch sử trò chuyện AI.");
+      } else {
+        kfNotify("Không thể xóa lịch sử lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa lịch sử trò chuyện.", "warn");
+    }
   };
 
   const saveUserKey = (val: string) => {

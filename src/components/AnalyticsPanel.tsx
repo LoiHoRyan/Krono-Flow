@@ -473,7 +473,7 @@ export function AnalyticsPanel({
       {/* SO SÁNH THÁNG NÀY VS THÁNG TRƯỚC */}
       {(() => {
         const now = new Date();
-        const curYm = now.toISOString().slice(0, 7);
+        const curYm = getLocalDateIso(now).slice(0, 7);
         const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
         const prevYm = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
         const curSess = completed.filter((s) => s.startedAt.slice(0, 7) === curYm);
@@ -508,7 +508,7 @@ export function AnalyticsPanel({
 
       {/* MỤC TIÊU GIỜ HỌC THÁNG & HIỆU SUẤT THEO THỨ (T2–CN) */}
       {(() => {
-        const curYm = new Date().toISOString().slice(0, 7);
+        const curYm = getLocalDateIso().slice(0, 7);
         const curMonthHrs = +(
           completed
             .filter((s) => s.startedAt.slice(0, 7) === curYm)

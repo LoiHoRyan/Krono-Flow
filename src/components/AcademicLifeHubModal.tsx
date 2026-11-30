@@ -133,7 +133,7 @@ export function AcademicLifeHubModal({
 
   // Current month real spending from PostgreSQL
   const currentMonthSpent = useMemo(() => {
-    const ym = new Date().toISOString().slice(0, 7);
+    const ym = getLocalDateIso().slice(0, 7);
     return expenses
       .filter((e) => e.spentDate.startsWith(ym))
       .reduce((a, b) => a + b.amount, 0);

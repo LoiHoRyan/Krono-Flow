@@ -111,6 +111,7 @@ import { ScholarshipPaletteSleepModal } from "@/components/ScholarshipPaletteSle
 import { CreditAttendanceScaleModal } from "@/components/CreditAttendanceScaleModal";
 import { FileNamerVideoSpeedModal } from "@/components/FileNamerVideoSpeedModal";
 import { CitationOutlineBudgetModal } from "@/components/CitationOutlineBudgetModal";
+import { QuizPacerSlideDensityModal } from "@/components/QuizPacerSlideDensityModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -428,6 +429,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [creditAttendanceOpen, setCreditAttendanceOpen] = useState(false);
   const [fileNamerOpen, setFileNamerOpen] = useState(false);
   const [citationBudgetOpen, setCitationBudgetOpen] = useState(false);
+  const [quizPacerOpen, setQuizPacerOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -712,6 +714,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCreditAttendanceOpen(false);
         setFileNamerOpen(false);
         setCitationBudgetOpen(false);
+        setQuizPacerOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -959,6 +962,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCreditAttendance={() => setCreditAttendanceOpen(true)}
         onOpenFileNamer={() => setFileNamerOpen(true)}
         onOpenCitationBudget={() => setCitationBudgetOpen(true)}
+        onOpenQuizPacer={() => setQuizPacerOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -982,6 +986,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <CitationOutlineBudgetModal
         open={citationBudgetOpen}
         onClose={() => setCitationBudgetOpen(false)}
+      />
+      <QuizPacerSlideDensityModal
+        open={quizPacerOpen}
+        onClose={() => setQuizPacerOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

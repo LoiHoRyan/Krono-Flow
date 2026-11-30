@@ -1,6 +1,6 @@
 "use client";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { cn, getLocalDateIso } from "@/lib/utils";
 
@@ -214,8 +214,18 @@ export function ScheduleGpaPanel({
   };
 
   const handleDeleteSlot = async (id: string) => {
-    await fetch(`/api/schedule/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa tiết học này khỏi Thời khóa biểu không?"))) return;
+    try {
+      const res = await fetch(`/api/schedule/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa tiết học khỏi Thời khóa biểu.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa tiết học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa tiết học.", "warn");
+    }
   };
 
   const handleAddGrade = async (e: React.FormEvent) => {
@@ -255,8 +265,18 @@ export function ScheduleGpaPanel({
   };
 
   const handleDeleteGrade = async (id: string) => {
-    await fetch(`/api/grades/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa môn học này khỏi Bảng điểm GPA không?"))) return;
+    try {
+      const res = await fetch(`/api/grades/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa môn học khỏi Bảng điểm.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa điểm môn học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa điểm môn học.", "warn");
+    }
   };
 
   const totalCredits = grades.reduce((a, g) => a + g.credits, 0);

@@ -103,6 +103,7 @@ export function StudyDockDrawer({
   onOpenCreditAttendance,
   onOpenFileNamer,
   onOpenCitationBudget,
+  onOpenQuizPacer,
 }: {
   open: boolean;
   onClose: () => void;
@@ -146,6 +147,7 @@ export function StudyDockDrawer({
   onOpenCreditAttendance: () => void;
   onOpenFileNamer: () => void;
   onOpenCitationBudget: () => void;
+  onOpenQuizPacer: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -200,6 +202,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "quiz-slide-reading",
+      cat: "exam",
+      title: "Nhịp Trắc Nghiệm, Mật Độ Slide & Lịch Đọc Sách",
+      desc: "Canh giây/câu khi thi trắc nghiệm, soát tường chữ slide 6×6 & tính ngày đọc xong giáo trình.",
+      icon: Timer,
+      color: "text-rose-500",
+      onClick: onOpenQuizPacer,
     },
     {
       id: "citation-budget-thesis",
