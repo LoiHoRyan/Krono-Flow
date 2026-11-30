@@ -5,6 +5,7 @@ import {
   Award,
   FlaskConical,
   ShieldCheck,
+  Binary,
   BarChart2,
   Bookmark,
   BookMarked,
@@ -114,6 +115,7 @@ export function StudyDockDrawer({
   onOpenDrlSevenDay,
   onOpenExamRoomLab,
   onOpenDevEnvRegex,
+  onOpenBaseColorPass,
 }: {
   open: boolean;
   onClose: () => void;
@@ -164,6 +166,7 @@ export function StudyDockDrawer({
   onOpenDrlSevenDay: () => void;
   onOpenExamRoomLab: () => void;
   onOpenDevEnvRegex: () => void;
+  onOpenBaseColorPass: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -218,6 +221,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "base-pass-color-wcag",
+      cat: "tech",
+      title: "Hệ Cơ Số, Độ Mạnh Mật Khẩu & Màu WCAG",
+      desc: "Chuyển đổi BIN/OCT/DEC/HEX, đo entropy mật khẩu offline & đổi màu HEX/RGB/HSL chuẩn WCAG.",
+      icon: Binary,
+      color: "text-indigo-500",
+      onClick: onOpenBaseColorPass,
     },
     {
       id: "devenv-video-regex",

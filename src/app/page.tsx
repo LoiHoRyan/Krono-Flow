@@ -118,6 +118,7 @@ import { InternSprintWordLimitModal } from "@/components/InternSprintWordLimitMo
 import { DrlExamSevenDayMsgModal } from "@/components/DrlExamSevenDayMsgModal";
 import { ExamRoomLabErrorFormulaModal } from "@/components/ExamRoomLabErrorFormulaModal";
 import { DevEnvMediaRegexModal } from "@/components/DevEnvMediaRegexModal";
+import { BaseColorPassTechModal } from "@/components/BaseColorPassTechModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -442,6 +443,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [drlSevenDayOpen, setDrlSevenDayOpen] = useState(false);
   const [examRoomLabOpen, setExamRoomLabOpen] = useState(false);
   const [devEnvRegexOpen, setDevEnvRegexOpen] = useState(false);
+  const [baseColorPassOpen, setBaseColorPassOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -733,6 +735,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setDrlSevenDayOpen(false);
         setExamRoomLabOpen(false);
         setDevEnvRegexOpen(false);
+        setBaseColorPassOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -987,6 +990,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenDrlSevenDay={() => setDrlSevenDayOpen(true)}
         onOpenExamRoomLab={() => setExamRoomLabOpen(true)}
         onOpenDevEnvRegex={() => setDevEnvRegexOpen(true)}
+        onOpenBaseColorPass={() => setBaseColorPassOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1038,6 +1042,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <DevEnvMediaRegexModal
         open={devEnvRegexOpen}
         onClose={() => setDevEnvRegexOpen(false)}
+      />
+      <BaseColorPassTechModal
+        open={baseColorPassOpen}
+        onClose={() => setBaseColorPassOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
