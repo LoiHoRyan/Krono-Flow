@@ -2,7 +2,7 @@
 
 import { kfNotify } from "@/lib/notify";
 
-import { useState } from "react";
+import {useState, useEffect } from "react";
 import { CheckSquare, FileText, Layers, Plus, Wallet, X } from "lucide-react";
 import { cn, getLocalDateIso } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
@@ -24,6 +24,15 @@ export function QuickCaptureModal({
   const [body, setBody] = useState("");
   const [amount, setAmount] = useState("50000");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 

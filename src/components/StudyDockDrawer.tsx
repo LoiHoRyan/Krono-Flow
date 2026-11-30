@@ -15,6 +15,7 @@ import {
   CalendarSearch,
   ClipboardCheck,
   Coffee,
+  Target,
   Compass,
   FileCheck2,
   Flame,
@@ -117,6 +118,7 @@ export function StudyDockDrawer({
   onOpenDevEnvRegex,
   onOpenBaseColorPass,
   onOpenWpmCaffeine,
+  onOpenFinalTarget,
 }: {
   open: boolean;
   onClose: () => void;
@@ -169,6 +171,7 @@ export function StudyDockDrawer({
   onOpenDevEnvRegex: () => void;
   onOpenBaseColorPass: () => void;
   onOpenWpmCaffeine: () => void;
+  onOpenFinalTarget: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -223,6 +226,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "final-target-weights-essay",
+      cat: "exam",
+      title: "Điểm Cuối Kỳ Cần Đạt, Trọng Số & Giờ Tự Luận",
+      desc: "Tính cần thi mấy điểm để đạt A/B+, tính trung bình nhiều cột & chia giờ thi tự luận theo điểm.",
+      icon: Target,
+      color: "text-rose-600",
+      onClick: onOpenFinalTarget,
     },
     {
       id: "wpm-caffeine-energy",

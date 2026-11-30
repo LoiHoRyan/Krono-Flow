@@ -120,6 +120,7 @@ import { ExamRoomLabErrorFormulaModal } from "@/components/ExamRoomLabErrorFormu
 import { DevEnvMediaRegexModal } from "@/components/DevEnvMediaRegexModal";
 import { BaseColorPassTechModal } from "@/components/BaseColorPassTechModal";
 import { WpmCaffeineBreakModal } from "@/components/WpmCaffeineBreakModal";
+import { FinalExamTargetChainModal } from "@/components/FinalExamTargetChainModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -446,6 +447,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [devEnvRegexOpen, setDevEnvRegexOpen] = useState(false);
   const [baseColorPassOpen, setBaseColorPassOpen] = useState(false);
   const [wpmCaffeineOpen, setWpmCaffeineOpen] = useState(false);
+  const [finalTargetOpen, setFinalTargetOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -739,6 +741,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setDevEnvRegexOpen(false);
         setBaseColorPassOpen(false);
         setWpmCaffeineOpen(false);
+        setFinalTargetOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -995,6 +998,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenDevEnvRegex={() => setDevEnvRegexOpen(true)}
         onOpenBaseColorPass={() => setBaseColorPassOpen(true)}
         onOpenWpmCaffeine={() => setWpmCaffeineOpen(true)}
+        onOpenFinalTarget={() => setFinalTargetOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1054,6 +1058,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <WpmCaffeineBreakModal
         open={wpmCaffeineOpen}
         onClose={() => setWpmCaffeineOpen(false)}
+      />
+      <FinalExamTargetChainModal
+        open={finalTargetOpen}
+        onClose={() => setFinalTargetOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
