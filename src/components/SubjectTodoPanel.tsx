@@ -24,7 +24,7 @@ import {
   Link2,
   Download,
 } from "lucide-react";
-import { cn, normalizeVi, getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
+import {cn, normalizeVi, getLocalDateIso, ensureExternalUrl, safeSetItem } from "@/lib/utils";
 import type { SessionLogItem } from "./PomodoroTimer";
 import type { NoteRecord, FlashcardRecord } from "./NotesFlashcardsPanel";
 import type { ExamRecord } from "./DashboardBento";
@@ -108,7 +108,7 @@ export function SubjectTodoPanel({
     if (url.trim()) next[todoId] = url.trim();
     else delete next[todoId];
     setTodoLinks(next);
-    localStorage.setItem("kronoflow-todo-links", JSON.stringify(next));
+    safeSetItem("kronoflow-todo-links", JSON.stringify(next));
   };
 
   const duplicateTodo = async (todo: TodoItem) => {
@@ -172,7 +172,7 @@ export function SubjectTodoPanel({
 
   const saveSubtasks = (next: Record<string, { id: string; text: string; done: boolean }[]>) => {
     setSubtasksMap(next);
-    localStorage.setItem("kronoflow-todo-subtasks", JSON.stringify(next));
+    safeSetItem("kronoflow-todo-subtasks", JSON.stringify(next));
   };
 
   const addSubtask = (todoId: string) => {
@@ -274,11 +274,11 @@ export function SubjectTodoPanel({
   const [prioFilter, setPrioFilter] = useState<"all" | TodoItem["priority"]>("all");
 
   useEffect(() => {
-    localStorage.setItem("kronoflow-todo-view", view);
+    safeSetItem("kronoflow-todo-view", view);
   }, [view]);
 
   useEffect(() => {
-    localStorage.setItem("kronoflow-todo-filter", filter);
+    safeSetItem("kronoflow-todo-filter", filter);
   }, [filter]);
   const [todoOrder, setTodoOrder] = useState<string[]>([]);
   const [dragListId, setDragListId] = useState<string | null>(null);
@@ -310,7 +310,7 @@ export function SubjectTodoPanel({
     merged.splice(fromIdx, 1);
     merged.splice(toIdx, 0, sourceId);
     setTodoOrder(merged);
-    localStorage.setItem("kronoflow-todo-order", JSON.stringify(merged));
+    safeSetItem("kronoflow-todo-order", JSON.stringify(merged));
     playUiTick("flip");
   };
   const [todoQuery, setTodoQuery] = useState("");
@@ -718,7 +718,7 @@ export function SubjectTodoPanel({
             />
             <select
               value={todoSubjectId}
-              onChange={(e) => { setTodoSubjectId(e.target.value); if (e.target.value) localStorage.setItem("kronoflow-last-subject", e.target.value); }}
+              onChange={(e) => { setTodoSubjectId(e.target.value); if (e.target.value) safeSetItem("kronoflow-last-subject", e.target.value); }}
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-secondary)]"
             >
               <option value="">Không gắn môn</option>

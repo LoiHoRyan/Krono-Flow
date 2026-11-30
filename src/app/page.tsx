@@ -113,6 +113,7 @@ import { FileNamerVideoSpeedModal } from "@/components/FileNamerVideoSpeedModal"
 import { CitationOutlineBudgetModal } from "@/components/CitationOutlineBudgetModal";
 import { QuizPacerSlideDensityModal } from "@/components/QuizPacerSlideDensityModal";
 import { OutlineLangCvModal } from "@/components/OutlineLangCvModal";
+import { StudyBalanceHabitMathModal } from "@/components/StudyBalanceHabitMathModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -432,6 +433,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [citationBudgetOpen, setCitationBudgetOpen] = useState(false);
   const [quizPacerOpen, setQuizPacerOpen] = useState(false);
   const [outlineLangCvOpen, setOutlineLangCvOpen] = useState(false);
+  const [studyBalanceOpen, setStudyBalanceOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -718,6 +720,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCitationBudgetOpen(false);
         setQuizPacerOpen(false);
         setOutlineLangCvOpen(false);
+        setStudyBalanceOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -967,6 +970,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCitationBudget={() => setCitationBudgetOpen(true)}
         onOpenQuizPacer={() => setQuizPacerOpen(true)}
         onOpenOutlineLangCv={() => setOutlineLangCvOpen(true)}
+        onOpenStudyBalance={() => setStudyBalanceOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -998,6 +1002,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <OutlineLangCvModal
         open={outlineLangCvOpen}
         onClose={() => setOutlineLangCvOpen(false)}
+      />
+      <StudyBalanceHabitMathModal
+        open={studyBalanceOpen}
+        onClose={() => setStudyBalanceOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

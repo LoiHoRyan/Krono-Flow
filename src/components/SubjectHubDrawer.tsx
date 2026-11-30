@@ -1,5 +1,7 @@
 "use client";
 
+import { safeSetItem } from "@/lib/utils";
+
 import { useEffect, useState } from "react";
 
 import {
@@ -60,7 +62,7 @@ export function SubjectHubDrawer({
 
   const saveSyllabus = (next: Record<string, { id: string; title: string; done: boolean; conf?: "low" | "mid" | "high" }[]>) => {
     setSyllabusMap(next);
-    localStorage.setItem("kronoflow-syllabus", JSON.stringify(next));
+    safeSetItem("kronoflow-syllabus", JSON.stringify(next));
   };
 
   if (!subject) return null;

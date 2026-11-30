@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
+import {getLocalDateIso, ensureExternalUrl, safeSetItem } from "@/lib/utils";
 
 import { kfNotify } from "@/lib/notify";
 
@@ -284,7 +284,7 @@ export function MediaPlayerWidget({
           );
           setSavedLinks(cleaned);
           if (cleaned.length !== parsed.length) {
-            localStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(cleaned));
+            safeSetItem(LINKS_STORAGE_KEY, JSON.stringify(cleaned));
           }
         }
       }
@@ -343,7 +343,7 @@ export function MediaPlayerWidget({
       setPos((cur) => {
         if (cur) {
           try {
-            localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(cur));
+            safeSetItem(POS_STORAGE_KEY, JSON.stringify(cur));
           } catch {
             // ignore
           }
@@ -506,7 +506,7 @@ export function MediaPlayerWidget({
   const persistLinks = (next: SavedMediaLink[]) => {
     setSavedLinks(next);
     try {
-      localStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(next));
+      safeSetItem(LINKS_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }
@@ -515,7 +515,7 @@ export function MediaPlayerWidget({
   const persistRecentSearches = (next: string[]) => {
     setRecentSearches(next);
     try {
-      localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
+      safeSetItem(RECENT_SEARCH_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }
@@ -543,7 +543,7 @@ export function MediaPlayerWidget({
     const el = audioRef.current;
     if (el) el.volume = volume;
     try {
-      localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ volume, loopLink, dockRight }));
+      safeSetItem(PREFS_STORAGE_KEY, JSON.stringify({ volume, loopLink, dockRight }));
     } catch {
       // ignore
     }

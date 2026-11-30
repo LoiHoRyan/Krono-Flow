@@ -2,7 +2,7 @@
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
 
-import { cn, getLocalDateIso } from "@/lib/utils";
+import {cn, getLocalDateIso, safeSetItem } from "@/lib/utils";
 
 import { useState, useEffect } from "react";
 import { CalendarDays, Calculator, GraduationCap, Plus, Trash2,
@@ -113,7 +113,7 @@ export function ScheduleGpaPanel({
 
   const saveDrl = (next: { id: string; title: string; points: number; date: string }[]) => {
     setDrlItems(next);
-    localStorage.setItem("kronoflow-drl", JSON.stringify(next));
+    safeSetItem("kronoflow-drl", JSON.stringify(next));
   };
   const [whatIfList, setWhatIfList] = useState<{ id: string; credits: number; score10: number }[]>([]);
 
@@ -167,7 +167,7 @@ export function ScheduleGpaPanel({
 
   const saveAttendance = (next: { id: string; course: string; total: number; absent: number }[]) => {
     setAttRecords(next);
-    localStorage.setItem("kronoflow-attendance", JSON.stringify(next));
+    safeSetItem("kronoflow-attendance", JSON.stringify(next));
   };
 
   const addAttCourse = (e: React.FormEvent) => {
@@ -640,7 +640,7 @@ export function ScheduleGpaPanel({
                   onChange={(e) => {
                     const v = Math.max(30, Number(e.target.value));
                     setGradCredits(v);
-                    localStorage.setItem("kronoflow-grad-credits", String(v));
+                    safeSetItem("kronoflow-grad-credits", String(v));
                   }}
                   className="w-16 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
                 />

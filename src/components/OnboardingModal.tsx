@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sparkles, Target, BookOpen, Palette, Check, ArrowRight, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import {cn, safeSetItem } from "@/lib/utils";
 
 interface OnboardingModalProps {
   open: boolean;
@@ -84,7 +84,7 @@ export function OnboardingModal({
       );
 
       onApplyTheme(chosenTheme);
-      localStorage.setItem("kronoflow-onboarded", "1");
+      safeSetItem("kronoflow-onboarded", "1");
       onNotify("Đã thiết lập không gian học tập KronoFlow cho bạn!");
       onRefresh();
       onClose();
@@ -94,7 +94,7 @@ export function OnboardingModal({
   };
 
   const skipAll = () => {
-    localStorage.setItem("kronoflow-onboarded", "1");
+    safeSetItem("kronoflow-onboarded", "1");
     onClose();
   };
 

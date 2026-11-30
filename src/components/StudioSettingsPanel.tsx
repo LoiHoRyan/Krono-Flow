@@ -22,7 +22,7 @@ import {
   Volume2,
   Activity,
 } from "lucide-react";
-import { cn, getLocalDateIso } from "@/lib/utils";
+import {cn, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import {
   FONT_STYLES,
   PRESET_AVATARS,
@@ -146,13 +146,13 @@ export function StudioSettingsPanel({
   const toggleCelebrations = () => {
     const next = !celebrationsOn;
     setCelebrationsOn(next);
-    localStorage.setItem("kronoflow-celebrations", next ? "on" : "off");
+    safeSetItem("kronoflow-celebrations", next ? "on" : "off");
   };
 
   const toggleAutoDayNight = () => {
     const next = !autoDayNight;
     setAutoDayNight(next);
-    localStorage.setItem("kronoflow-auto-theme", next ? "on" : "off");
+    safeSetItem("kronoflow-auto-theme", next ? "on" : "off");
     if (next) {
       const hr = new Date().getHours();
       const target = hr >= 19 || hr < 6 ? "nord-slate" : "pure-white";
@@ -164,7 +164,7 @@ export function StudioSettingsPanel({
     const next = !compactUi;
     setCompactUi(next);
     document.documentElement.classList.toggle("compact-ui", next);
-    localStorage.setItem("kronoflow-density", next ? "compact" : "comfortable");
+    safeSetItem("kronoflow-density", next ? "compact" : "comfortable");
   };
 
   const handleSeedSample = async () => {
@@ -845,7 +845,7 @@ export function StudioSettingsPanel({
                         let count = 0;
                         for (const [k, v] of Object.entries(parsed)) {
                           if (k.startsWith("kronoflow-") && typeof v === "string") {
-                            localStorage.setItem(k, v);
+                            safeSetItem(k, v);
                             count += 1;
                           }
                         }
@@ -986,7 +986,7 @@ export function StudioSettingsPanel({
                       type="button"
                       onClick={() => {
                         setFontScale(val);
-                        localStorage.setItem("kronoflow-font-scale", val);
+                        safeSetItem("kronoflow-font-scale", val);
                         document.documentElement.style.fontSize = val;
                       }}
                       className={cn(
@@ -1010,7 +1010,7 @@ export function StudioSettingsPanel({
                   value={bedtime}
                   onChange={(e) => {
                     setBedtime(e.target.value);
-                    localStorage.setItem("kronoflow-bedtime", e.target.value);
+                    safeSetItem("kronoflow-bedtime", e.target.value);
                   }}
                   className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono text-xs text-[var(--text-primary)]"
                 />
@@ -1027,7 +1027,7 @@ export function StudioSettingsPanel({
                   onChange={(e) => {
                     const v = Number(e.target.value);
                     setGlassOpacity(v);
-                    localStorage.setItem("kronoflow-glass-opacity", String(v));
+                    safeSetItem("kronoflow-glass-opacity", String(v));
                     document.documentElement.style.setProperty("--glass-opacity", String(v / 100));
                   }}
                   className="w-36 accent-[var(--accent)]"
@@ -1065,7 +1065,7 @@ export function StudioSettingsPanel({
                   onClick={() => {
                     const next = !highContrast;
                     setHighContrast(next);
-                    localStorage.setItem("kronoflow-high-contrast", next ? "on" : "off");
+                    safeSetItem("kronoflow-high-contrast", next ? "on" : "off");
                     document.documentElement.classList.toggle("high-contrast", next);
                   }}
                   className={cn(
@@ -1084,7 +1084,7 @@ export function StudioSettingsPanel({
                     onClick={() => {
                       const next = !einkMode;
                       setEinkMode(next);
-                      localStorage.setItem("kronoflow-eink", next ? "on" : "off");
+                      safeSetItem("kronoflow-eink", next ? "on" : "off");
                       document.documentElement.classList.toggle("eink-mode", next);
                     }}
                     className={cn(
@@ -1099,7 +1099,7 @@ export function StudioSettingsPanel({
                     onClick={() => {
                       const next = !reduceMotion;
                       setReduceMotion(next);
-                      localStorage.setItem("kronoflow-reduce-motion", next ? "on" : "off");
+                      safeSetItem("kronoflow-reduce-motion", next ? "on" : "off");
                       document.documentElement.classList.toggle("reduce-motion", next);
                     }}
                     className={cn(
@@ -1114,7 +1114,7 @@ export function StudioSettingsPanel({
                     onClick={() => {
                       const next = !wideLayout;
                       setWideLayout(next);
-                      localStorage.setItem("kronoflow-wide-layout", next ? "on" : "off");
+                      safeSetItem("kronoflow-wide-layout", next ? "on" : "off");
                       window.dispatchEvent(new Event("kronoflow-layout-change"));
                     }}
                     className={cn(
@@ -1129,7 +1129,7 @@ export function StudioSettingsPanel({
                     onClick={() => {
                       const next = !pillButtons;
                       setPillButtons(next);
-                      localStorage.setItem("kronoflow-btn-pill", next ? "on" : "off");
+                      safeSetItem("kronoflow-btn-pill", next ? "on" : "off");
                       document.documentElement.classList.toggle("btn-pill", next);
                     }}
                     className={cn(
@@ -1144,7 +1144,7 @@ export function StudioSettingsPanel({
                     onClick={() => {
                       const next = !flatCards;
                       setFlatCards(next);
-                      localStorage.setItem("kronoflow-flat-cards", next ? "on" : "off");
+                      safeSetItem("kronoflow-flat-cards", next ? "on" : "off");
                       document.documentElement.classList.toggle("flat-cards", next);
                     }}
                     className={cn(
@@ -1184,7 +1184,7 @@ export function StudioSettingsPanel({
                       onClick={() => {
                         const next = [customAccent, ...savedAccents].slice(0, 5);
                         setSavedAccents(next);
-                        localStorage.setItem("kronoflow-saved-accents", JSON.stringify(next));
+                        safeSetItem("kronoflow-saved-accents", JSON.stringify(next));
                       }}
                       className="rounded-lg border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] text-[var(--accent)]"
                     >
@@ -1203,7 +1203,7 @@ export function StudioSettingsPanel({
                         type="button"
                         onClick={() => {
                           setWellnessMins(m);
-                          localStorage.setItem("kronoflow-wellness-mins", String(m));
+                          safeSetItem("kronoflow-wellness-mins", String(m));
                           window.dispatchEvent(new Event("kronoflow-wellness-change"));
                         }}
                         className={cn(
@@ -1239,7 +1239,7 @@ export function StudioSettingsPanel({
                             ? hiddenTabs.filter((x) => x !== id)
                             : [...hiddenTabs, id];
                           setHiddenTabs(next);
-                          localStorage.setItem("kronoflow-hidden-tabs", JSON.stringify(next));
+                          safeSetItem("kronoflow-hidden-tabs", JSON.stringify(next));
                           window.dispatchEvent(new Event("kronoflow-sidebar-change"));
                         }}
                         className={cn(
@@ -1260,10 +1260,10 @@ export function StudioSettingsPanel({
                 onClick={() => {
                   setFontScale("100%");
                   setGlassOpacity(96);
-                  localStorage.setItem("kronoflow-font-scale", "100%");
-                  localStorage.setItem("kronoflow-glass-opacity", "96");
-                  localStorage.setItem("kronoflow-warm-filter", "0");
-                  localStorage.setItem("kronoflow-auto-theme", "off");
+                  safeSetItem("kronoflow-font-scale", "100%");
+                  safeSetItem("kronoflow-glass-opacity", "96");
+                  safeSetItem("kronoflow-warm-filter", "0");
+                  safeSetItem("kronoflow-auto-theme", "off");
                   document.documentElement.style.fontSize = "100%";
                   document.documentElement.style.setProperty("--glass-opacity", "0.96");
                   document.documentElement.classList.remove("compact-ui");

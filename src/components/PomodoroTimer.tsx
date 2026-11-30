@@ -32,7 +32,7 @@ import {
   Presentation,
   Pencil,
 } from "lucide-react";
-import { cn, formatDuration, getLocalDateIso } from "@/lib/utils";
+import {cn, formatDuration, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { ambientEngine, AmbientChannel, BellStyle } from "@/lib/ambient-audio";
 import { MODE_CONFIG, TimerMode, useTimer } from "./TimerProvider";
 import { BreathingModal } from "./BreathingModal";
@@ -147,7 +147,7 @@ export function PomodoroTimer({
   const addFocusRating = (stars: number) => {
     const next = [stars, ...focusRatings].slice(0, 30);
     setFocusRatings(next);
-    localStorage.setItem("kronoflow-focus-ratings", JSON.stringify(next));
+    safeSetItem("kronoflow-focus-ratings", JSON.stringify(next));
     playUiTick("check");
   };
 
@@ -173,7 +173,7 @@ export function PomodoroTimer({
     if (!clean) return;
     const next = [clean, ...recentPresets.filter((x) => x !== clean)].slice(0, 4);
     setRecentPresets(next);
-    localStorage.setItem("kronoflow-recent-focus", JSON.stringify(next));
+    safeSetItem("kronoflow-recent-focus", JSON.stringify(next));
   };
 
   const exportSessionsCsv = () => {
@@ -346,7 +346,7 @@ export function PomodoroTimer({
   const logOneWaterCup = () => {
     const key = `kronoflow-water-${getLocalDateIso()}`;
     const cur = Number(localStorage.getItem(key) || "0");
-    localStorage.setItem(key, String(Math.min(8, (isNaN(cur) ? 0 : cur) + 1)));
+    safeSetItem(key, String(Math.min(8, (isNaN(cur) ? 0 : cur) + 1)));
     playUiTick("check");
     setWaterNudgeDone(true);
     setTimeout(() => setWaterNudgeDone(false), 3000);
@@ -362,13 +362,13 @@ export function PomodoroTimer({
       timer.changeMode("deep_work");
       timer.changeAmbient("rain");
       timer.changeVolume(0.4);
-      localStorage.setItem("kronoflow-warm-filter", "35");
+      safeSetItem("kronoflow-warm-filter", "35");
       window.dispatchEvent(new Event("kronoflow-warm-change"));
     } else if (scene === "cafe") {
       timer.changeMode("pomodoro");
       timer.changeAmbient("cafe");
       timer.changeVolume(0.35);
-      localStorage.setItem("kronoflow-warm-filter", "0");
+      safeSetItem("kronoflow-warm-filter", "0");
       window.dispatchEvent(new Event("kronoflow-warm-change"));
     } else {
       timer.changeMode("deep_work");
@@ -399,7 +399,7 @@ export function PomodoroTimer({
 
   const saveParked = (next: { id: string; text: string }[]) => {
     setParkedItems(next);
-    localStorage.setItem("kronoflow-parking-lot", JSON.stringify(next));
+    safeSetItem("kronoflow-parking-lot", JSON.stringify(next));
   };
 
   const addParked = (e: React.FormEvent) => {
@@ -423,7 +423,7 @@ export function PomodoroTimer({
     next: { id: string; label: string; mode: "pomodoro" | "deep_work" | "short_break" | "long_break"; subjectId: string }[]
   ) => {
     setFlowQueue(next);
-    localStorage.setItem("kronoflow-study-flow", JSON.stringify(next));
+    safeSetItem("kronoflow-study-flow", JSON.stringify(next));
   };
 
   const addFlowStep = () => {
@@ -465,7 +465,7 @@ export function PomodoroTimer({
 
   const changeBell = (next: BellStyle) => {
     setBellStyle(next);
-    localStorage.setItem("kronoflow-bell", next);
+    safeSetItem("kronoflow-bell", next);
     ambientEngine.playBell(next);
   };
 
@@ -622,7 +622,7 @@ export function PomodoroTimer({
             onClick={() => {
               const next = !muteBell;
               setMuteBell(next);
-              localStorage.setItem("kronoflow-mute-bell", next ? "on" : "off");
+              safeSetItem("kronoflow-mute-bell", next ? "on" : "off");
             }}
             title={muteBell ? "Chuông hết giờ đang tắt (Thư viện)" : "Tắt chuông hết giờ (Chế độ thư viện)"}
             className={cn(
@@ -640,7 +640,7 @@ export function PomodoroTimer({
             onClick={() => {
               const next = !autoBreak;
               setAutoBreak(next);
-              localStorage.setItem("kronoflow-auto-break", next ? "on" : "off");
+              safeSetItem("kronoflow-auto-break", next ? "on" : "off");
             }}
             title="Tự động chuyển sang 5 phút nghỉ ngắn sau khi hết phiên học"
             className={cn(

@@ -36,7 +36,7 @@ import {
   Shuffle,
   BookA,
 } from "lucide-react";
-import { cn, normalizeVi, getLocalDateIso } from "@/lib/utils";
+import {cn, normalizeVi, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { MarkdownView } from "./MarkdownView";
 import { PdfStudyReaderModal } from "./PdfStudyReaderModal";
 import { playUiTick } from "@/lib/ui-sounds";
@@ -114,7 +114,7 @@ export function NotesFlashcardsPanel({
 
   const saveGlossary = (next: { id: string; term: string; def: string; ex: string }[]) => {
     setGlossary(next);
-    localStorage.setItem("kronoflow-glossary", JSON.stringify(next));
+    safeSetItem("kronoflow-glossary", JSON.stringify(next));
   };
   const [tfSec, setTfSec] = useState(30);
   const [tfScore, setTfScore] = useState(0);
@@ -225,7 +225,7 @@ export function NotesFlashcardsPanel({
     const next = order[(order.indexOf(cur) + 1) % order.length] ?? "warn";
     const updated = { ...mistakeLevel, [id]: next };
     setMistakeLevel(updated);
-    localStorage.setItem("kronoflow-mistake-tags", JSON.stringify(updated));
+    safeSetItem("kronoflow-mistake-tags", JSON.stringify(updated));
   };
   const [noteColors, setNoteColors] = useState<Record<string, string>>({});
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -319,7 +319,7 @@ export function NotesFlashcardsPanel({
       ? reviewedToday.filter((x) => x !== noteId)
       : [...reviewedToday, noteId];
     setReviewedToday(next);
-    localStorage.setItem(`kronoflow-reviewed-${todayIso}`, JSON.stringify(next));
+    safeSetItem(`kronoflow-reviewed-${todayIso}`, JSON.stringify(next));
     playUiTick("check");
   };
 
@@ -453,7 +453,7 @@ ${note.content}`, count: 5 }),
 
   useEffect(() => {
     if (mQuestion || mReason || mSolution) {
-      localStorage.setItem(
+      safeSetItem(
         "kronoflow-draft-mistake",
         JSON.stringify({ q: mQuestion, r: mReason, s: mSolution })
       );
@@ -546,7 +546,7 @@ ${note.content}`, count: 5 }),
 
   useEffect(() => {
     if (noteTitle || noteContent) {
-      localStorage.setItem("kronoflow-draft-note", JSON.stringify({ title: noteTitle, content: noteContent }));
+      safeSetItem("kronoflow-draft-note", JSON.stringify({ title: noteTitle, content: noteContent }));
     }
   }, [noteTitle, noteContent]);
 
@@ -556,7 +556,7 @@ ${note.content}`, count: 5 }),
     const next = palette[(palette.indexOf(cur) + 1) % palette.length] ?? "";
     const updated = { ...noteColors, [id]: next };
     setNoteColors(updated);
-    localStorage.setItem("kronoflow-note-colors", JSON.stringify(updated));
+    safeSetItem("kronoflow-note-colors", JSON.stringify(updated));
   };
 
   const printFlashcardsA4 = () => {
@@ -843,7 +843,7 @@ ${note.content}`, count: 5 }),
     setTodayCardsDone((prev) => {
       const next = prev + 1;
       try {
-        localStorage.setItem(`kronoflow-cards-done-${getLocalDateIso()}`, String(next));
+        safeSetItem(`kronoflow-cards-done-${getLocalDateIso()}`, String(next));
       } catch {
         // ignore
       }
@@ -1249,7 +1249,7 @@ ${note.content}`, count: 5 }),
                     const v = Number(e.target.value);
                     setDailyCardGoal(v);
                     try {
-                      localStorage.setItem("kronoflow-daily-card-goal", String(v));
+                      safeSetItem("kronoflow-daily-card-goal", String(v));
                     } catch {
                       // ignore
                     }
@@ -1320,7 +1320,7 @@ ${note.content}`, count: 5 }),
             />
             <select
               value={noteSubject}
-              onChange={(e) => { setNoteSubject(e.target.value); if (e.target.value) localStorage.setItem("kronoflow-last-subject", e.target.value); }}
+              onChange={(e) => { setNoteSubject(e.target.value); if (e.target.value) safeSetItem("kronoflow-last-subject", e.target.value); }}
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs text-[var(--text-secondary)]"
             >
               <option value="">-- Gắn môn học --</option>

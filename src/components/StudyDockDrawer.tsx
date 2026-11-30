@@ -40,6 +40,7 @@ import {
   Table2,
   Timer,
   ListChecks,
+  Scale,
   Trophy,
   Users,
   Wrench,
@@ -106,6 +107,7 @@ export function StudyDockDrawer({
   onOpenCitationBudget,
   onOpenQuizPacer,
   onOpenOutlineLangCv,
+  onOpenStudyBalance,
 }: {
   open: boolean;
   onClose: () => void;
@@ -151,6 +153,7 @@ export function StudyDockDrawer({
   onOpenCitationBudget: () => void;
   onOpenQuizPacer: () => void;
   onOpenOutlineLangCv: () => void;
+  onOpenStudyBalance: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -205,6 +208,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "study-balance-teams",
+      cat: "life",
+      title: "Quỹ 168 Giờ/Tuần, Tích Lũy & Chia Nhóm",
+      desc: "Cân bằng quỹ 168h/tuần, tính tích lũy thói quen 21-66-90 ngày & bốc thăm chia nhóm công bằng.",
+      icon: Scale,
+      color: "text-cyan-500",
+      onClick: onOpenStudyBalance,
     },
     {
       id: "outline-lang-cv",
