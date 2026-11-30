@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Award,
+  FlaskConical,
   BarChart2,
   Bookmark,
   BookMarked,
@@ -110,6 +111,7 @@ export function StudyDockDrawer({
   onOpenStudyBalance,
   onOpenInternSprint,
   onOpenDrlSevenDay,
+  onOpenExamRoomLab,
 }: {
   open: boolean;
   onClose: () => void;
@@ -158,6 +160,7 @@ export function StudyDockDrawer({
   onOpenStudyBalance: () => void;
   onOpenInternSprint: () => void;
   onOpenDrlSevenDay: () => void;
+  onOpenExamRoomLab: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -212,6 +215,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "examroom-lab-fv",
+      cat: "exam",
+      title: "Đồ Phòng Thi, Sai Số Lab & Tính FV/PV",
+      desc: "Checklist 10 món vào phòng thi, tính sai số thí nghiệm Δx/δ% & lãi kép FV/PV.",
+      icon: FlaskConical,
+      color: "text-emerald-500",
+      onClick: onOpenExamRoomLab,
     },
     {
       id: "drl-7day-msg",

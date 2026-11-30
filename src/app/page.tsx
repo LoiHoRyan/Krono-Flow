@@ -116,6 +116,7 @@ import { OutlineLangCvModal } from "@/components/OutlineLangCvModal";
 import { StudyBalanceHabitMathModal } from "@/components/StudyBalanceHabitMathModal";
 import { InternSprintWordLimitModal } from "@/components/InternSprintWordLimitModal";
 import { DrlExamSevenDayMsgModal } from "@/components/DrlExamSevenDayMsgModal";
+import { ExamRoomLabErrorFormulaModal } from "@/components/ExamRoomLabErrorFormulaModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -438,6 +439,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [studyBalanceOpen, setStudyBalanceOpen] = useState(false);
   const [internSprintOpen, setInternSprintOpen] = useState(false);
   const [drlSevenDayOpen, setDrlSevenDayOpen] = useState(false);
+  const [examRoomLabOpen, setExamRoomLabOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -727,6 +729,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setStudyBalanceOpen(false);
         setInternSprintOpen(false);
         setDrlSevenDayOpen(false);
+        setExamRoomLabOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -979,6 +982,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenStudyBalance={() => setStudyBalanceOpen(true)}
         onOpenInternSprint={() => setInternSprintOpen(true)}
         onOpenDrlSevenDay={() => setDrlSevenDayOpen(true)}
+        onOpenExamRoomLab={() => setExamRoomLabOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1022,6 +1026,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <DrlExamSevenDayMsgModal
         open={drlSevenDayOpen}
         onClose={() => setDrlSevenDayOpen(false)}
+      />
+      <ExamRoomLabErrorFormulaModal
+        open={examRoomLabOpen}
+        onClose={() => setExamRoomLabOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
