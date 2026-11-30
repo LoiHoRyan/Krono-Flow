@@ -38,6 +38,7 @@ Chỉ trả về JSON hợp lệ dạng mảng: [{"front": "câu hỏi", "back":
       const gRes = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(12000),
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
         }),

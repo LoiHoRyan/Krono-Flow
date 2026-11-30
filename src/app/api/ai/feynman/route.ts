@@ -37,6 +37,7 @@ export async function POST(req: Request) {
       const gRes = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(12000),
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
         }),

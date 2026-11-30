@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   Award,
   FlaskConical,
+  ShieldCheck,
   BarChart2,
   Bookmark,
   BookMarked,
@@ -112,6 +113,7 @@ export function StudyDockDrawer({
   onOpenInternSprint,
   onOpenDrlSevenDay,
   onOpenExamRoomLab,
+  onOpenDevEnvRegex,
 }: {
   open: boolean;
   onClose: () => void;
@@ -161,6 +163,7 @@ export function StudyDockDrawer({
   onOpenInternSprint: () => void;
   onOpenDrlSevenDay: () => void;
   onOpenExamRoomLab: () => void;
+  onOpenDevEnvRegex: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -215,6 +218,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "devenv-video-regex",
+      cat: "tech",
+      title: "Checklist Deploy, Video Demo & Regex/HTTP",
+      desc: "Soát 8 bước deploy Git/Vercel, tính dung lượng video MP4 & copy nhanh Regex + mã HTTP.",
+      icon: ShieldCheck,
+      color: "text-sky-500",
+      onClick: onOpenDevEnvRegex,
     },
     {
       id: "examroom-lab-fv",

@@ -117,6 +117,7 @@ import { StudyBalanceHabitMathModal } from "@/components/StudyBalanceHabitMathMo
 import { InternSprintWordLimitModal } from "@/components/InternSprintWordLimitModal";
 import { DrlExamSevenDayMsgModal } from "@/components/DrlExamSevenDayMsgModal";
 import { ExamRoomLabErrorFormulaModal } from "@/components/ExamRoomLabErrorFormulaModal";
+import { DevEnvMediaRegexModal } from "@/components/DevEnvMediaRegexModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -440,6 +441,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [internSprintOpen, setInternSprintOpen] = useState(false);
   const [drlSevenDayOpen, setDrlSevenDayOpen] = useState(false);
   const [examRoomLabOpen, setExamRoomLabOpen] = useState(false);
+  const [devEnvRegexOpen, setDevEnvRegexOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -730,6 +732,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setInternSprintOpen(false);
         setDrlSevenDayOpen(false);
         setExamRoomLabOpen(false);
+        setDevEnvRegexOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -983,6 +986,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenInternSprint={() => setInternSprintOpen(true)}
         onOpenDrlSevenDay={() => setDrlSevenDayOpen(true)}
         onOpenExamRoomLab={() => setExamRoomLabOpen(true)}
+        onOpenDevEnvRegex={() => setDevEnvRegexOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1030,6 +1034,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <ExamRoomLabErrorFormulaModal
         open={examRoomLabOpen}
         onClose={() => setExamRoomLabOpen(false)}
+      />
+      <DevEnvMediaRegexModal
+        open={devEnvRegexOpen}
+        onClose={() => setDevEnvRegexOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
