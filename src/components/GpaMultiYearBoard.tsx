@@ -10,6 +10,7 @@ import {
   Calculator,
   CheckCircle2,
   Download,
+  Copy,
   GraduationCap,
   Plus,
   SlidersHorizontal,
@@ -565,6 +566,7 @@ export function GpaMultiYearBoard({
             <Upload className="h-3.5 w-3.5" /> Nhập bảng điểm
           </button>
           {grades.length > 0 && (
+            <>
             <button
               type="button"
               onClick={exportTranscriptCsv}
@@ -572,6 +574,21 @@ export function GpaMultiYearBoard({
             >
               <Download className="h-3.5 w-3.5" /> CSV
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                const text = `🎓 Bảng điểm KronoFlow (${grades.length} môn · ${overall.credits} TC)\n- CPA hệ 4.0: ${fmtExact(overall.gpa4, precision)} | Hệ 10: ${fmtExact(overall.gpa10, precision)} (${rank.label})`;
+                navigator.clipboard?.writeText(text).then(
+                  () => kfNotify("Đã sao chép tóm tắt CPA/GPA!"),
+                  () => kfNotify("Không thể sao chép tự động.", "warn")
+                );
+              }}
+              className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              title="Sao chép tóm tắt CPA/GPA"
+            >
+              <Copy className="h-3.5 w-3.5" /> Copy GPA
+            </button>
+            </>
           )}
         </div>
       </div>

@@ -115,6 +115,7 @@ import { QuizPacerSlideDensityModal } from "@/components/QuizPacerSlideDensityMo
 import { OutlineLangCvModal } from "@/components/OutlineLangCvModal";
 import { StudyBalanceHabitMathModal } from "@/components/StudyBalanceHabitMathModal";
 import { InternSprintWordLimitModal } from "@/components/InternSprintWordLimitModal";
+import { DrlExamSevenDayMsgModal } from "@/components/DrlExamSevenDayMsgModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -436,6 +437,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [outlineLangCvOpen, setOutlineLangCvOpen] = useState(false);
   const [studyBalanceOpen, setStudyBalanceOpen] = useState(false);
   const [internSprintOpen, setInternSprintOpen] = useState(false);
+  const [drlSevenDayOpen, setDrlSevenDayOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -724,6 +726,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setOutlineLangCvOpen(false);
         setStudyBalanceOpen(false);
         setInternSprintOpen(false);
+        setDrlSevenDayOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -975,6 +978,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenOutlineLangCv={() => setOutlineLangCvOpen(true)}
         onOpenStudyBalance={() => setStudyBalanceOpen(true)}
         onOpenInternSprint={() => setInternSprintOpen(true)}
+        onOpenDrlSevenDay={() => setDrlSevenDayOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1014,6 +1018,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <InternSprintWordLimitModal
         open={internSprintOpen}
         onClose={() => setInternSprintOpen(false)}
+      />
+      <DrlExamSevenDayMsgModal
+        open={drlSevenDayOpen}
+        onClose={() => setDrlSevenDayOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

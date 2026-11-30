@@ -109,6 +109,7 @@ export function StudyDockDrawer({
   onOpenOutlineLangCv,
   onOpenStudyBalance,
   onOpenInternSprint,
+  onOpenDrlSevenDay,
 }: {
   open: boolean;
   onClose: () => void;
@@ -156,6 +157,7 @@ export function StudyDockDrawer({
   onOpenOutlineLangCv: () => void;
   onOpenStudyBalance: () => void;
   onOpenInternSprint: () => void;
+  onOpenDrlSevenDay: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -210,6 +212,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "drl-7day-msg",
+      cat: "exam",
+      title: "Điểm Rèn Luyện, Lịch Ôn 7 Ngày & Tin Nhắn",
+      desc: "Tự chấm ĐRL 5 tiêu chí (thang 100), tạo lịch ôn 7 ngày trước giờ G & mẫu tin nhắn học đường.",
+      icon: Award,
+      color: "text-amber-500",
+      onClick: onOpenDrlSevenDay,
     },
     {
       id: "intern-word-lms",

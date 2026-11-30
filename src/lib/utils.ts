@@ -55,3 +55,13 @@ export function safeRemoveItem(key: string): void {
     // Ignore storage access restrictions
   }
 }
+
+
+export function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}

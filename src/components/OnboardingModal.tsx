@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles, Target, BookOpen, Palette, Check, ArrowRight, X } from "lucide-react";
 import {cn, safeSetItem } from "@/lib/utils";
 
@@ -36,6 +36,15 @@ export function OnboardingModal({
   onNotify,
 }: OnboardingModalProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
   const [dailyGoal, setDailyGoal] = useState(120);
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([
     "Tiếng Anh / IELTS",
