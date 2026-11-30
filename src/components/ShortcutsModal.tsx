@@ -29,6 +29,8 @@ const SHORTCUTS: ShortcutItem[] = [
   { id: "privacy", keys: "P", vi: "Bật / Tắt Chế độ Riêng tư (làm mờ số liệu)", en: "Toggle Privacy Blur Mode", group: "nav", clickable: true },
   { id: "cmd", keys: "Ctrl + K / /", vi: "Mở bảng Lệnh nhanh", en: "Open Command Palette", group: "nav", clickable: true },
   { id: "help", keys: "?", vi: "Mở bảng phím tắt này", en: "Open Shortcuts Cheat Sheet", group: "nav" },
+  { id: "quicksubmit", keys: "Ctrl + Enter", vi: "Lưu nhanh biểu mẫu trong hộp thoại Thêm nhanh (Q)", en: "Quick submit inside Quick Capture (Q)", group: "tools" },
+  { id: "notesave", keys: "Ctrl + S", vi: "Chặn lưu trang web khi đang viết trong Ghi chú", en: "Prevent browser Save Webpage inside Notes", group: "tools" },
   { id: "esc", keys: "Esc", vi: "Đóng hộp thoại đang mở", en: "Close active modal or drawer", group: "nav" },
 ];
 

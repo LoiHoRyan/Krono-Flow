@@ -116,6 +116,7 @@ export function StudyDockDrawer({
   onOpenExamRoomLab,
   onOpenDevEnvRegex,
   onOpenBaseColorPass,
+  onOpenWpmCaffeine,
 }: {
   open: boolean;
   onClose: () => void;
@@ -167,6 +168,7 @@ export function StudyDockDrawer({
   onOpenExamRoomLab: () => void;
   onOpenDevEnvRegex: () => void;
   onOpenBaseColorPass: () => void;
+  onOpenWpmCaffeine: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -221,6 +223,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "wpm-caffeine-energy",
+      cat: "life",
+      title: "Gõ Phím WPM, Giờ Ngưng Caffeine & Nhịp Học",
+      desc: "Đo tốc độ gõ tiếng Việt WPM, tính giờ ngưng cà phê ngủ ngon & chia khung học theo năng lượng.",
+      icon: Coffee,
+      color: "text-amber-600",
+      onClick: onOpenWpmCaffeine,
     },
     {
       id: "base-pass-color-wcag",
