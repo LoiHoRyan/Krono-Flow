@@ -122,6 +122,7 @@ import { BaseColorPassTechModal } from "@/components/BaseColorPassTechModal";
 import { WpmCaffeineBreakModal } from "@/components/WpmCaffeineBreakModal";
 import { FinalExamTargetChainModal } from "@/components/FinalExamTargetChainModal";
 import { ListDedupeTocDifficultyModal } from "@/components/ListDedupeTocDifficultyModal";
+import { TuitionInternEmailBioModal } from "@/components/TuitionInternEmailBioModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -450,6 +451,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [wpmCaffeineOpen, setWpmCaffeineOpen] = useState(false);
   const [finalTargetOpen, setFinalTargetOpen] = useState(false);
   const [listTocOpen, setListTocOpen] = useState(false);
+  const [tuitionEmailOpen, setTuitionEmailOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -745,6 +747,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setWpmCaffeineOpen(false);
         setFinalTargetOpen(false);
         setListTocOpen(false);
+        setTuitionEmailOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1003,6 +1006,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenWpmCaffeine={() => setWpmCaffeineOpen(true)}
         onOpenFinalTarget={() => setFinalTargetOpen(true)}
         onOpenListToc={() => setListTocOpen(true)}
+        onOpenTuitionEmail={() => setTuitionEmailOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1070,6 +1074,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <ListDedupeTocDifficultyModal
         open={listTocOpen}
         onClose={() => setListTocOpen(false)}
+      />
+      <TuitionInternEmailBioModal
+        open={tuitionEmailOpen}
+        onClose={() => setTuitionEmailOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

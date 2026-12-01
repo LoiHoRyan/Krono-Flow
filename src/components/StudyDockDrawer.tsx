@@ -17,6 +17,7 @@ import {
   Coffee,
   Target,
   ListFilter,
+  Banknote,
   Compass,
   FileCheck2,
   Flame,
@@ -121,6 +122,7 @@ export function StudyDockDrawer({
   onOpenWpmCaffeine,
   onOpenFinalTarget,
   onOpenListToc,
+  onOpenTuitionEmail,
 }: {
   open: boolean;
   onClose: () => void;
@@ -175,6 +177,7 @@ export function StudyDockDrawer({
   onOpenWpmCaffeine: () => void;
   onOpenFinalTarget: () => void;
   onOpenListToc: () => void;
+  onOpenTuitionEmail: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -197,6 +200,15 @@ export function StudyDockDrawer({
       // ignore
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -229,6 +241,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "tuition-intern-email-bio",
+      cat: "life",
+      title: "Học Phí Tín Chỉ, Email Thực Tập & Bio",
+      desc: "Tính học phí theo TC lý thuyết/thực hành, tạo email xin thực tập VN/EN & đo ký tự Bio.",
+      icon: Banknote,
+      color: "text-emerald-600",
+      onClick: onOpenTuitionEmail,
     },
     {
       id: "list-toc-difficulty",
