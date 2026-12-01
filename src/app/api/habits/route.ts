@@ -12,6 +12,7 @@ const createHabitSchema = z.object({
 });
 
 export async function GET() {
+  try {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const list = await db
@@ -29,9 +30,13 @@ export async function GET() {
     dates: logs.filter((l) => l.habitId === h.id).map((l) => l.logDate),
   }));
   return NextResponse.json({ data });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  }
 }
 
 export async function POST(req: Request) {
+  try {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const parsed = createHabitSchema.safeParse((await safeJson(req)));
@@ -42,4 +47,7 @@ export async function POST(req: Request) {
     .values({ userId: user.id, title: parsed.data.title, color: parsed.data.color })
     .returning();
   return NextResponse.json({ data: { ...created, dates: [] } }, { status: 201 });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  }
 }

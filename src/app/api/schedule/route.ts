@@ -16,6 +16,7 @@ const createSlotSchema = z.object({
 });
 
 export async function GET() {
+  try {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const rows = await db
@@ -24,9 +25,13 @@ export async function GET() {
     .where(eq(scheduleSlots.userId, user.id))
     .orderBy(asc(scheduleSlots.dayOfWeek), asc(scheduleSlots.startTime));
   return NextResponse.json({ data: rows });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  }
 }
 
 export async function POST(req: Request) {
+  try {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const parsed = createSlotSchema.safeParse((await safeJson(req)));
@@ -46,4 +51,7 @@ export async function POST(req: Request) {
     })
     .returning();
   return NextResponse.json({ data: created }, { status: 201 });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  }
 }

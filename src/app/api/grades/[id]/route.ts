@@ -17,6 +17,7 @@ export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  try {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const parsed = updateGradeSchema.safeParse((await safeJson(req)));
@@ -30,12 +31,16 @@ export async function PATCH(
     .where(and(eq(grades.id, id), eq(grades.userId, user.id)))
     .returning();
   return NextResponse.json({ data: updated ?? null });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  }
 }
 
 export async function DELETE(
   _req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  try {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { id } = await context.params;
@@ -43,4 +48,7 @@ export async function DELETE(
     .delete(grades)
     .where(and(eq(grades.id, id), eq(grades.userId, user.id)));
   return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  }
 }

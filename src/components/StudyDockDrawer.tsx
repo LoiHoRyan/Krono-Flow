@@ -125,6 +125,7 @@ export function StudyDockDrawer({
   onOpenListToc,
   onOpenTuitionEmail,
   onOpenJsonCodec,
+  onOpenMdTableUnix,
 }: {
   open: boolean;
   onClose: () => void;
@@ -181,6 +182,7 @@ export function StudyDockDrawer({
   onOpenListToc: () => void;
   onOpenTuitionEmail: () => void;
   onOpenJsonCodec: () => void;
+  onOpenMdTableUnix: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -244,6 +246,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "mdtable-unix-logic",
+      cat: "tech",
+      title: "Bảng Markdown, Unix Timestamp & Chân Trị",
+      desc: "Tạo bảng Markdown căn lề chuẩn, đổi Unix timestamp ↔ giờ VN & bảng chân trị logic.",
+      icon: Table,
+      color: "text-teal-600",
+      onClick: onOpenMdTableUnix,
     },
     {
       id: "json-base64-uuid-slug",

@@ -12,6 +12,7 @@ const pwSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  try {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -33,4 +34,7 @@ export async function POST(req: Request) {
     .where(eq(users.id, user.id));
 
   return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  }
 }

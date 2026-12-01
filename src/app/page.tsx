@@ -124,6 +124,7 @@ import { FinalExamTargetChainModal } from "@/components/FinalExamTargetChainModa
 import { ListDedupeTocDifficultyModal } from "@/components/ListDedupeTocDifficultyModal";
 import { TuitionInternEmailBioModal } from "@/components/TuitionInternEmailBioModal";
 import { JsonBase64UuidSlugModal } from "@/components/JsonBase64UuidSlugModal";
+import { MarkdownTableUnixLogicModal } from "@/components/MarkdownTableUnixLogicModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -454,6 +455,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [listTocOpen, setListTocOpen] = useState(false);
   const [tuitionEmailOpen, setTuitionEmailOpen] = useState(false);
   const [jsonCodecOpen, setJsonCodecOpen] = useState(false);
+  const [mdTableUnixOpen, setMdTableUnixOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -751,6 +753,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setListTocOpen(false);
         setTuitionEmailOpen(false);
         setJsonCodecOpen(false);
+        setMdTableUnixOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1011,6 +1014,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenListToc={() => setListTocOpen(true)}
         onOpenTuitionEmail={() => setTuitionEmailOpen(true)}
         onOpenJsonCodec={() => setJsonCodecOpen(true)}
+        onOpenMdTableUnix={() => setMdTableUnixOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1086,6 +1090,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <JsonBase64UuidSlugModal
         open={jsonCodecOpen}
         onClose={() => setJsonCodecOpen(false)}
+      />
+      <MarkdownTableUnixLogicModal
+        open={mdTableUnixOpen}
+        onClose={() => setMdTableUnixOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

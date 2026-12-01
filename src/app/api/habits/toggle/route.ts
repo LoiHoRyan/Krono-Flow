@@ -12,6 +12,7 @@ const toggleSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  try {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const parsed = toggleSchema.safeParse((await safeJson(req)));
@@ -41,5 +42,8 @@ export async function POST(req: Request) {
       logDate: parsed.data.logDate,
     });
     return NextResponse.json({ checked: true });
+  }
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }
