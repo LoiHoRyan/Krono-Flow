@@ -127,6 +127,7 @@ import { JsonBase64UuidSlugModal } from "@/components/JsonBase64UuidSlugModal";
 import { MarkdownTableUnixLogicModal } from "@/components/MarkdownTableUnixLogicModal";
 import { ReadmeDormCreditLoadModal } from "@/components/ReadmeDormCreditLoadModal";
 import { GitCommitStopwatchDiscountModal } from "@/components/GitCommitStopwatchDiscountModal";
+import { DiffPxRemCombinatoricsModal } from "@/components/DiffPxRemCombinatoricsModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -460,6 +461,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [mdTableUnixOpen, setMdTableUnixOpen] = useState(false);
   const [readmeDormOpen, setReadmeDormOpen] = useState(false);
   const [gitStopwatchOpen, setGitStopwatchOpen] = useState(false);
+  const [diffPxRemOpen, setDiffPxRemOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -760,6 +762,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setMdTableUnixOpen(false);
         setReadmeDormOpen(false);
         setGitStopwatchOpen(false);
+        setDiffPxRemOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1023,6 +1026,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenMdTableUnix={() => setMdTableUnixOpen(true)}
         onOpenReadmeDorm={() => setReadmeDormOpen(true)}
         onOpenGitStopwatch={() => setGitStopwatchOpen(true)}
+        onOpenDiffPxRem={() => setDiffPxRemOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1110,6 +1114,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <GitCommitStopwatchDiscountModal
         open={gitStopwatchOpen}
         onClose={() => setGitStopwatchOpen(false)}
+      />
+      <DiffPxRemCombinatoricsModal
+        open={diffPxRemOpen}
+        onClose={() => setDiffPxRemOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

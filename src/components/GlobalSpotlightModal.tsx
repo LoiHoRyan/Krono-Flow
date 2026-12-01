@@ -86,11 +86,17 @@ export function GlobalSpotlightModal({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (query.trim()) {
+          setQuery("");
+        } else {
+          onClose();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  }, [open, onClose, query]);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [formulas, setFormulas] = useState<FormulaItem[]>([]);
 

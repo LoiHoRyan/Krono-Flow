@@ -19,6 +19,7 @@ import {
   ListFilter,
   Banknote,
   Braces,
+  Calculator,
   Compass,
   FileCheck2,
   Flame,
@@ -128,6 +129,7 @@ export function StudyDockDrawer({
   onOpenMdTableUnix,
   onOpenReadmeDorm,
   onOpenGitStopwatch,
+  onOpenDiffPxRem,
 }: {
   open: boolean;
   onClose: () => void;
@@ -187,6 +189,7 @@ export function StudyDockDrawer({
   onOpenMdTableUnix: () => void;
   onOpenReadmeDorm: () => void;
   onOpenGitStopwatch: () => void;
+  onOpenDiffPxRem: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -256,6 +259,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "diff-pxrem-comb",
+      cat: "tech",
+      title: "So Sánh Văn Bản, Đổi px/rem & Tổ Hợp nCr",
+      desc: "So sánh khác biệt 2 bản thảo/code, đổi px ↔ rem Tailwind & tính n!, nPr, nCr chính xác.",
+      icon: Calculator,
+      color: "text-purple-500",
+      onClick: onOpenDiffPxRem,
     },
     {
       id: "git-stopwatch-discount",
