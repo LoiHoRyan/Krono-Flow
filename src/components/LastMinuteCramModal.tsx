@@ -1,7 +1,10 @@
 "use client";
 
+import { kfNotify } from "@/lib/notify";
+
 import { useEffect, useState } from "react";
-import { Flame, Printer, X, Pin, AlertTriangle, Code2, Search } from "lucide-react";
+import { Flame, Printer,
+  Copy, X, Pin, AlertTriangle, Code2, Search } from "lucide-react";
 import type { NoteRecord, MistakeRecord } from "./NotesFlashcardsPanel";
 import { formatDuration, normalizeVi } from "@/lib/utils";
 
@@ -33,6 +36,15 @@ export function LastMinuteCramModal({
     const id = setInterval(() => setSecsLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(id);
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -72,6 +84,23 @@ export function LastMinuteCramModal({
             <span className="rounded-xl bg-amber-500/15 px-3 py-1 font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
               ⏱ {formatDuration(secsLeft)}
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                const summary = [
+                  `🔥 ÔN CẤP TỐC (${notes.filter((n) => n.pinned).length} ghi chú ghim · ${mistakes.filter((m) => !m.resolved).length} lỗi sai)`,
+                  ...mistakes.filter((m) => !m.resolved).slice(0, 6).map((m) => `- Lỗi: ${m.question} -> Sửa: ${m.solution}`),
+                  ...notes.filter((n) => n.pinned).slice(0, 4).map((n) => `- Ghi chú: ${n.title}`),
+                ].join("\n");
+                navigator.clipboard?.writeText(summary).then(
+                  () => kfNotify("Đã sao chép tóm tắt ôn cấp tốc!"),
+                  () => kfNotify("Không thể sao chép tự động.", "warn")
+                );
+              }}
+              className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)]"
+            >
+              <Copy className="h-3.5 w-3.5" /> Copy
+            </button>
             <button
               type="button"
               onClick={() => window.print()}

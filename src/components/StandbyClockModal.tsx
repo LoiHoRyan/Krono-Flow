@@ -27,6 +27,7 @@ export function StandbyClockModal({
   const [now, setNow] = useState(() => new Date());
   const [showCountdown, setShowCountdown] = useState(true);
   const [showSeconds, setShowSeconds] = useState(true);
+  const [use12h, setUse12h] = useState(false);
   const [moodIdx, setMoodIdx] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [wakeLocked, setWakeLocked] = useState(false);
@@ -72,6 +73,15 @@ export function StandbyClockModal({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const toggleFullscreen = () => {
@@ -83,7 +93,10 @@ export function StandbyClockModal({
   };
 
   const mood = MOODS[moodIdx % MOODS.length] ?? MOODS[0];
-  const hh = String(now.getHours()).padStart(2, "0");
+  const rawH = now.getHours();
+  const dispH = use12h ? (rawH % 12 === 0 ? 12 : rawH % 12) : rawH;
+  const ampm = use12h ? (rawH >= 12 ? " PM" : " AM") : "";
+  const hh = String(dispH).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
   const ss = String(now.getSeconds()).padStart(2, "0");
   const dateStr = now.toLocaleDateString("vi-VN", {
@@ -121,6 +134,13 @@ export function StandbyClockModal({
           className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/15 hover:text-white"
         >
           Nền: {mood.label}
+        </button>
+        <button
+          type="button"
+          onClick={() => setUse12h((v) => !v)}
+          className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/15 hover:text-white"
+        >
+          {use12h ? "12h" : "24h"}
         </button>
         <button
           type="button"

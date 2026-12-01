@@ -16,6 +16,7 @@ import {
   ClipboardCheck,
   Coffee,
   Target,
+  ListFilter,
   Compass,
   FileCheck2,
   Flame,
@@ -119,6 +120,7 @@ export function StudyDockDrawer({
   onOpenBaseColorPass,
   onOpenWpmCaffeine,
   onOpenFinalTarget,
+  onOpenListToc,
 }: {
   open: boolean;
   onClose: () => void;
@@ -172,6 +174,7 @@ export function StudyDockDrawer({
   onOpenBaseColorPass: () => void;
   onOpenWpmCaffeine: () => void;
   onOpenFinalTarget: () => void;
+  onOpenListToc: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -226,6 +229,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "list-toc-difficulty",
+      cat: "tech",
+      title: "Xử Lý Danh Sách, Mục Lục MD & Độ Khó",
+      desc: "Lọc trùng & xếp A–Z tiếng Việt, tạo mục lục Markdown tự động & chia giờ ôn theo độ khó.",
+      icon: ListFilter,
+      color: "text-cyan-600",
+      onClick: onOpenListToc,
     },
     {
       id: "final-target-weights-essay",

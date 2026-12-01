@@ -2,7 +2,7 @@
 
 import { kfNotify } from "@/lib/notify";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Copy,
   X,
   TrendingUp,
@@ -36,6 +36,15 @@ export function WeeklyReviewModal({
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [energy, setEnergy] = useState(4);
   const [wins, setWins] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
   const [nextFocus, setNextFocus] = useState("");
   const [saving, setSaving] = useState(false);
 
