@@ -125,6 +125,7 @@ import { ListDedupeTocDifficultyModal } from "@/components/ListDedupeTocDifficul
 import { TuitionInternEmailBioModal } from "@/components/TuitionInternEmailBioModal";
 import { JsonBase64UuidSlugModal } from "@/components/JsonBase64UuidSlugModal";
 import { MarkdownTableUnixLogicModal } from "@/components/MarkdownTableUnixLogicModal";
+import { ReadmeDormCreditLoadModal } from "@/components/ReadmeDormCreditLoadModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -456,6 +457,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [tuitionEmailOpen, setTuitionEmailOpen] = useState(false);
   const [jsonCodecOpen, setJsonCodecOpen] = useState(false);
   const [mdTableUnixOpen, setMdTableUnixOpen] = useState(false);
+  const [readmeDormOpen, setReadmeDormOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -754,6 +756,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setTuitionEmailOpen(false);
         setJsonCodecOpen(false);
         setMdTableUnixOpen(false);
+        setReadmeDormOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1015,6 +1018,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenTuitionEmail={() => setTuitionEmailOpen(true)}
         onOpenJsonCodec={() => setJsonCodecOpen(true)}
         onOpenMdTableUnix={() => setMdTableUnixOpen(true)}
+        onOpenReadmeDorm={() => setReadmeDormOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1094,6 +1098,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <MarkdownTableUnixLogicModal
         open={mdTableUnixOpen}
         onClose={() => setMdTableUnixOpen(false)}
+      />
+      <ReadmeDormCreditLoadModal
+        open={readmeDormOpen}
+        onClose={() => setReadmeDormOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

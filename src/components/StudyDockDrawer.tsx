@@ -126,6 +126,7 @@ export function StudyDockDrawer({
   onOpenTuitionEmail,
   onOpenJsonCodec,
   onOpenMdTableUnix,
+  onOpenReadmeDorm,
 }: {
   open: boolean;
   onClose: () => void;
@@ -183,6 +184,7 @@ export function StudyDockDrawer({
   onOpenTuitionEmail: () => void;
   onOpenJsonCodec: () => void;
   onOpenMdTableUnix: () => void;
+  onOpenReadmeDorm: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -246,6 +248,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "readme-dorm-creditload",
+      cat: "tech",
+      title: "Tạo README.md, Điện Nước Trọ & Tải Tín Chỉ",
+      desc: "Tạo nhanh README.md GitHub, chia hóa đơn điện nước phòng trọ & tính tải tự học theo số tín chỉ.",
+      icon: FileText,
+      color: "text-blue-600",
+      onClick: onOpenReadmeDorm,
     },
     {
       id: "mdtable-unix-logic",
