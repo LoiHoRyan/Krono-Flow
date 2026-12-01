@@ -129,6 +129,7 @@ import { ReadmeDormCreditLoadModal } from "@/components/ReadmeDormCreditLoadModa
 import { GitCommitStopwatchDiscountModal } from "@/components/GitCommitStopwatchDiscountModal";
 import { DiffPxRemCombinatoricsModal } from "@/components/DiffPxRemCombinatoricsModal";
 import { CronMathDateFormatModal } from "@/components/CronMathDateFormatModal";
+import { CornellDateDiffAspectModal } from "@/components/CornellDateDiffAspectModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -464,6 +465,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [gitStopwatchOpen, setGitStopwatchOpen] = useState(false);
   const [diffPxRemOpen, setDiffPxRemOpen] = useState(false);
   const [cronMathOpen, setCronMathOpen] = useState(false);
+  const [cornellAspectOpen, setCornellAspectOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -766,6 +768,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setGitStopwatchOpen(false);
         setDiffPxRemOpen(false);
         setCronMathOpen(false);
+        setCornellAspectOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1031,6 +1034,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenGitStopwatch={() => setGitStopwatchOpen(true)}
         onOpenDiffPxRem={() => setDiffPxRemOpen(true)}
         onOpenCronMath={() => setCronMathOpen(true)}
+        onOpenCornellAspect={() => setCornellAspectOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1126,6 +1130,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <CronMathDateFormatModal
         open={cronMathOpen}
         onClose={() => setCronMathOpen(false)}
+      />
+      <CornellDateDiffAspectModal
+        open={cornellAspectOpen}
+        onClose={() => setCornellAspectOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

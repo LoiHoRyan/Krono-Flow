@@ -25,6 +25,7 @@ import {
   Flame,
   Cpu,
   Clock,
+  BookOpen,
   Layers,
   LayoutGrid,
   GraduationCap,
@@ -131,6 +132,7 @@ export function StudyDockDrawer({
   onOpenGitStopwatch,
   onOpenDiffPxRem,
   onOpenCronMath,
+  onOpenCornellAspect,
 }: {
   open: boolean;
   onClose: () => void;
@@ -192,6 +194,7 @@ export function StudyDockDrawer({
   onOpenGitStopwatch: () => void;
   onOpenDiffPxRem: () => void;
   onOpenCronMath: () => void;
+  onOpenCornellAspect: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -261,6 +264,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "cornell-datediff-aspect",
+      cat: "exam",
+      title: "Ghi Chú Cornell, Đếm Ngày & Tỷ Lệ 16:9",
+      desc: "Tạo ghi chú Cornell chuẩn Markdown, đếm số ngày làm việc giữa 2 mốc & tính tỷ lệ khung hình.",
+      icon: BookOpen,
+      color: "text-emerald-600",
+      onClick: onOpenCornellAspect,
     },
     {
       id: "cron-math-datefmt",

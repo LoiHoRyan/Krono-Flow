@@ -1,5 +1,7 @@
 "use client";
 
+import { kfConfirm, kfNotify } from "@/lib/notify";
+
 import { getLocalDateIso } from "@/lib/utils";
 
 import { useEffect, useRef, useState } from "react";
@@ -106,7 +108,8 @@ export function StudyWhiteboardModal({
     if (last) ctx.putImageData(last, 0, 0);
   };
 
-  const handleClear = () => {
+  const handleClear = async () => {
+    if (!(await kfConfirm("Bạn có chắc muốn xóa trắng toàn bộ bản vẽ hiện tại không?"))) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -195,7 +198,7 @@ export function StudyWhiteboardModal({
             </button>
             <button
               type="button"
-              onClick={handleClear}
+              onClick={() => void handleClear()}
               className="rounded-lg border border-[var(--border-subtle)] p-1 text-rose-500"
               title="Xóa trắng bảng"
             >
