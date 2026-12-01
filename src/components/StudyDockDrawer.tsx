@@ -127,6 +127,7 @@ export function StudyDockDrawer({
   onOpenJsonCodec,
   onOpenMdTableUnix,
   onOpenReadmeDorm,
+  onOpenGitStopwatch,
 }: {
   open: boolean;
   onClose: () => void;
@@ -185,6 +186,7 @@ export function StudyDockDrawer({
   onOpenJsonCodec: () => void;
   onOpenMdTableUnix: () => void;
   onOpenReadmeDorm: () => void;
+  onOpenGitStopwatch: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -211,11 +213,17 @@ export function StudyDockDrawer({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (query.trim()) {
+          setQuery("");
+        } else {
+          onClose();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  }, [open, onClose, query]);
 
   if (!open) return null;
 
@@ -248,6 +256,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "git-stopwatch-discount",
+      cat: "tech",
+      title: "Git Commit Chuẩn, Bấm Giờ Lap & Giảm Giá",
+      desc: "Tạo lệnh Git Conventional Commits, đồng hồ bấm giờ thuyết trình có Lap & tính bill giảm giá.",
+      icon: Timer,
+      color: "text-orange-500",
+      onClick: onOpenGitStopwatch,
     },
     {
       id: "readme-dorm-creditload",

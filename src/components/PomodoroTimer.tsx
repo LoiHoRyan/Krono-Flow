@@ -1089,6 +1089,24 @@ export function PomodoroTimer({
                     {lb}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  disabled={timer.isRunning || timer.customMinutes <= 5}
+                  onClick={() => timer.changeDuration(Math.max(5, timer.customMinutes - 5))}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40"
+                  title="Giảm 5 phút"
+                >
+                  -5p
+                </button>
+                <button
+                  type="button"
+                  disabled={timer.isRunning || timer.customMinutes >= 180}
+                  onClick={() => timer.changeDuration(Math.min(180, timer.customMinutes + 5))}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40"
+                  title="Tăng 5 phút"
+                >
+                  +5p
+                </button>
               </div>
             )}
 
