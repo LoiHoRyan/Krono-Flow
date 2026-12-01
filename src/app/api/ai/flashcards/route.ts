@@ -1,3 +1,4 @@
+import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
     const user = await getAuthenticatedUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const parsed = genSchema.safeParse(await req.json());
+    const parsed = genSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json({ error: "Vui lòng nhập chủ đề hoặc nội dung" }, { status: 400 });
     }

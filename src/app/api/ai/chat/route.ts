@@ -1,3 +1,4 @@
+import { safeJson } from "@/lib/safe-json";
 import { getLocalDateIso } from "@/lib/utils";
 
 function toVnDateIso(d: Date): string {
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     const user = await getAuthenticatedUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const parsed = sendSchema.safeParse(await req.json());
+    const parsed = sendSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json({ error: "Tin nhắn không hợp lệ" }, { status: 400 });
     }

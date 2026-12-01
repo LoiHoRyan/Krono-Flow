@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { Keyboard, Play, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 
@@ -44,6 +46,15 @@ export function ShortcutsModal({
   onTrigger?: (actionId: string) => void;
 }) {
   const { lang } = useLang();
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const groups: { id: "tools" | "nav"; titleVi: string; titleEn: string }[] = [

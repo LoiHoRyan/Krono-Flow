@@ -18,6 +18,7 @@ import {
   Target,
   ListFilter,
   Banknote,
+  Braces,
   Compass,
   FileCheck2,
   Flame,
@@ -123,6 +124,7 @@ export function StudyDockDrawer({
   onOpenFinalTarget,
   onOpenListToc,
   onOpenTuitionEmail,
+  onOpenJsonCodec,
 }: {
   open: boolean;
   onClose: () => void;
@@ -178,6 +180,7 @@ export function StudyDockDrawer({
   onOpenFinalTarget: () => void;
   onOpenListToc: () => void;
   onOpenTuitionEmail: () => void;
+  onOpenJsonCodec: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -241,6 +244,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "json-base64-uuid-slug",
+      cat: "tech",
+      title: "JSON Formatter, Base64/URL & UUID/Slug",
+      desc: "Làm đẹp/kiểm tra lỗi JSON, mã hóa Base64 UTF-8/URL & tạo hàng loạt UUID v4 + Slug tiếng Việt.",
+      icon: Braces,
+      color: "text-blue-500",
+      onClick: onOpenJsonCodec,
     },
     {
       id: "tuition-intern-email-bio",

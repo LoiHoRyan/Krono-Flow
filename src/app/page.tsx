@@ -123,6 +123,7 @@ import { WpmCaffeineBreakModal } from "@/components/WpmCaffeineBreakModal";
 import { FinalExamTargetChainModal } from "@/components/FinalExamTargetChainModal";
 import { ListDedupeTocDifficultyModal } from "@/components/ListDedupeTocDifficultyModal";
 import { TuitionInternEmailBioModal } from "@/components/TuitionInternEmailBioModal";
+import { JsonBase64UuidSlugModal } from "@/components/JsonBase64UuidSlugModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -452,6 +453,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [finalTargetOpen, setFinalTargetOpen] = useState(false);
   const [listTocOpen, setListTocOpen] = useState(false);
   const [tuitionEmailOpen, setTuitionEmailOpen] = useState(false);
+  const [jsonCodecOpen, setJsonCodecOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -748,6 +750,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setFinalTargetOpen(false);
         setListTocOpen(false);
         setTuitionEmailOpen(false);
+        setJsonCodecOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1007,6 +1010,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenFinalTarget={() => setFinalTargetOpen(true)}
         onOpenListToc={() => setListTocOpen(true)}
         onOpenTuitionEmail={() => setTuitionEmailOpen(true)}
+        onOpenJsonCodec={() => setJsonCodecOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1078,6 +1082,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <TuitionInternEmailBioModal
         open={tuitionEmailOpen}
         onClose={() => setTuitionEmailOpen(false)}
+      />
+      <JsonBase64UuidSlugModal
+        open={jsonCodecOpen}
+        onClose={() => setJsonCodecOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

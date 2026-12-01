@@ -1,3 +1,4 @@
+import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -28,7 +29,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const parsed = createNoteSchema.safeParse(await req.json());
+    const parsed = createNoteSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }

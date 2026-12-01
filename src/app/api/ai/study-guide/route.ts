@@ -1,3 +1,4 @@
+import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
     const user = await getAuthenticatedUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const parsed = reqSchema.safeParse(await req.json());
+    const parsed = reqSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json({ error: "Ghi chú cần có ít nhất 10 ký tự để tạo đề cương" }, { status: 400 });
     }

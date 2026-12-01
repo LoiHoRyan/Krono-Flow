@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     const user = await getAuthenticatedUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const parsed = restoreSchema.safeParse(await req.json());
+    const parsed = restoreSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Tệp JSON sao lưu không đúng định dạng" },

@@ -1,3 +1,4 @@
+import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -13,7 +14,7 @@ const registerSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const parsed = registerSchema.safeParse(await req.json());
+    const parsed = registerSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" },
