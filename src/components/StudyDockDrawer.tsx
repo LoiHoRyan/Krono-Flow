@@ -130,6 +130,7 @@ export function StudyDockDrawer({
   onOpenReadmeDorm,
   onOpenGitStopwatch,
   onOpenDiffPxRem,
+  onOpenCronMath,
 }: {
   open: boolean;
   onClose: () => void;
@@ -190,6 +191,7 @@ export function StudyDockDrawer({
   onOpenReadmeDorm: () => void;
   onOpenGitStopwatch: () => void;
   onOpenDiffPxRem: () => void;
+  onOpenCronMath: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -259,6 +261,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "cron-math-datefmt",
+      cat: "tech",
+      title: "Biểu Thức Cron, PT Bậc 2 & Đổi Ngày",
+      desc: "Tạo & giải nghĩa lịch Cron Vercel/GitHub, giải PT bậc 2 / hệ 2 ẩn & xuất 5 định dạng ngày.",
+      icon: Clock,
+      color: "text-sky-600",
+      onClick: onOpenCronMath,
     },
     {
       id: "diff-pxrem-comb",

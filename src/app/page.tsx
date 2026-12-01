@@ -128,6 +128,7 @@ import { MarkdownTableUnixLogicModal } from "@/components/MarkdownTableUnixLogic
 import { ReadmeDormCreditLoadModal } from "@/components/ReadmeDormCreditLoadModal";
 import { GitCommitStopwatchDiscountModal } from "@/components/GitCommitStopwatchDiscountModal";
 import { DiffPxRemCombinatoricsModal } from "@/components/DiffPxRemCombinatoricsModal";
+import { CronMathDateFormatModal } from "@/components/CronMathDateFormatModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -462,6 +463,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [readmeDormOpen, setReadmeDormOpen] = useState(false);
   const [gitStopwatchOpen, setGitStopwatchOpen] = useState(false);
   const [diffPxRemOpen, setDiffPxRemOpen] = useState(false);
+  const [cronMathOpen, setCronMathOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -763,6 +765,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setReadmeDormOpen(false);
         setGitStopwatchOpen(false);
         setDiffPxRemOpen(false);
+        setCronMathOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1027,6 +1030,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenReadmeDorm={() => setReadmeDormOpen(true)}
         onOpenGitStopwatch={() => setGitStopwatchOpen(true)}
         onOpenDiffPxRem={() => setDiffPxRemOpen(true)}
+        onOpenCronMath={() => setCronMathOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1118,6 +1122,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <DiffPxRemCombinatoricsModal
         open={diffPxRemOpen}
         onClose={() => setDiffPxRemOpen(false)}
+      />
+      <CronMathDateFormatModal
+        open={cronMathOpen}
+        onClose={() => setCronMathOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
