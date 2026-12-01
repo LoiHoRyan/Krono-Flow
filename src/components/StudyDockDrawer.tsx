@@ -252,7 +252,7 @@ export function StudyDockDrawer({
       cat: "tech",
       title: "Bảng Markdown, Unix Timestamp & Chân Trị",
       desc: "Tạo bảng Markdown căn lề chuẩn, đổi Unix timestamp ↔ giờ VN & bảng chân trị logic.",
-      icon: Table,
+      icon: Table2,
       color: "text-teal-600",
       onClick: onOpenMdTableUnix,
     },
