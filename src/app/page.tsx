@@ -134,6 +134,7 @@ import { SnippetVaultReadClubFundModal } from "@/components/SnippetVaultReadClub
 import { IeltsHotkeysPercentModal } from "@/components/IeltsHotkeysPercentModal";
 import { StatsMatrixUnitScienceModal } from "@/components/StatsMatrixUnitScienceModal";
 import { BmiSavingsPassphraseModal } from "@/components/BmiSavingsPassphraseModal";
+import { TextCaseFuelInstallmentModal } from "@/components/TextCaseFuelInstallmentModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -474,6 +475,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [ieltsPercentOpen, setIeltsPercentOpen] = useState(false);
   const [statsMatrixOpen, setStatsMatrixOpen] = useState(false);
   const [bmiPassphraseOpen, setBmiPassphraseOpen] = useState(false);
+  const [textCaseFuelOpen, setTextCaseFuelOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -781,6 +783,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setIeltsPercentOpen(false);
         setStatsMatrixOpen(false);
         setBmiPassphraseOpen(false);
+        setTextCaseFuelOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1051,6 +1054,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenIeltsPercent={() => setIeltsPercentOpen(true)}
         onOpenStatsMatrix={() => setStatsMatrixOpen(true)}
         onOpenBmiPassphrase={() => setBmiPassphraseOpen(true)}
+        onOpenTextCaseFuel={() => setTextCaseFuelOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1166,6 +1170,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <BmiSavingsPassphraseModal
         open={bmiPassphraseOpen}
         onClose={() => setBmiPassphraseOpen(false)}
+      />
+      <TextCaseFuelInstallmentModal
+        open={textCaseFuelOpen}
+        onClose={() => setTextCaseFuelOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

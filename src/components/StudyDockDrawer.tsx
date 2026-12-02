@@ -138,6 +138,7 @@ export function StudyDockDrawer({
   onOpenIeltsPercent,
   onOpenStatsMatrix,
   onOpenBmiPassphrase,
+  onOpenTextCaseFuel,
 }: {
   open: boolean;
   onClose: () => void;
@@ -204,6 +205,7 @@ export function StudyDockDrawer({
   onOpenIeltsPercent: () => void;
   onOpenStatsMatrix: () => void;
   onOpenBmiPassphrase: () => void;
+  onOpenTextCaseFuel: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -273,6 +275,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "textcase-fuel-installment",
+      cat: "life",
+      title: "Chữ HOA/thường, Tiền Xăng & Trả Góp",
+      desc: "Chuẩn hóa chữ tiếng Việt & gộp dòng PDF, tính tiền xăng đi học tháng & ước lượng trả góp.",
+      icon: FileText,
+      color: "text-amber-600",
+      onClick: onOpenTextCaseFuel,
     },
     {
       id: "bmi-savings-passphrase",
