@@ -110,6 +110,7 @@ export function StudyWhiteboardModal({
 
   const handleClear = async () => {
     if (!(await kfConfirm("Bạn có chắc muốn xóa trắng toàn bộ bản vẽ hiện tại không?"))) return;
+    kfNotify("Đã xóa trắng bảng vẽ.");
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;

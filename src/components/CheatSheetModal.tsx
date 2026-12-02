@@ -2,7 +2,6 @@
 
 import { safeSetItem } from "@/lib/utils";
 
-import { kfNotify } from "@/lib/notify";
 
 import { useEffect, useState } from "react";
 import { Code2, Copy, Check, Plus, Trash2, Search, X } from "lucide-react";

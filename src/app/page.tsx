@@ -130,6 +130,7 @@ import { GitCommitStopwatchDiscountModal } from "@/components/GitCommitStopwatch
 import { DiffPxRemCombinatoricsModal } from "@/components/DiffPxRemCombinatoricsModal";
 import { CronMathDateFormatModal } from "@/components/CronMathDateFormatModal";
 import { CornellDateDiffAspectModal } from "@/components/CornellDateDiffAspectModal";
+import { SnippetVaultReadClubFundModal } from "@/components/SnippetVaultReadClubFundModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -466,6 +467,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [diffPxRemOpen, setDiffPxRemOpen] = useState(false);
   const [cronMathOpen, setCronMathOpen] = useState(false);
   const [cornellAspectOpen, setCornellAspectOpen] = useState(false);
+  const [snippetFundOpen, setSnippetFundOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -769,6 +771,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setDiffPxRemOpen(false);
         setCronMathOpen(false);
         setCornellAspectOpen(false);
+        setSnippetFundOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1035,6 +1038,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenDiffPxRem={() => setDiffPxRemOpen(true)}
         onOpenCronMath={() => setCronMathOpen(true)}
         onOpenCornellAspect={() => setCornellAspectOpen(true)}
+        onOpenSnippetFund={() => setSnippetFundOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1134,6 +1138,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <CornellDateDiffAspectModal
         open={cornellAspectOpen}
         onClose={() => setCornellAspectOpen(false)}
+      />
+      <SnippetVaultReadClubFundModal
+        open={snippetFundOpen}
+        onClose={() => setSnippetFundOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

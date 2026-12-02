@@ -26,6 +26,7 @@ import {
   Cpu,
   Clock,
   BookOpen,
+  Wallet,
   Layers,
   LayoutGrid,
   GraduationCap,
@@ -133,6 +134,7 @@ export function StudyDockDrawer({
   onOpenDiffPxRem,
   onOpenCronMath,
   onOpenCornellAspect,
+  onOpenSnippetFund,
 }: {
   open: boolean;
   onClose: () => void;
@@ -195,6 +197,7 @@ export function StudyDockDrawer({
   onOpenDiffPxRem: () => void;
   onOpenCronMath: () => void;
   onOpenCornellAspect: () => void;
+  onOpenSnippetFund: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -264,6 +267,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "snippet-read-clubfund",
+      cat: "life",
+      title: "Kho Snippet, Thời Gian Đọc/Nghe & Quỹ Nhóm",
+      desc: "Lưu mẫu chữ/lệnh copy 1 chạm, tính phút đọc/nghe audio & quản lý thu chi quỹ nhóm/CLB.",
+      icon: Wallet,
+      color: "text-emerald-500",
+      onClick: onOpenSnippetFund,
     },
     {
       id: "cornell-datediff-aspect",
