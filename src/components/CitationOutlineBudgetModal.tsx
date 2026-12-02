@@ -37,7 +37,7 @@ export function CitationOutlineBudgetModal({
   // Tab 1: APA 7 & IEEE Citation Generator
   const [sourceType, setSourceType] = useState<"book" | "article" | "web">("web");
   const [author, setAuthor] = useState("Nguyễn Văn A");
-  const [year, setYear] = useState("2025");
+  const [year, setYear] = useState(() => String(new Date().getFullYear()));
   const [title, setTitle] = useState("Ứng dụng AI trong tối ưu hóa quản lý thời gian học tập");
   const [publisherOrSite, setPublisherOrSite] = useState("Tạp chí Khoa học & Giáo dục");
   const [urlOrDoi, setUrlOrDoi] = useState("https://example.edu.vn/bai-viet");

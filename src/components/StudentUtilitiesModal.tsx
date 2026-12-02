@@ -71,7 +71,7 @@ export function StudentUtilitiesModal({
 
   // 1. Citation Generator
   const [cAuthor, setCAuthor] = useState("Nguyễn Văn A");
-  const [cYear, setCYear] = useState("2025");
+  const [cYear, setCYear] = useState(() => String(new Date().getFullYear()));
   const [cTitle, setCTitle] = useState("Giáo trình Nhập môn Tài chính – Tiền tệ");
   const [cPub, setCPub] = useState("NXB Đại học Quốc gia TP.HCM");
   const [cUrl, setCUrl] = useState("");

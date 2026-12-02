@@ -143,6 +143,7 @@ export function StudyDockDrawer({
   onOpenSqlGcd,
   onOpenCsvJsonZscore,
   onOpenHttpUrlChmod,
+  onOpenJwtSubnetMock,
 }: {
   open: boolean;
   onClose: () => void;
@@ -214,6 +215,7 @@ export function StudyDockDrawer({
   onOpenSqlGcd: () => void;
   onOpenCsvJsonZscore: () => void;
   onOpenHttpUrlChmod: () => void;
+  onOpenJwtSubnetMock: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -285,12 +287,21 @@ export function StudyDockDrawer({
       onClick: onOpenSpotlight,
     },
     {
+      id: "jwt-subnet-mock",
+      cat: "tech",
+      title: "Giải Mã JWT, Tính Subnet IPv4 & Mock Data",
+      desc: "Giải mã Header/Payload JWT kiểm tra hạn exp, tính mạng con CIDR & sinh dữ liệu mẫu JSON/CSV.",
+      icon: Lock,
+      color: "text-emerald-500",
+      onClick: onOpenJwtSubnetMock,
+    },
+    {
       id: "http-url-chmod",
       cat: "tech",
       title: "Tra Mã HTTP, Phân Tích URL/UTM & chmod",
       desc: "Tra cứu mã lỗi HTTP 2xx–5xx, tách query/gắn UTM cho link & tính quyền Linux chmod nhanh.",
       icon: ShieldAlert,
-      color: "text-cyan-500 bg-cyan-500/10",
+      color: "text-cyan-500",
       onClick: onOpenHttpUrlChmod,
     },
     {
@@ -1067,9 +1078,19 @@ export function StudyDockDrawer({
 
         <div className={`mt-3 grid gap-2 ${compactGrid ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           {filteredActions.length === 0 ? (
-            <p className="col-span-2 py-6 text-center text-xs text-[var(--text-muted)]">
-              Không tìm thấy công cụ nào khớp với &quot;{query}&quot;.
-            </p>
+            <div className="col-span-full flex flex-col items-center gap-2 py-6 text-center text-xs text-[var(--text-muted)]">
+              <p>Không tìm thấy công cụ nào khớp với bộ lọc hiện tại.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setCategory("all");
+                }}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--accent)] hover:border-[var(--accent)]"
+              >
+                Xóa bộ lọc
+              </button>
+            </div>
           ) : (
             filteredActions.map((act, idx) => {
               const Icon = act.icon;

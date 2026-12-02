@@ -139,6 +139,7 @@ import { CurrencyTdeeGeometryModal } from "@/components/CurrencyTdeeGeometryModa
 import { SqlCrudGcdRomanModal } from "@/components/SqlCrudGcdRomanModal";
 import { CsvJsonZscoreMicSplitModal } from "@/components/CsvJsonZscoreMicSplitModal";
 import { HttpUrlChmodModal } from "@/components/HttpUrlChmodModal";
+import { JwtSubnetMockModal } from "@/components/JwtSubnetMockModal";
 import { NetworkScrollAssist } from "@/components/NetworkScrollAssist";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
@@ -485,6 +486,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [sqlGcdOpen, setSqlGcdOpen] = useState(false);
   const [csvJsonZscoreOpen, setCsvJsonZscoreOpen] = useState(false);
   const [httpUrlChmodOpen, setHttpUrlChmodOpen] = useState(false);
+  const [jwtSubnetMockOpen, setJwtSubnetMockOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -797,6 +799,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setSqlGcdOpen(false);
         setCsvJsonZscoreOpen(false);
         setHttpUrlChmodOpen(false);
+        setJwtSubnetMockOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1072,6 +1075,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenSqlGcd={() => setSqlGcdOpen(true)}
         onOpenCsvJsonZscore={() => setCsvJsonZscoreOpen(true)}
         onOpenHttpUrlChmod={() => setHttpUrlChmodOpen(true)}
+        onOpenJwtSubnetMock={() => setJwtSubnetMockOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1207,6 +1211,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <HttpUrlChmodModal
         open={httpUrlChmodOpen}
         onClose={() => setHttpUrlChmodOpen(false)}
+      />
+      <JwtSubnetMockModal
+        open={jwtSubnetMockOpen}
+        onClose={() => setJwtSubnetMockOpen(false)}
       />
       <NetworkScrollAssist />
       <LogbookScorecardTimezoneModal

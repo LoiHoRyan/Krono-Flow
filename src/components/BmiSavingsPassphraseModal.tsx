@@ -184,6 +184,8 @@ export function BmiSavingsPassphraseModal({
                   <span className="text-[11px] text-[var(--text-secondary)]">Chiều cao (cm)</span>
                   <input
                     type="number"
+                    min={50}
+                    max={250}
                     value={heightCm}
                     onChange={(e) => setHeightCm(e.target.value)}
                     className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs outline-none"
@@ -193,6 +195,8 @@ export function BmiSavingsPassphraseModal({
                   <span className="text-[11px] text-[var(--text-secondary)]">Cân nặng (kg)</span>
                   <input
                     type="number"
+                    min={20}
+                    max={250}
                     value={weightKg}
                     onChange={(e) => setWeightKg(e.target.value)}
                     className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs outline-none"
