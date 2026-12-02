@@ -165,7 +165,7 @@ export function WeeklyReviewModal({
             >
               <Copy className="h-3 w-3" /> Chép MD
             </button>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]">
+          <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng (Esc)" className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]">
             <X className="h-4 w-4" />
           </button>
           </div>

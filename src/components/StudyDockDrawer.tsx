@@ -144,6 +144,7 @@ export function StudyDockDrawer({
   onOpenCsvJsonZscore,
   onOpenHttpUrlChmod,
   onOpenJwtSubnetMock,
+  onOpenWcagGitignoreSeo,
 }: {
   open: boolean;
   onClose: () => void;
@@ -216,6 +217,7 @@ export function StudyDockDrawer({
   onOpenCsvJsonZscore: () => void;
   onOpenHttpUrlChmod: () => void;
   onOpenJwtSubnetMock: () => void;
+  onOpenWcagGitignoreSeo: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -285,6 +287,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "wcag-gitignore-seo",
+      cat: "tech",
+      title: "Tương Phản WCAG, Tạo .gitignore & SEO",
+      desc: "Chấm tỷ lệ tương phản màu AA/AAA, sinh .gitignore theo stack & xem trước Google SEO/robots.txt.",
+      icon: Compass,
+      color: "text-violet-500",
+      onClick: onOpenWcagGitignoreSeo,
     },
     {
       id: "jwt-subnet-mock",
@@ -963,7 +974,7 @@ export function StudyDockDrawer({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={onClose} aria-label="Đóng" title="Đóng (Esc)"
             className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
           >
             <X className="h-4 w-4" />

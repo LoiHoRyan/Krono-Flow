@@ -82,7 +82,7 @@ export function PdfStudyReaderModal({
           </label>
           <button
             type="button"
-            onClick={onClose}
+            onClick={onClose} aria-label="Đóng" title="Đóng (Esc)"
             className="rounded-xl border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />

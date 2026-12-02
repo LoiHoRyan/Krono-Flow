@@ -106,7 +106,7 @@ export function QuickCaptureModal({
           <span className="text-sm font-semibold text-[var(--text-primary)]">
             {lang === "vi" ? "Thêm nhanh (Phím Q)" : "Quick Capture (Key Q)"}
           </span>
-          <button type="button" onClick={onClose}>
+          <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng (Esc)">
             <X className="h-4 w-4 text-[var(--text-muted)]" />
           </button>
         </div>

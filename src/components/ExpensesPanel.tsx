@@ -519,6 +519,7 @@ export function ExpensesPanel({
           />
           <input
             type="number"
+            min={0}
             step={100000}
             value={savingsTarget}
             onChange={(e) => persistSavings(savingsName, Math.max(100000, Number(e.target.value)), savingsCurrent)}

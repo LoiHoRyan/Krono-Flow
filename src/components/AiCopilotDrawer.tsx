@@ -375,7 +375,7 @@ export function AiCopilotDrawer({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={onClose} aria-label="Đóng" title="Đóng (Esc)"
               className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" />

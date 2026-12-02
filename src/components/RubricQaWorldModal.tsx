@@ -196,7 +196,7 @@ export function RubricQaWorldModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={onClose} aria-label="Đóng" title="Đóng (Esc)"
             className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
           >
             <X className="h-4 w-4" />

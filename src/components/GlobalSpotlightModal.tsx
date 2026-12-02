@@ -254,7 +254,7 @@ export function GlobalSpotlightModal({
             placeholder="Tìm xuyên suốt 11 Tab, Điểm GPA, Ghi chú, Flashcards, Lộ trình, Mục tiêu, Thói quen..."
             className="flex-1 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
           />
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]">
+          <button type="button" onClick={onClose} aria-label="Đóng" title="Đóng (Esc)" className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]">
             <X className="h-4 w-4" />
           </button>
         </div>

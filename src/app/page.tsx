@@ -140,6 +140,7 @@ import { SqlCrudGcdRomanModal } from "@/components/SqlCrudGcdRomanModal";
 import { CsvJsonZscoreMicSplitModal } from "@/components/CsvJsonZscoreMicSplitModal";
 import { HttpUrlChmodModal } from "@/components/HttpUrlChmodModal";
 import { JwtSubnetMockModal } from "@/components/JwtSubnetMockModal";
+import { WcagGitignoreSeoModal } from "@/components/WcagGitignoreSeoModal";
 import { NetworkScrollAssist } from "@/components/NetworkScrollAssist";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
@@ -487,6 +488,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [csvJsonZscoreOpen, setCsvJsonZscoreOpen] = useState(false);
   const [httpUrlChmodOpen, setHttpUrlChmodOpen] = useState(false);
   const [jwtSubnetMockOpen, setJwtSubnetMockOpen] = useState(false);
+  const [wcagGitignoreSeoOpen, setWcagGitignoreSeoOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -800,6 +802,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCsvJsonZscoreOpen(false);
         setHttpUrlChmodOpen(false);
         setJwtSubnetMockOpen(false);
+        setWcagGitignoreSeoOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1076,6 +1079,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCsvJsonZscore={() => setCsvJsonZscoreOpen(true)}
         onOpenHttpUrlChmod={() => setHttpUrlChmodOpen(true)}
         onOpenJwtSubnetMock={() => setJwtSubnetMockOpen(true)}
+        onOpenWcagGitignoreSeo={() => setWcagGitignoreSeoOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1215,6 +1219,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <JwtSubnetMockModal
         open={jwtSubnetMockOpen}
         onClose={() => setJwtSubnetMockOpen(false)}
+      />
+      <WcagGitignoreSeoModal
+        open={wcagGitignoreSeoOpen}
+        onClose={() => setWcagGitignoreSeoOpen(false)}
       />
       <NetworkScrollAssist />
       <LogbookScorecardTimezoneModal
