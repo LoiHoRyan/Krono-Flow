@@ -4,6 +4,8 @@
   "description": "Không gian quản lý thời gian, Pomodoro, Lịch học, GPA, Ghi chú & AI Copilot.",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "any",
+  "categories": ["education", "productivity"],
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "icons": [

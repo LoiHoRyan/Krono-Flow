@@ -137,6 +137,7 @@ export function StudyDockDrawer({
   onOpenSnippetFund,
   onOpenIeltsPercent,
   onOpenStatsMatrix,
+  onOpenBmiPassphrase,
 }: {
   open: boolean;
   onClose: () => void;
@@ -202,6 +203,7 @@ export function StudyDockDrawer({
   onOpenSnippetFund: () => void;
   onOpenIeltsPercent: () => void;
   onOpenStatsMatrix: () => void;
+  onOpenBmiPassphrase: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -271,6 +273,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "bmi-savings-passphrase",
+      cat: "life",
+      title: "BMI & Nước, Tiết Kiệm Tháng & Passphrase",
+      desc: "Tính BMI chuẩn châu Á & lượng nước uống, gửi góp hàng tháng & tạo mật khẩu cụm từ dễ nhớ.",
+      icon: ShieldCheck,
+      color: "text-rose-500",
+      onClick: onOpenBmiPassphrase,
     },
     {
       id: "stats-matrix-units",
