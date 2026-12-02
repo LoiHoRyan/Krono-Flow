@@ -131,6 +131,7 @@ import { DiffPxRemCombinatoricsModal } from "@/components/DiffPxRemCombinatorics
 import { CronMathDateFormatModal } from "@/components/CronMathDateFormatModal";
 import { CornellDateDiffAspectModal } from "@/components/CornellDateDiffAspectModal";
 import { SnippetVaultReadClubFundModal } from "@/components/SnippetVaultReadClubFundModal";
+import { IeltsHotkeysPercentModal } from "@/components/IeltsHotkeysPercentModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -468,6 +469,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [cronMathOpen, setCronMathOpen] = useState(false);
   const [cornellAspectOpen, setCornellAspectOpen] = useState(false);
   const [snippetFundOpen, setSnippetFundOpen] = useState(false);
+  const [ieltsPercentOpen, setIeltsPercentOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -772,6 +774,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCronMathOpen(false);
         setCornellAspectOpen(false);
         setSnippetFundOpen(false);
+        setIeltsPercentOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1039,6 +1042,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCronMath={() => setCronMathOpen(true)}
         onOpenCornellAspect={() => setCornellAspectOpen(true)}
         onOpenSnippetFund={() => setSnippetFundOpen(true)}
+        onOpenIeltsPercent={() => setIeltsPercentOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1142,6 +1146,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <SnippetVaultReadClubFundModal
         open={snippetFundOpen}
         onClose={() => setSnippetFundOpen(false)}
+      />
+      <IeltsHotkeysPercentModal
+        open={ieltsPercentOpen}
+        onClose={() => setIeltsPercentOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

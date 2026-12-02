@@ -135,6 +135,7 @@ export function StudyDockDrawer({
   onOpenCronMath,
   onOpenCornellAspect,
   onOpenSnippetFund,
+  onOpenIeltsPercent,
 }: {
   open: boolean;
   onClose: () => void;
@@ -198,6 +199,7 @@ export function StudyDockDrawer({
   onOpenCronMath: () => void;
   onOpenCornellAspect: () => void;
   onOpenSnippetFund: () => void;
+  onOpenIeltsPercent: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -267,6 +269,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "ielts-hotkeys-percent",
+      cat: "exam",
+      title: "Tính Band IELTS, Phím Tắt & Phần Trăm",
+      desc: "Tính Overall IELTS làm tròn chuẩn, tra phím tắt Word/Excel/VS Code & tính % 3 chế độ.",
+      icon: Award,
+      color: "text-indigo-600",
+      onClick: onOpenIeltsPercent,
     },
     {
       id: "snippet-read-clubfund",
