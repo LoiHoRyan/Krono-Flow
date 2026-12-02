@@ -142,6 +142,7 @@ export function StudyDockDrawer({
   onOpenCurrencyTdee,
   onOpenSqlGcd,
   onOpenCsvJsonZscore,
+  onOpenHttpUrlChmod,
 }: {
   open: boolean;
   onClose: () => void;
@@ -212,6 +213,7 @@ export function StudyDockDrawer({
   onOpenCurrencyTdee: () => void;
   onOpenSqlGcd: () => void;
   onOpenCsvJsonZscore: () => void;
+  onOpenHttpUrlChmod: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -281,6 +283,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "http-url-chmod",
+      cat: "tech",
+      title: "Tra Mã HTTP, Phân Tích URL/UTM & chmod",
+      desc: "Tra cứu mã lỗi HTTP 2xx–5xx, tách query/gắn UTM cho link & tính quyền Linux chmod nhanh.",
+      icon: ShieldAlert,
+      color: "text-cyan-500 bg-cyan-500/10",
+      onClick: onOpenHttpUrlChmod,
     },
     {
       id: "csvjson-zscore-mic",

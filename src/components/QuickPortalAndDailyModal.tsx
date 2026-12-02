@@ -285,7 +285,7 @@ export function QuickPortalAndDailyModal({
                   <a
                     href={ensureExternalUrl(pl.url)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="flex min-w-0 flex-1 items-center gap-2 hover:text-[var(--accent)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />

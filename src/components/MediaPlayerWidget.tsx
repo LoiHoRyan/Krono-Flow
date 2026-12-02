@@ -998,7 +998,7 @@ export function MediaPlayerWidget({
                   <a
                     href={ensureExternalUrl(activeLink.url)}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="rounded p-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
                     title="Mở trang gốc"
                   >
@@ -1326,7 +1326,7 @@ export function MediaPlayerWidget({
                     <a
                       href={fallbackSearchUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:underline"
                     >
                       <ExternalLink className="h-3 w-3" /> Mở trực tiếp trên YouTube

@@ -2,7 +2,7 @@
 
 import { kfNotify, kfConfirm, kfPrompt } from "@/lib/notify";
 
-import { cn, getLocalDateIso , safeSetItem } from "@/lib/utils";
+import { cn, ensureExternalUrl, getLocalDateIso, safeSetItem } from "@/lib/utils";
 
 import { useEffect, useState } from "react";
 import {
@@ -1084,9 +1084,9 @@ export function DashboardBento({
             {pinnedVault.map((r) => (
               <a
                 key={r.id}
-                href={r.url}
+                href={ensureExternalUrl(r.url)}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 {r.title}

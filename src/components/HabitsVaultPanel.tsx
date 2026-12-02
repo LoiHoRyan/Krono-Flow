@@ -622,7 +622,7 @@ export function HabitsVaultPanel({
                       <a
                         href={ensureExternalUrl(r.url)}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
                       >
                         <span className="truncate">{r.title}</span>

@@ -1129,7 +1129,7 @@ export function SubjectTodoPanel({
                           <a
                             href={ensureExternalUrl(todoLinks[todo.id] ?? '')}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             title="Mở tài liệu đính kèm"
                             className="text-[var(--accent)] hover:opacity-80"
                           >

@@ -138,6 +138,8 @@ import { TextCaseFuelInstallmentModal } from "@/components/TextCaseFuelInstallme
 import { CurrencyTdeeGeometryModal } from "@/components/CurrencyTdeeGeometryModal";
 import { SqlCrudGcdRomanModal } from "@/components/SqlCrudGcdRomanModal";
 import { CsvJsonZscoreMicSplitModal } from "@/components/CsvJsonZscoreMicSplitModal";
+import { HttpUrlChmodModal } from "@/components/HttpUrlChmodModal";
+import { NetworkScrollAssist } from "@/components/NetworkScrollAssist";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -482,6 +484,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [currencyTdeeOpen, setCurrencyTdeeOpen] = useState(false);
   const [sqlGcdOpen, setSqlGcdOpen] = useState(false);
   const [csvJsonZscoreOpen, setCsvJsonZscoreOpen] = useState(false);
+  const [httpUrlChmodOpen, setHttpUrlChmodOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -793,6 +796,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCurrencyTdeeOpen(false);
         setSqlGcdOpen(false);
         setCsvJsonZscoreOpen(false);
+        setHttpUrlChmodOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1067,6 +1071,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCurrencyTdee={() => setCurrencyTdeeOpen(true)}
         onOpenSqlGcd={() => setSqlGcdOpen(true)}
         onOpenCsvJsonZscore={() => setCsvJsonZscoreOpen(true)}
+        onOpenHttpUrlChmod={() => setHttpUrlChmodOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1199,6 +1204,11 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         open={csvJsonZscoreOpen}
         onClose={() => setCsvJsonZscoreOpen(false)}
       />
+      <HttpUrlChmodModal
+        open={httpUrlChmodOpen}
+        onClose={() => setHttpUrlChmodOpen(false)}
+      />
+      <NetworkScrollAssist />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
         onClose={() => setLogbookScoreOpen(false)}
