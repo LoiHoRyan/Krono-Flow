@@ -135,6 +135,8 @@ import { IeltsHotkeysPercentModal } from "@/components/IeltsHotkeysPercentModal"
 import { StatsMatrixUnitScienceModal } from "@/components/StatsMatrixUnitScienceModal";
 import { BmiSavingsPassphraseModal } from "@/components/BmiSavingsPassphraseModal";
 import { TextCaseFuelInstallmentModal } from "@/components/TextCaseFuelInstallmentModal";
+import { CurrencyTdeeGeometryModal } from "@/components/CurrencyTdeeGeometryModal";
+import { SqlCrudGcdRomanModal } from "@/components/SqlCrudGcdRomanModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -476,6 +478,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [statsMatrixOpen, setStatsMatrixOpen] = useState(false);
   const [bmiPassphraseOpen, setBmiPassphraseOpen] = useState(false);
   const [textCaseFuelOpen, setTextCaseFuelOpen] = useState(false);
+  const [currencyTdeeOpen, setCurrencyTdeeOpen] = useState(false);
+  const [sqlGcdOpen, setSqlGcdOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -784,6 +788,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setStatsMatrixOpen(false);
         setBmiPassphraseOpen(false);
         setTextCaseFuelOpen(false);
+        setCurrencyTdeeOpen(false);
+        setSqlGcdOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1055,6 +1061,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenStatsMatrix={() => setStatsMatrixOpen(true)}
         onOpenBmiPassphrase={() => setBmiPassphraseOpen(true)}
         onOpenTextCaseFuel={() => setTextCaseFuelOpen(true)}
+        onOpenCurrencyTdee={() => setCurrencyTdeeOpen(true)}
+        onOpenSqlGcd={() => setSqlGcdOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1174,6 +1182,14 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <TextCaseFuelInstallmentModal
         open={textCaseFuelOpen}
         onClose={() => setTextCaseFuelOpen(false)}
+      />
+      <CurrencyTdeeGeometryModal
+        open={currencyTdeeOpen}
+        onClose={() => setCurrencyTdeeOpen(false)}
+      />
+      <SqlCrudGcdRomanModal
+        open={sqlGcdOpen}
+        onClose={() => setSqlGcdOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

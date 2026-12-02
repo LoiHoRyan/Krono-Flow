@@ -139,6 +139,8 @@ export function StudyDockDrawer({
   onOpenStatsMatrix,
   onOpenBmiPassphrase,
   onOpenTextCaseFuel,
+  onOpenCurrencyTdee,
+  onOpenSqlGcd,
 }: {
   open: boolean;
   onClose: () => void;
@@ -206,6 +208,8 @@ export function StudyDockDrawer({
   onOpenStatsMatrix: () => void;
   onOpenBmiPassphrase: () => void;
   onOpenTextCaseFuel: () => void;
+  onOpenCurrencyTdee: () => void;
+  onOpenSqlGcd: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -275,6 +279,24 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "sql-gcd-roman",
+      cat: "tech",
+      title: "Tạo SQL CRUD, ƯCLN/BCNN & Số La Mã",
+      desc: "Sinh nhanh bộ lệnh PostgreSQL CRUD, tính GCD/LCM/thừa số nguyên tố & đổi số La Mã 2 chiều.",
+      icon: Braces,
+      color: "text-indigo-500",
+      onClick: onOpenSqlGcd,
+    },
+    {
+      id: "currency-tdee-geom",
+      cat: "life",
+      title: "Đổi Ngoại Tệ, Tính Calo TDEE & Hình Học 2D",
+      desc: "Quy đổi USD/EUR/JPY/KRW ↔ VND tùy chỉnh tỷ giá, tính calo BMR/TDEE & phương trình đường thẳng 2 điểm.",
+      icon: Wallet,
+      color: "text-teal-500",
+      onClick: onOpenCurrencyTdee,
     },
     {
       id: "textcase-fuel-installment",
