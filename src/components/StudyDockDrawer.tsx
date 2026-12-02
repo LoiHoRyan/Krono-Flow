@@ -141,6 +141,7 @@ export function StudyDockDrawer({
   onOpenTextCaseFuel,
   onOpenCurrencyTdee,
   onOpenSqlGcd,
+  onOpenCsvJsonZscore,
 }: {
   open: boolean;
   onClose: () => void;
@@ -210,6 +211,7 @@ export function StudyDockDrawer({
   onOpenTextCaseFuel: () => void;
   onOpenCurrencyTdee: () => void;
   onOpenSqlGcd: () => void;
+  onOpenCsvJsonZscore: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -279,6 +281,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "csvjson-zscore-mic",
+      cat: "tech",
+      title: "Đổi CSV ↔ JSON, Z-Score & Chia Mic Nhóm",
+      desc: "Chuyển bảng CSV/JSON 2 chiều, tính điểm chuẩn hóa Z-score & chia mốc thời gian thuyết trình nhóm.",
+      icon: Table2,
+      color: "text-blue-600",
+      onClick: onOpenCsvJsonZscore,
     },
     {
       id: "sql-gcd-roman",

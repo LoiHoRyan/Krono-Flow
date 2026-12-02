@@ -137,6 +137,7 @@ import { BmiSavingsPassphraseModal } from "@/components/BmiSavingsPassphraseModa
 import { TextCaseFuelInstallmentModal } from "@/components/TextCaseFuelInstallmentModal";
 import { CurrencyTdeeGeometryModal } from "@/components/CurrencyTdeeGeometryModal";
 import { SqlCrudGcdRomanModal } from "@/components/SqlCrudGcdRomanModal";
+import { CsvJsonZscoreMicSplitModal } from "@/components/CsvJsonZscoreMicSplitModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -480,6 +481,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [textCaseFuelOpen, setTextCaseFuelOpen] = useState(false);
   const [currencyTdeeOpen, setCurrencyTdeeOpen] = useState(false);
   const [sqlGcdOpen, setSqlGcdOpen] = useState(false);
+  const [csvJsonZscoreOpen, setCsvJsonZscoreOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -790,6 +792,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setTextCaseFuelOpen(false);
         setCurrencyTdeeOpen(false);
         setSqlGcdOpen(false);
+        setCsvJsonZscoreOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1063,6 +1066,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenTextCaseFuel={() => setTextCaseFuelOpen(true)}
         onOpenCurrencyTdee={() => setCurrencyTdeeOpen(true)}
         onOpenSqlGcd={() => setSqlGcdOpen(true)}
+        onOpenCsvJsonZscore={() => setCsvJsonZscoreOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1190,6 +1194,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <SqlCrudGcdRomanModal
         open={sqlGcdOpen}
         onClose={() => setSqlGcdOpen(false)}
+      />
+      <CsvJsonZscoreMicSplitModal
+        open={csvJsonZscoreOpen}
+        onClose={() => setCsvJsonZscoreOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
