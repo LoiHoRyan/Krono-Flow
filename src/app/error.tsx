@@ -1,7 +1,25 @@
 "use client";
 
-import { useEffect } from "react";
-import { AlertTriangle, Home, RefreshCw, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, Copy, Home, RefreshCw, Trash2 } from "lucide-react";
+
+const KEEP_USER_DATA_PREFIXES = [
+  "kronoflow-media-links",
+  "kronoflow-formulas",
+  "kronoflow-sticky",
+  "kronoflow-group",
+  "kronoflow-personal-snippets",
+  "kronoflow-club-fund",
+  "kronoflow-intern-apps",
+  "kronoflow-outline-checklist",
+  "kronoflow-thesis-submit",
+  "kronoflow-exam-bag",
+  "kronoflow-cv-checklist",
+  "kronoflow-deploy-checklist",
+  "kronoflow-scratchpad",
+  "kronoflow-cheatsheets",
+  "kronoflow-syllabus",
+];
 
 export default function GlobalError({
   error,
@@ -10,17 +28,18 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
+
   useEffect(() => {
     console.error("KronoFlow Error Boundary:", error);
   }, [error]);
 
   const handleSafeCacheClear = () => {
     try {
-      const keepPrefixes = ["kronoflow-media-links", "kronoflow-formulas", "kronoflow-sticky", "kronoflow-group"];
       const keysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith("kronoflow-") && !keepPrefixes.some((p) => k.startsWith(p))) {
+        if (k && k.startsWith("kronoflow-") && !KEEP_USER_DATA_PREFIXES.some((p) => k.startsWith(p))) {
           keysToRemove.push(k);
         }
       }
@@ -33,6 +52,14 @@ export default function GlobalError({
     reset();
   };
 
+  const handleCopyError = () => {
+    const payload = `KronoFlow Error: ${error.message || "Unknown"}${error.digest ? ` (Digest: ${error.digest})` : ""}`;
+    navigator.clipboard?.writeText(payload).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {});
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)]">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center shadow-xl">
@@ -41,8 +68,11 @@ export default function GlobalError({
         </div>
         <h1 className="text-base font-bold">Đã có sự cố hiển thị nhỏ</h1>
         <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-          Dữ liệu học tập trên PostgreSQL vẫn an toàn. Bạn có thể bấm thử tải lại hoặc dọn bộ nhớ tạm của giao diện bên dưới.
+          Dữ liệu học tập trên PostgreSQL và các danh sách cá nhân vẫn an toàn. Bạn có thể bấm thử tải lại hoặc dọn bộ nhớ tạm giao diện bên dưới.
         </p>
+        {error.digest && (
+          <p className="mt-2 font-mono text-[10px] text-[var(--text-muted)]">Mã lỗi: {error.digest}</p>
+        )}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
@@ -57,6 +87,13 @@ export default function GlobalError({
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold hover:border-[var(--accent)]"
           >
             <Trash2 className="h-3.5 w-3.5" /> Dọn cache tạm
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyError}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent)]"
+          >
+            <Copy className="h-3.5 w-3.5" /> {copied ? "Đã copy" : "Copy mã lỗi"}
           </button>
           <a
             href="/"

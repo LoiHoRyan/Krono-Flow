@@ -136,6 +136,7 @@ export function StudyDockDrawer({
   onOpenCornellAspect,
   onOpenSnippetFund,
   onOpenIeltsPercent,
+  onOpenStatsMatrix,
 }: {
   open: boolean;
   onClose: () => void;
@@ -200,6 +201,7 @@ export function StudyDockDrawer({
   onOpenCornellAspect: () => void;
   onOpenSnippetFund: () => void;
   onOpenIeltsPercent: () => void;
+  onOpenStatsMatrix: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -269,6 +271,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "stats-matrix-units",
+      cat: "exam",
+      title: "Thống Kê Mẫu, Định Thức Ma Trận & Đơn Vị",
+      desc: "Tính Mean/Median/StdDev, định thức ma trận 2×2 & 3×3 (det A) & đổi đơn vị khoa học.",
+      icon: Calculator,
+      color: "text-cyan-600",
+      onClick: onOpenStatsMatrix,
     },
     {
       id: "ielts-hotkeys-percent",

@@ -132,6 +132,7 @@ import { CronMathDateFormatModal } from "@/components/CronMathDateFormatModal";
 import { CornellDateDiffAspectModal } from "@/components/CornellDateDiffAspectModal";
 import { SnippetVaultReadClubFundModal } from "@/components/SnippetVaultReadClubFundModal";
 import { IeltsHotkeysPercentModal } from "@/components/IeltsHotkeysPercentModal";
+import { StatsMatrixUnitScienceModal } from "@/components/StatsMatrixUnitScienceModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -470,6 +471,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [cornellAspectOpen, setCornellAspectOpen] = useState(false);
   const [snippetFundOpen, setSnippetFundOpen] = useState(false);
   const [ieltsPercentOpen, setIeltsPercentOpen] = useState(false);
+  const [statsMatrixOpen, setStatsMatrixOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -775,6 +777,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCornellAspectOpen(false);
         setSnippetFundOpen(false);
         setIeltsPercentOpen(false);
+        setStatsMatrixOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1043,6 +1046,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCornellAspect={() => setCornellAspectOpen(true)}
         onOpenSnippetFund={() => setSnippetFundOpen(true)}
         onOpenIeltsPercent={() => setIeltsPercentOpen(true)}
+        onOpenStatsMatrix={() => setStatsMatrixOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1150,6 +1154,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <IeltsHotkeysPercentModal
         open={ieltsPercentOpen}
         onClose={() => setIeltsPercentOpen(false)}
+      />
+      <StatsMatrixUnitScienceModal
+        open={statsMatrixOpen}
+        onClose={() => setStatsMatrixOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
