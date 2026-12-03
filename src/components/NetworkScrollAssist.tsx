@@ -9,7 +9,14 @@ export function NetworkScrollAssist() {
   const [showTop, setShowTop] = useState(false);
   const wasOfflineRef = useRef(false);
 
-  // 1. Theo dõi trạng thái kết nối mạng (Online / Offline)
+  // 1. Đảm bảo trang luôn cuộn mượt, không bao giờ bị khóa overflow bởi lớp phủ trang trí
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
+  }, []);
+
+  // 2. Theo dõi trạng thái kết nối mạng (Online / Offline)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const syncNetwork = () => {
@@ -32,7 +39,7 @@ export function NetworkScrollAssist() {
     };
   }, []);
 
-  // 2. Hiện nút cuộn nhanh lên đầu trang khi kéo sâu
+  // 3. Hiện nút cuộn nhanh lên đầu trang khi kéo sâu
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onScroll = () => {
@@ -41,40 +48,6 @@ export function NetworkScrollAssist() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // 3. Tự động khóa cuộn trang nền khi đang mở bất kỳ Modal/Drawer toàn màn hình nào
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-
-    const syncBodyScrollLock = () => {
-      const overlays = document.querySelectorAll(".fixed.inset-0");
-      let hasActiveModal = false;
-      overlays.forEach((el) => {
-        if (hasActiveModal) return;
-        const style = window.getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") return;
-        const z = Number(style.zIndex);
-        if (Number.isFinite(z) && z >= 40) {
-          hasActiveModal = true;
-        }
-      });
-      document.body.style.overflow = hasActiveModal ? "hidden" : "";
-    };
-
-    syncBodyScrollLock();
-    const observer = new MutationObserver(syncBodyScrollLock);
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["class", "style", "aria-hidden"],
-    });
-
-    return () => {
-      observer.disconnect();
-      document.body.style.overflow = "";
-    };
   }, []);
 
   const scrollToTop = () => {
