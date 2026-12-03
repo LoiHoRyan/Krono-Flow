@@ -148,6 +148,7 @@ export function StudyDockDrawer({
   onOpenCurlEnvBitwise,
   onOpenJsonTsXmlSymbols,
   onOpenEvnSalaryUnit,
+  onOpenProbAlgebraCalc,
 }: {
   open: boolean;
   onClose: () => void;
@@ -224,6 +225,7 @@ export function StudyDockDrawer({
   onOpenCurlEnvBitwise: () => void;
   onOpenJsonTsXmlSymbols: () => void;
   onOpenEvnSalaryUnit: () => void;
+  onOpenProbAlgebraCalc: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -293,6 +295,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "prob-algebra-calc",
+      cat: "exam",
+      title: "Xác Suất (Nhị Thức/Bayes), Giải PT & Giải Tích",
+      desc: "Tính Nhị thức, Poisson, định lý Bayes, giải PT bậc 2 / hệ 2 ẩn & tra công thức đạo hàm/tích phân.",
+      icon: Calculator,
+      color: "text-rose-500",
+      onClick: onOpenProbAlgebraCalc,
     },
     {
       id: "evn-salary-unit",

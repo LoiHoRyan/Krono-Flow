@@ -144,6 +144,7 @@ import { WcagGitignoreSeoModal } from "@/components/WcagGitignoreSeoModal";
 import { CurlEnvBitwiseModal } from "@/components/CurlEnvBitwiseModal";
 import { JsonTsXmlSymbolsModal } from "@/components/JsonTsXmlSymbolsModal";
 import { EvnSalaryUnitModal } from "@/components/EvnSalaryUnitModal";
+import { ProbAlgebraCalcModal } from "@/components/ProbAlgebraCalcModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -494,6 +495,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [curlEnvBitwiseOpen, setCurlEnvBitwiseOpen] = useState(false);
   const [jsonTsXmlSymbolsOpen, setJsonTsXmlSymbolsOpen] = useState(false);
   const [evnSalaryUnitOpen, setEvnSalaryUnitOpen] = useState(false);
+  const [probAlgebraCalcOpen, setProbAlgebraCalcOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -811,6 +813,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCurlEnvBitwiseOpen(false);
         setJsonTsXmlSymbolsOpen(false);
         setEvnSalaryUnitOpen(false);
+        setProbAlgebraCalcOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1091,6 +1094,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCurlEnvBitwise={() => setCurlEnvBitwiseOpen(true)}
         onOpenJsonTsXmlSymbols={() => setJsonTsXmlSymbolsOpen(true)}
         onOpenEvnSalaryUnit={() => setEvnSalaryUnitOpen(true)}
+        onOpenProbAlgebraCalc={() => setProbAlgebraCalcOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1246,6 +1250,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <EvnSalaryUnitModal
         open={evnSalaryUnitOpen}
         onClose={() => setEvnSalaryUnitOpen(false)}
+      />
+      <ProbAlgebraCalcModal
+        open={probAlgebraCalcOpen}
+        onClose={() => setProbAlgebraCalcOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

@@ -27,7 +27,7 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(json.error ?? (lang === "vi" ? "Có lỗi xảy ra." : "Đã xảy ra lỗi, vui lòng thử lại.."));
         return;
@@ -47,6 +47,8 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
       const res = await fetch("/api/auth/demo", { method: "POST" });
       if (res.ok) onSuccess();
       else setError(lang === "vi" ? "Chưa kết nối được PostgreSQL." : "PostgreSQL not connected.");
+    } catch {
+      setError(lang === "vi" ? "Không thể kết nối máy chủ." : "Cannot reach server.");
     } finally {
       setLoading(false);
     }

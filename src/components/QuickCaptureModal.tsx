@@ -1,5 +1,7 @@
 "use client";
 
+import { kfNotify } from "@/lib/notify";
+
 
 import {useState, useEffect } from "react";
 import { CheckSquare, FileText, Layers, Plus, Wallet, X } from "lucide-react";
@@ -87,7 +89,11 @@ export function QuickCaptureModal({
         setBody("");
         onSuccess(lang === "vi" ? "Đã lưu nhanh vào PostgreSQL!" : "Quick saved to PostgreSQL!");
         onClose();
+      } else {
+        kfNotify(lang === "vi" ? "Không thể lưu nhanh lúc này." : "Could not save right now.", "warn");
       }
+    } catch {
+      kfNotify(lang === "vi" ? "Lỗi kết nối khi lưu nhanh." : "Network error while saving.", "warn");
     } finally {
       setSaving(false);
     }

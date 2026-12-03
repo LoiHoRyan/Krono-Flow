@@ -85,20 +85,26 @@ export function ExpensesPanel({
       kfNotify("Số tiền phải lớn hơn 0.", "warn");
       return;
     }
-    const res = await fetch("/api/expenses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: title.trim(),
-        amount: parsedAmt,
-        category,
-        spentDate,
-      }),
-    });
-    if (res.ok) {
-      setTitle("");
-      onNotify(lang === "vi" ? "Đã lưu khoản chi tiêu!" : "Expense saved!");
-      onRefresh();
+    try {
+      const res = await fetch("/api/expenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.trim(),
+          amount: parsedAmt,
+          category,
+          spentDate,
+        }),
+      });
+      if (res.ok) {
+        setTitle("");
+        onNotify(lang === "vi" ? "Đã lưu khoản chi tiêu!" : "Expense saved!");
+        onRefresh();
+      } else {
+        kfNotify("Không thể lưu khoản chi tiêu lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu chi tiêu.", "warn");
     }
   };
 
