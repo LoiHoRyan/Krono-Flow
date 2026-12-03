@@ -436,32 +436,58 @@ export function DashboardBento({
   const isTodayFrozen = frozenDates.includes(todayKey);
 
   const handleUseFreeze = async () => {
-    await fetch("/api/user", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ useStreakFreezeForDate: todayKey }),
-    });
-    onRefresh();
+    try {
+      const res = await fetch("/api/user", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ useStreakFreezeForDate: todayKey }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể đóng băng chuỗi lúc này.", "warn");
+        return;
+      }
+      kfNotify("Đã đóng băng chuỗi học hôm nay!", "success");
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi đóng băng chuỗi.", "warn");
+    }
   };
 
   const handleAddExam = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!examTitle.trim() || !examDate) return;
-    const res = await fetch("/api/exams", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: examTitle.trim(), examDate }),
-    });
-    if (res.ok) {
-      setExamTitle("");
-      setExamDate("");
-      onRefresh();
+    try {
+      const res = await fetch("/api/exams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: examTitle.trim(), examDate }),
+      });
+      if (res.ok) {
+        setExamTitle("");
+        setExamDate("");
+        kfNotify("Đã thêm lịch thi mới!", "success");
+        onRefresh();
+      } else {
+        kfNotify("Không thể lưu lịch thi, thử lại sau.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm lịch thi.", "warn");
     }
   };
 
   const handleDeleteExam = async (id: string) => {
-    await fetch(`/api/exams/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa kỳ thi này không?"))) return;
+    try {
+      const res = await fetch(`/api/exams/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        kfNotify("Không thể xóa kỳ thi lúc này.", "warn");
+        return;
+      }
+      kfNotify("Đã xóa kỳ thi.", "info");
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa kỳ thi.", "warn");
+    }
   };
 
   const allRoadmapItems = roadmaps.flatMap((r) => r.items);

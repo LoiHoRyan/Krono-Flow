@@ -156,12 +156,20 @@ export function GoalsTimeblockPanel({
   };
 
   const toggleBlock = async (b: TimeBlockRecord) => {
-    await fetch(`/api/timeblocks/${b.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isDone: !b.isDone }),
-    });
-    onRefresh();
+    try {
+      const res = await fetch(`/api/timeblocks/${b.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isDone: !b.isDone }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể cập nhật trạng thái khung giờ.", "warn");
+        return;
+      }
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật khung giờ.", "warn");
+    }
   };
 
   const deleteBlock = async (id: string) => {

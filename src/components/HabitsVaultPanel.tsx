@@ -215,13 +215,21 @@ export function HabitsVaultPanel({
   };
 
   const stepBook = async (b: BookRecord, delta: number) => {
-    const next = Math.min(b.totalPages, b.currentPage + delta);
-    await fetch(`/api/books/${b.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentPage: next }),
-    });
-    onRefresh();
+    const next = Math.max(0, Math.min(b.totalPages, b.currentPage + delta));
+    try {
+      const res = await fetch(`/api/books/${b.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPage: next }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể cập nhật tiến độ đọc sách.", "warn");
+        return;
+      }
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật trang sách.", "warn");
+    }
   };
 
   const deleteBook = async (id: string) => {

@@ -145,6 +145,7 @@ export function StudyDockDrawer({
   onOpenHttpUrlChmod,
   onOpenJwtSubnetMock,
   onOpenWcagGitignoreSeo,
+  onOpenCurlEnvBitwise,
 }: {
   open: boolean;
   onClose: () => void;
@@ -218,6 +219,7 @@ export function StudyDockDrawer({
   onOpenHttpUrlChmod: () => void;
   onOpenJwtSubnetMock: () => void;
   onOpenWcagGitignoreSeo: () => void;
+  onOpenCurlEnvBitwise: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -287,6 +289,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "curl-env-bitwise",
+      cat: "tech",
+      title: "Đổi cURL → fetch(), So Sánh .env & Bitwise",
+      desc: "Chuyển lệnh cURL sang fetch() TS, soi thiếu biến môi trường Vercel & máy tính toán tử bit.",
+      icon: Binary,
+      color: "text-amber-500",
+      onClick: onOpenCurlEnvBitwise,
     },
     {
       id: "wcag-gitignore-seo",

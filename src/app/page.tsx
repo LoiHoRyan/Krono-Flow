@@ -141,6 +141,7 @@ import { CsvJsonZscoreMicSplitModal } from "@/components/CsvJsonZscoreMicSplitMo
 import { HttpUrlChmodModal } from "@/components/HttpUrlChmodModal";
 import { JwtSubnetMockModal } from "@/components/JwtSubnetMockModal";
 import { WcagGitignoreSeoModal } from "@/components/WcagGitignoreSeoModal";
+import { CurlEnvBitwiseModal } from "@/components/CurlEnvBitwiseModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -488,6 +489,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [httpUrlChmodOpen, setHttpUrlChmodOpen] = useState(false);
   const [jwtSubnetMockOpen, setJwtSubnetMockOpen] = useState(false);
   const [wcagGitignoreSeoOpen, setWcagGitignoreSeoOpen] = useState(false);
+  const [curlEnvBitwiseOpen, setCurlEnvBitwiseOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -802,6 +804,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setHttpUrlChmodOpen(false);
         setJwtSubnetMockOpen(false);
         setWcagGitignoreSeoOpen(false);
+        setCurlEnvBitwiseOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1079,6 +1082,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenHttpUrlChmod={() => setHttpUrlChmodOpen(true)}
         onOpenJwtSubnetMock={() => setJwtSubnetMockOpen(true)}
         onOpenWcagGitignoreSeo={() => setWcagGitignoreSeoOpen(true)}
+        onOpenCurlEnvBitwise={() => setCurlEnvBitwiseOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1222,6 +1226,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <WcagGitignoreSeoModal
         open={wcagGitignoreSeoOpen}
         onClose={() => setWcagGitignoreSeoOpen(false)}
+      />
+      <CurlEnvBitwiseModal
+        open={curlEnvBitwiseOpen}
+        onClose={() => setCurlEnvBitwiseOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
