@@ -141,7 +141,6 @@ import { CsvJsonZscoreMicSplitModal } from "@/components/CsvJsonZscoreMicSplitMo
 import { HttpUrlChmodModal } from "@/components/HttpUrlChmodModal";
 import { JwtSubnetMockModal } from "@/components/JwtSubnetMockModal";
 import { WcagGitignoreSeoModal } from "@/components/WcagGitignoreSeoModal";
-import { NetworkScrollAssist } from "@/components/NetworkScrollAssist";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -1224,7 +1223,6 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         open={wcagGitignoreSeoOpen}
         onClose={() => setWcagGitignoreSeoOpen(false)}
       />
-      <NetworkScrollAssist />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
         onClose={() => setLogbookScoreOpen(false)}
