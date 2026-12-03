@@ -85,7 +85,7 @@ export function AiCopilotDrawer({
         body: JSON.stringify({ topic: quizTopic.trim(), count: quizCount }),
       });
       if (res.ok) {
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         setQuizData(json.data?.questions ?? []);
       }
     } finally {
@@ -172,7 +172,7 @@ export function AiCopilotDrawer({
         headers,
         body: JSON.stringify({ message: clean }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (res.ok && json.reply) {
         setMessages((prev) => [
           ...prev,
@@ -222,7 +222,7 @@ export function AiCopilotDrawer({
         headers,
         body: JSON.stringify({ topic: fcTopic.trim(), count: fcCount, saveImmediately: saveNow }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (res.ok && Array.isArray(json.data)) {
         setFcPreview(json.data);
         if (saveNow) {
@@ -266,7 +266,7 @@ export function AiCopilotDrawer({
         headers,
         body: JSON.stringify({ goal: rmGoal.trim() }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (res.ok && json.data) setRmPreview(json.data);
     } finally {
       setRmGenerating(false);

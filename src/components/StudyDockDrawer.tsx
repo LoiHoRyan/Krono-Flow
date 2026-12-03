@@ -149,6 +149,7 @@ export function StudyDockDrawer({
   onOpenJsonTsXmlSymbols,
   onOpenEvnSalaryUnit,
   onOpenProbAlgebraCalc,
+  onOpenWeekly168Budget,
 }: {
   open: boolean;
   onClose: () => void;
@@ -226,6 +227,7 @@ export function StudyDockDrawer({
   onOpenJsonTsXmlSymbols: () => void;
   onOpenEvnSalaryUnit: () => void;
   onOpenProbAlgebraCalc: () => void;
+  onOpenWeekly168Budget: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -295,6 +297,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "weekly-168-budget-countdown",
+      cat: "life",
+      title: "Quỹ 168 Giờ/Tuần, Ngân Sách & Đếm Ngược Mốc",
+      desc: "Kiểm toán giờ rảnh mỗi tuần, chia ngân sách 50/30/20 sinh viên & đếm ngược mốc sự kiện cá nhân.",
+      icon: PiggyBank,
+      color: "text-teal-500",
+      onClick: onOpenWeekly168Budget,
     },
     {
       id: "prob-algebra-calc",

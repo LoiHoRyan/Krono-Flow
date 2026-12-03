@@ -145,6 +145,7 @@ import { CurlEnvBitwiseModal } from "@/components/CurlEnvBitwiseModal";
 import { JsonTsXmlSymbolsModal } from "@/components/JsonTsXmlSymbolsModal";
 import { EvnSalaryUnitModal } from "@/components/EvnSalaryUnitModal";
 import { ProbAlgebraCalcModal } from "@/components/ProbAlgebraCalcModal";
+import { Weekly168BudgetCountdownModal } from "@/components/Weekly168BudgetCountdownModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -496,6 +497,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [jsonTsXmlSymbolsOpen, setJsonTsXmlSymbolsOpen] = useState(false);
   const [evnSalaryUnitOpen, setEvnSalaryUnitOpen] = useState(false);
   const [probAlgebraCalcOpen, setProbAlgebraCalcOpen] = useState(false);
+  const [weekly168BudgetOpen, setWeekly168BudgetOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -814,6 +816,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setJsonTsXmlSymbolsOpen(false);
         setEvnSalaryUnitOpen(false);
         setProbAlgebraCalcOpen(false);
+        setWeekly168BudgetOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1095,6 +1098,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenJsonTsXmlSymbols={() => setJsonTsXmlSymbolsOpen(true)}
         onOpenEvnSalaryUnit={() => setEvnSalaryUnitOpen(true)}
         onOpenProbAlgebraCalc={() => setProbAlgebraCalcOpen(true)}
+        onOpenWeekly168Budget={() => setWeekly168BudgetOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1254,6 +1258,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <ProbAlgebraCalcModal
         open={probAlgebraCalcOpen}
         onClose={() => setProbAlgebraCalcOpen(false)}
+      />
+      <Weekly168BudgetCountdownModal
+        open={weekly168BudgetOpen}
+        onClose={() => setWeekly168BudgetOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
