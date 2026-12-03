@@ -372,33 +372,57 @@ export function SubjectTodoPanel({
   };
 
   const setTodoStatus = async (todo: TodoItem, nextStatus: "todo" | "in_progress" | "done") => {
-    if (nextStatus === "done") playUiTick("check");
-    await fetch(`/api/todos/${todo.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: nextStatus, isCompleted: nextStatus === "done" }),
-    });
-    onRefresh();
+    try {
+      const res = await fetch(`/api/todos/${todo.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus, isCompleted: nextStatus === "done" }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể đổi trạng thái công việc lúc này.", "warn");
+        return;
+      }
+      if (nextStatus === "done") playUiTick("check");
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật trạng thái công việc.", "warn");
+    }
   };
 
   const toggleUrgent = async (todo: TodoItem) => {
-    await fetch(`/api/todos/${todo.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isUrgent: !todo.isUrgent }),
-    });
-    onRefresh();
+    try {
+      const res = await fetch(`/api/todos/${todo.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isUrgent: !todo.isUrgent }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể đổi mức khẩn cấp lúc này.", "warn");
+        return;
+      }
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi đổi mức khẩn cấp.", "warn");
+    }
   };
 
   const saveTodoEdit = async (id: string) => {
     if (!editTodoTitle.trim()) return;
-    await fetch(`/api/todos/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: editTodoTitle.trim() }),
-    });
-    setEditingTodoId(null);
-    onRefresh();
+    try {
+      const res = await fetch(`/api/todos/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: editTodoTitle.trim() }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể lưu tiêu đề mới, thử lại sau.", "warn");
+        return;
+      }
+      setEditingTodoId(null);
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu sửa công việc.", "warn");
+    }
   };
 
   const overdueTodos = todos.filter(
@@ -407,12 +431,30 @@ export function SubjectTodoPanel({
 
   const rolloverOverdue = async () => {
     const todayIso = new Date().toISOString();
+    let moved = 0;
+    let failed = 0;
     for (const t of overdueTodos) {
-      await fetch(`/api/todos/${t.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dueDate: todayIso }),
-      });
+      try {
+        const res = await fetch(`/api/todos/${t.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dueDate: todayIso }),
+        });
+        if (res.ok) moved += 1;
+        else failed += 1;
+      } catch {
+        failed += 1;
+      }
+    }
+    if (moved > 0) {
+      kfNotify(
+        failed > 0
+          ? `Đã dời ${moved} việc sang hôm nay (${failed} việc lỗi).`
+          : `Đã dời ${moved} việc quá hạn sang hôm nay!`,
+        failed > 0 ? "warn" : "success"
+      );
+    } else if (failed > 0) {
+      kfNotify("Không thể dời việc quá hạn do lỗi kết nối.", "warn");
     }
     onRefresh();
   };

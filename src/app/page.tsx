@@ -142,6 +142,7 @@ import { HttpUrlChmodModal } from "@/components/HttpUrlChmodModal";
 import { JwtSubnetMockModal } from "@/components/JwtSubnetMockModal";
 import { WcagGitignoreSeoModal } from "@/components/WcagGitignoreSeoModal";
 import { CurlEnvBitwiseModal } from "@/components/CurlEnvBitwiseModal";
+import { JsonTsXmlSymbolsModal } from "@/components/JsonTsXmlSymbolsModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -490,6 +491,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [jwtSubnetMockOpen, setJwtSubnetMockOpen] = useState(false);
   const [wcagGitignoreSeoOpen, setWcagGitignoreSeoOpen] = useState(false);
   const [curlEnvBitwiseOpen, setCurlEnvBitwiseOpen] = useState(false);
+  const [jsonTsXmlSymbolsOpen, setJsonTsXmlSymbolsOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -805,6 +807,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setJwtSubnetMockOpen(false);
         setWcagGitignoreSeoOpen(false);
         setCurlEnvBitwiseOpen(false);
+        setJsonTsXmlSymbolsOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1083,6 +1086,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenJwtSubnetMock={() => setJwtSubnetMockOpen(true)}
         onOpenWcagGitignoreSeo={() => setWcagGitignoreSeoOpen(true)}
         onOpenCurlEnvBitwise={() => setCurlEnvBitwiseOpen(true)}
+        onOpenJsonTsXmlSymbols={() => setJsonTsXmlSymbolsOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1230,6 +1234,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <CurlEnvBitwiseModal
         open={curlEnvBitwiseOpen}
         onClose={() => setCurlEnvBitwiseOpen(false)}
+      />
+      <JsonTsXmlSymbolsModal
+        open={jsonTsXmlSymbolsOpen}
+        onClose={() => setJsonTsXmlSymbolsOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

@@ -732,36 +732,67 @@ ${note.content}`, count: 5 }),
   };
 
   const toggleMistake = async (m: MistakeRecord) => {
-    await fetch(`/api/mistakes/${m.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ resolved: !m.resolved }),
-    });
-    onRefresh();
+    try {
+      const res = await fetch(`/api/mistakes/${m.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resolved: !m.resolved }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể cập nhật trạng thái lỗi sai.", "warn");
+        return;
+      }
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật lỗi sai.", "warn");
+    }
   };
 
   const deleteMistake = async (id: string) => {
-    await fetch(`/api/mistakes/${id}`, { method: "DELETE" });
-    onRefresh();
+    if (!(await kfConfirm("Bạn có chắc muốn xóa ghi chép lỗi sai này không?"))) return;
+    try {
+      const res = await fetch(`/api/mistakes/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        kfNotify("Không thể xóa lỗi sai lúc này.", "warn");
+        return;
+      }
+      kfNotify("Đã xóa mục lỗi sai.", "info");
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa lỗi sai.", "warn");
+    }
   };
 
   const deleteNote = async (id: string) => {
     const target = notes.find((n) => n.id === id);
-    await fetch(`/api/notes/${id}`, { method: "DELETE" });
-    onRefresh();
-    if (target && onUndoableDelete) {
-      onUndoableDelete(`Đã xóa ghi chú "${target.title}"`, async () => {
-        await fetch("/api/notes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: target.title,
-            content: target.content,
-            subjectId: target.subjectId ?? undefined,
-          }),
+    try {
+      const res = await fetch(`/api/notes/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        kfNotify("Không thể xóa ghi chú lúc này.", "warn");
+        return;
+      }
+      onRefresh();
+      if (target && onUndoableDelete) {
+        onUndoableDelete(`Đã xóa ghi chú "${target.title}"`, async () => {
+          try {
+            const undoRes = await fetch("/api/notes", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                title: target.title,
+                content: target.content,
+                subjectId: target.subjectId ?? undefined,
+              }),
+            });
+            if (!undoRes.ok) kfNotify("Không thể khôi phục ghi chú.", "warn");
+            onRefresh();
+          } catch {
+            kfNotify("Lỗi kết nối khi khôi phục ghi chú.", "warn");
+          }
         });
-        onRefresh();
-      });
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa ghi chú.", "warn");
     }
   };
 
@@ -862,22 +893,35 @@ ${note.content}`, count: 5 }),
 
   const deleteCard = async (id: string) => {
     const target = flashcards.find((c) => c.id === id);
-    await fetch(`/api/flashcards/${id}`, { method: "DELETE" });
-    setFlipped(false);
-    onRefresh();
-    if (target && onUndoableDelete) {
-      onUndoableDelete("Đã xóa 1 thẻ Flashcard", async () => {
-        await fetch("/api/flashcards", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            front: target.front,
-            back: target.back,
-            subjectId: target.subjectId ?? undefined,
-          }),
+    try {
+      const res = await fetch(`/api/flashcards/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        kfNotify("Không thể xóa thẻ Flashcard lúc này.", "warn");
+        return;
+      }
+      setFlipped(false);
+      onRefresh();
+      if (target && onUndoableDelete) {
+        onUndoableDelete("Đã xóa 1 thẻ Flashcard", async () => {
+          try {
+            const undoRes = await fetch("/api/flashcards", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                front: target.front,
+                back: target.back,
+                subjectId: target.subjectId ?? undefined,
+              }),
+            });
+            if (!undoRes.ok) kfNotify("Không thể khôi phục thẻ Flashcard.", "warn");
+            onRefresh();
+          } catch {
+            kfNotify("Lỗi kết nối khi khôi phục thẻ Flashcard.", "warn");
+          }
         });
-        onRefresh();
-      });
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa thẻ Flashcard.", "warn");
     }
   };
 

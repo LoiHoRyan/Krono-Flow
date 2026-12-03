@@ -146,6 +146,7 @@ export function StudyDockDrawer({
   onOpenJwtSubnetMock,
   onOpenWcagGitignoreSeo,
   onOpenCurlEnvBitwise,
+  onOpenJsonTsXmlSymbols,
 }: {
   open: boolean;
   onClose: () => void;
@@ -220,6 +221,7 @@ export function StudyDockDrawer({
   onOpenJwtSubnetMock: () => void;
   onOpenWcagGitignoreSeo: () => void;
   onOpenCurlEnvBitwise: () => void;
+  onOpenJsonTsXmlSymbols: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -289,6 +291,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "json-ts-xml-symbols",
+      cat: "tech",
+      title: "JSON → TypeScript, XML/HTML & Ký Hiệu Toán",
+      desc: "Sinh interface TypeScript từ JSON, định dạng/nén XML-HTML & copy nhanh ký hiệu toán/ASCII.",
+      icon: Braces,
+      color: "text-sky-500",
+      onClick: onOpenJsonTsXmlSymbols,
     },
     {
       id: "curl-env-bitwise",
