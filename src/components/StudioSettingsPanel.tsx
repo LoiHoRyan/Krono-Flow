@@ -201,15 +201,21 @@ export function StudioSettingsPanel({
 
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/user", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, bio, dailyGoalMinutes: dailyGoal }),
-    });
-    if (res.ok) {
-      setSavedMsg("Đã lưu hồ sơ vào PostgreSQL!");
-      onRefresh();
-      setTimeout(() => setSavedMsg(null), 2500);
+    try {
+      const res = await fetch("/api/user", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, bio, dailyGoalMinutes: dailyGoal }),
+      });
+      if (res.ok) {
+        setSavedMsg("Đã lưu hồ sơ vào PostgreSQL!");
+        onRefresh();
+        setTimeout(() => setSavedMsg(null), 2500);
+      } else {
+        setSavedMsg("Không thể lưu hồ sơ lúc này.");
+      }
+    } catch {
+      setSavedMsg("Lỗi kết nối khi lưu hồ sơ.");
     }
   };
 
@@ -315,18 +321,22 @@ export function StudioSettingsPanel({
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPwMsg(null);
-    const res = await fetch("/api/auth/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
-    const json = await res.json();
-    if (res.ok) {
-      setCurrentPassword("");
-      setNewPassword("");
-      setPwMsg("Đổi mật khẩu thành công!");
-    } else {
-      setPwMsg(json.error ?? "Không thể đổi mật khẩu");
+    try {
+      const res = await fetch("/api/auth/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setCurrentPassword("");
+        setNewPassword("");
+        setPwMsg("Đổi mật khẩu thành công!");
+      } else {
+        setPwMsg(json.error ?? "Không thể đổi mật khẩu");
+      }
+    } catch {
+      setPwMsg("Lỗi kết nối khi đổi mật khẩu.");
     }
   };
 

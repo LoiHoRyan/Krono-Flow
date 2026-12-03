@@ -147,6 +147,7 @@ export function StudyDockDrawer({
   onOpenWcagGitignoreSeo,
   onOpenCurlEnvBitwise,
   onOpenJsonTsXmlSymbols,
+  onOpenEvnSalaryUnit,
 }: {
   open: boolean;
   onClose: () => void;
@@ -222,6 +223,7 @@ export function StudyDockDrawer({
   onOpenWcagGitignoreSeo: () => void;
   onOpenCurlEnvBitwise: () => void;
   onOpenJsonTsXmlSymbols: () => void;
+  onOpenEvnSalaryUnit: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -291,6 +293,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "evn-salary-unit",
+      cat: "life",
+      title: "Tiền Điện EVN vs Trọ, Lương Net & Đổi Đơn Vị",
+      desc: "Tính hóa đơn điện 6 bậc EVN so với giá trọ, ước tính lương Gross → Net & đổi đơn vị đời sống.",
+      icon: Zap,
+      color: "text-yellow-500",
+      onClick: onOpenEvnSalaryUnit,
     },
     {
       id: "json-ts-xml-symbols",

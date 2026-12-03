@@ -209,10 +209,16 @@ export function PomodoroTimer({
   const [manualSaving, setManualSaving] = useState(false);
 
   const handleDeleteSession = async (id: string) => {
-    const res = await fetch(`/api/sessions/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      playUiTick("flip");
-      onSessionSaved?.();
+    try {
+      const res = await fetch(`/api/sessions/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        playUiTick("flip");
+        onSessionSaved?.();
+      } else {
+        kfNotify("Không thể xóa phiên học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa phiên học.", "warn");
     }
   };
 
@@ -220,26 +226,42 @@ export function PomodoroTimer({
     if (!(await kfConfirm(`Xóa toàn bộ ${sessions.length} phiên trong lịch sử học tập? Thao tác này không thể hoàn tác.`))) {
       return;
     }
-    const res = await fetch("/api/sessions", { method: "DELETE" });
-    if (res.ok) {
-      playUiTick("flip");
-      onSessionSaved?.();
+    try {
+      const res = await fetch("/api/sessions", { method: "DELETE" });
+      if (res.ok) {
+        playUiTick("flip");
+        kfNotify("Đã xóa toàn bộ lịch sử phiên tập trung.", "info");
+        onSessionSaved?.();
+      } else {
+        kfNotify("Không thể xóa lịch sử phiên học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa lịch sử phiên học.", "warn");
     }
   };
 
   const handleEditSessionNote = async (s: SessionLogItem) => {
     const nextNote = await kfPrompt("Chỉnh sửa ghi chú cho phiên học này:", s.notes ?? "");
     if (nextNote === null) return;
-    const res = await fetch(`/api/sessions/${s.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        status: s.status,
-        actualMinutes: s.actualMinutes,
-        notes: nextNote.trim() || undefined,
-      }),
-    });
-    if (res.ok) onSessionSaved?.();
+    try {
+      const res = await fetch(`/api/sessions/${s.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: s.status,
+          actualMinutes: s.actualMinutes,
+          notes: nextNote.trim() || undefined,
+        }),
+      });
+      if (res.ok) {
+        kfNotify("Đã cập nhật ghi chú phiên học.", "success");
+        onSessionSaved?.();
+      } else {
+        kfNotify("Không thể lưu ghi chú phiên học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật ghi chú.", "warn");
+    }
   };
 
   const handleAddManualSession = async (e: React.FormEvent) => {
@@ -410,13 +432,22 @@ export function PomodoroTimer({
   };
 
   const promoteParkedToTodo = async (item: { id: string; text: string }) => {
-    await fetch("/api/todos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: item.text, priority: "medium" }),
-    });
-    saveParked(parkedItems.filter((x) => x.id !== item.id));
-    onSessionSaved?.();
+    try {
+      const res = await fetch("/api/todos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: item.text, priority: "medium" }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể chuyển sang Todo lúc này.", "warn");
+        return;
+      }
+      saveParked(parkedItems.filter((x) => x.id !== item.id));
+      kfNotify("Đã chuyển ý tưởng sang danh sách Todo!", "success");
+      onSessionSaved?.();
+    } catch {
+      kfNotify("Lỗi kết nối khi chuyển sang Todo.", "warn");
+    }
   };
 
   const saveFlow = (

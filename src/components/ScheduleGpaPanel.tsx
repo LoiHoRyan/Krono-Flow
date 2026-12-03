@@ -195,21 +195,28 @@ export function ScheduleGpaPanel({
   const handleAddSlot = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!slotTitle.trim()) return;
-    const res = await fetch("/api/schedule", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        dayOfWeek,
-        startTime,
-        endTime,
-        title: slotTitle.trim(),
-        location: location.trim() || undefined,
-      }),
-    });
-    if (res.ok) {
-      setSlotTitle("");
-      setLocation("");
-      onRefresh();
+    try {
+      const res = await fetch("/api/schedule", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dayOfWeek,
+          startTime,
+          endTime,
+          title: slotTitle.trim(),
+          location: location.trim() || undefined,
+        }),
+      });
+      if (res.ok) {
+        setSlotTitle("");
+        setLocation("");
+        kfNotify("Đã thêm tiết học vào Thời khóa biểu!", "success");
+        onRefresh();
+      } else {
+        kfNotify("Không thể thêm tiết học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm tiết học.", "warn");
     }
   };
 
@@ -231,19 +238,26 @@ export function ScheduleGpaPanel({
   const handleAddGrade = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!courseName.trim()) return;
-    const res = await fetch("/api/grades", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        courseName: courseName.trim(),
-        credits,
-        score10,
-        semester: semester.trim() || "HK1",
-      }),
-    });
-    if (res.ok) {
-      setCourseName("");
-      onRefresh();
+    try {
+      const res = await fetch("/api/grades", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courseName: courseName.trim(),
+          credits,
+          score10,
+          semester: semester.trim() || "HK1",
+        }),
+      });
+      if (res.ok) {
+        setCourseName("");
+        kfNotify("Đã lưu điểm học phần!", "success");
+        onRefresh();
+      } else {
+        kfNotify("Không thể lưu điểm học phần lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu điểm học phần.", "warn");
     }
   };
 

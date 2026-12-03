@@ -143,6 +143,7 @@ import { JwtSubnetMockModal } from "@/components/JwtSubnetMockModal";
 import { WcagGitignoreSeoModal } from "@/components/WcagGitignoreSeoModal";
 import { CurlEnvBitwiseModal } from "@/components/CurlEnvBitwiseModal";
 import { JsonTsXmlSymbolsModal } from "@/components/JsonTsXmlSymbolsModal";
+import { EvnSalaryUnitModal } from "@/components/EvnSalaryUnitModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -492,6 +493,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [wcagGitignoreSeoOpen, setWcagGitignoreSeoOpen] = useState(false);
   const [curlEnvBitwiseOpen, setCurlEnvBitwiseOpen] = useState(false);
   const [jsonTsXmlSymbolsOpen, setJsonTsXmlSymbolsOpen] = useState(false);
+  const [evnSalaryUnitOpen, setEvnSalaryUnitOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -808,6 +810,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setWcagGitignoreSeoOpen(false);
         setCurlEnvBitwiseOpen(false);
         setJsonTsXmlSymbolsOpen(false);
+        setEvnSalaryUnitOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1087,6 +1090,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenWcagGitignoreSeo={() => setWcagGitignoreSeoOpen(true)}
         onOpenCurlEnvBitwise={() => setCurlEnvBitwiseOpen(true)}
         onOpenJsonTsXmlSymbols={() => setJsonTsXmlSymbolsOpen(true)}
+        onOpenEvnSalaryUnit={() => setEvnSalaryUnitOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1238,6 +1242,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <JsonTsXmlSymbolsModal
         open={jsonTsXmlSymbolsOpen}
         onClose={() => setJsonTsXmlSymbolsOpen(false)}
+      />
+      <EvnSalaryUnitModal
+        open={evnSalaryUnitOpen}
+        onClose={() => setEvnSalaryUnitOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
