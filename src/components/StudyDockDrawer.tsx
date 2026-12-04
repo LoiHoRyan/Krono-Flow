@@ -153,6 +153,7 @@ export function StudyDockDrawer({
   onOpenAiTokenYamlHash,
   onOpenSqlDialectJoinNorm,
   onOpenVndWordsWorkdays,
+  onOpenBigOHashEssay,
 }: {
   open: boolean;
   onClose: () => void;
@@ -234,6 +235,7 @@ export function StudyDockDrawer({
   onOpenAiTokenYamlHash: () => void;
   onOpenSqlDialectJoinNorm: () => void;
   onOpenVndWordsWorkdays: () => void;
+  onOpenBigOHashEssay: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -303,6 +305,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "bigo-hash-essay",
+      cat: "exam",
+      title: "Big-O Thuật Toán, Bảng Băm & Soát Lặp Từ Luận",
+      desc: "Tra độ phức tạp DSA, mô phỏng đụng độ Hash Table & kiểm tra từ lặp/câu quá dài trong bài luận.",
+      icon: Brain,
+      color: "text-indigo-500",
+      onClick: onOpenBigOHashEssay,
     },
     {
       id: "vnd-words-workdays-age",

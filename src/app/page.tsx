@@ -149,6 +149,7 @@ import { Weekly168BudgetCountdownModal } from "@/components/Weekly168BudgetCount
 import { AiTokenYamlHashModal } from "@/components/AiTokenYamlHashModal";
 import { SqlDialectJoinNormModal } from "@/components/SqlDialectJoinNormModal";
 import { VndWordsWorkdaysAgeModal } from "@/components/VndWordsWorkdaysAgeModal";
+import { BigOHashEssayModal } from "@/components/BigOHashEssayModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -517,6 +518,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [aiTokenYamlHashOpen, setAiTokenYamlHashOpen] = useState(false);
   const [sqlDialectJoinNormOpen, setSqlDialectJoinNormOpen] = useState(false);
   const [vndWordsWorkdaysOpen, setVndWordsWorkdaysOpen] = useState(false);
+  const [bigOHashEssayOpen, setBigOHashEssayOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -839,6 +841,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setAiTokenYamlHashOpen(false);
         setSqlDialectJoinNormOpen(false);
         setVndWordsWorkdaysOpen(false);
+        setBigOHashEssayOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1124,6 +1127,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenAiTokenYamlHash={() => setAiTokenYamlHashOpen(true)}
         onOpenSqlDialectJoinNorm={() => setSqlDialectJoinNormOpen(true)}
         onOpenVndWordsWorkdays={() => setVndWordsWorkdaysOpen(true)}
+        onOpenBigOHashEssay={() => setBigOHashEssayOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1299,6 +1303,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <VndWordsWorkdaysAgeModal
         open={vndWordsWorkdaysOpen}
         onClose={() => setVndWordsWorkdaysOpen(false)}
+      />
+      <BigOHashEssayModal
+        open={bigOHashEssayOpen}
+        onClose={() => setBigOHashEssayOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
