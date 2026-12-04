@@ -2441,7 +2441,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                 } else if (e.key === "Enter" && cmdQuery.trim().length > 0) {
                   const qNorm = normalizeVi(cmdQuery.trim());
                   const matchedTab = NAV_DEF.find(
-                    (n) => normalizeVi(t(n.key)).includes(qNorm) || n.id.includes(qNorm)
+                    (n) => normalizeVi(t(`nav_${n.id}`)).includes(qNorm) || n.id.includes(qNorm)
                   );
                   if (matchedTab) {
                     e.preventDefault();
