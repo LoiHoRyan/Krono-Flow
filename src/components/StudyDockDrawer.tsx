@@ -156,6 +156,7 @@ export function StudyDockDrawer({
   onOpenBigOHashEssay,
   onOpenCssFlexShadowTailwind,
   onOpenCompoundPaceRecipe,
+  onOpenMolarVectorConst,
 }: {
   open: boolean;
   onClose: () => void;
@@ -240,6 +241,7 @@ export function StudyDockDrawer({
   onOpenBigOHashEssay: () => void;
   onOpenCssFlexShadowTailwind: () => void;
   onOpenCompoundPaceRecipe: () => void;
+  onOpenMolarVectorConst: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -309,6 +311,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "molar-vector-const",
+      cat: "exam",
+      title: "Khối Lượng Mol, Vector 2D/3D & Hằng Số Lý/Hóa",
+      desc: "Tính g/mol & % nguyên tố hóa học, tích vô hướng/có hướng vector & tra hằng số chuẩn SI.",
+      icon: FlaskConical,
+      color: "text-teal-600",
+      onClick: onOpenMolarVectorConst,
     },
     {
       id: "compound-pace-recipe",
@@ -1138,13 +1149,15 @@ export function StudyDockDrawer({
                   setQuery("");
                   setSelectedIdx(0);
                 }}
+                aria-label="Xóa từ khóa"
+                title="Xóa từ khóa"
                 className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
-          <div className="flex gap-1 text-[11px] font-medium">
+          <div className="flex flex-wrap gap-1 text-[11px] font-medium">
             {(
               [
                 ["all", "Tất cả"],
@@ -1157,7 +1170,7 @@ export function StudyDockDrawer({
               <button
                 key={k}
                 type="button"
-                onClick={() => setCategory(k)}
+                onClick={() => { setCategory(k); setSelectedIdx(0); }}
                 className={`rounded-lg border px-2 py-1 ${
                   category === k
                     ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"

@@ -152,6 +152,7 @@ import { VndWordsWorkdaysAgeModal } from "@/components/VndWordsWorkdaysAgeModal"
 import { BigOHashEssayModal } from "@/components/BigOHashEssayModal";
 import { CssFlexShadowTailwindModal } from "@/components/CssFlexShadowTailwindModal";
 import { CompoundPaceRecipeModal } from "@/components/CompoundPaceRecipeModal";
+import { MolarVectorConstModal } from "@/components/MolarVectorConstModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -523,6 +524,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [bigOHashEssayOpen, setBigOHashEssayOpen] = useState(false);
   const [cssFlexShadowTailwindOpen, setCssFlexShadowTailwindOpen] = useState(false);
   const [compoundPaceRecipeOpen, setCompoundPaceRecipeOpen] = useState(false);
+  const [molarVectorConstOpen, setMolarVectorConstOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -848,6 +850,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setBigOHashEssayOpen(false);
         setCssFlexShadowTailwindOpen(false);
         setCompoundPaceRecipeOpen(false);
+        setMolarVectorConstOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1136,6 +1139,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenBigOHashEssay={() => setBigOHashEssayOpen(true)}
         onOpenCssFlexShadowTailwind={() => setCssFlexShadowTailwindOpen(true)}
         onOpenCompoundPaceRecipe={() => setCompoundPaceRecipeOpen(true)}
+        onOpenMolarVectorConst={() => setMolarVectorConstOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1323,6 +1327,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <CompoundPaceRecipeModal
         open={compoundPaceRecipeOpen}
         onClose={() => setCompoundPaceRecipeOpen(false)}
+      />
+      <MolarVectorConstModal
+        open={molarVectorConstOpen}
+        onClose={() => setMolarVectorConstOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
