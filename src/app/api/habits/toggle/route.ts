@@ -11,6 +11,8 @@ const toggleSchema = z.object({
   logDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: Request) {
   try {
   const user = await getAuthenticatedUser();

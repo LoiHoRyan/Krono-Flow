@@ -12,6 +12,8 @@ const patchNoteSchema = z.object({
   content: z.string().trim().min(1).max(10000).optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }

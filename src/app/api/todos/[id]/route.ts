@@ -15,6 +15,8 @@ const patchTodoSchema = z.object({
   dueDate: z.string().nullable().optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }

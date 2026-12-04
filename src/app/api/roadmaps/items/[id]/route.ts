@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { roadmapItems } from "@/db/schema";
 import { updateRoadmapItemSchema } from "@/lib/validators/study";
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }

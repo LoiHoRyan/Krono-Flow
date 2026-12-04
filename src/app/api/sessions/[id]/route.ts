@@ -6,6 +6,8 @@ import { studySessions } from "@/db/schema";
 import { getOrCreateDemoUser } from "@/lib/demo-user";
 import { finishSessionSchema } from "@/lib/validators/study";
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }

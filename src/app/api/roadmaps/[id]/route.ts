@@ -4,6 +4,8 @@ import { db } from "@/db";
 import { roadmaps } from "@/db/schema";
 import { getOrCreateDemoUser } from "@/lib/demo-user";
 
+export const dynamic = "force-dynamic";
+
 export async function DELETE(
   _req: Request,
   context: { params: Promise<{ id: string }> }

@@ -16,6 +16,8 @@ interface CardPair {
   back: string;
 }
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: Request) {
   try {
     const user = await getAuthenticatedUser();

@@ -4,6 +4,8 @@ import { db } from "@/db";
 import { expenses } from "@/db/schema";
 import { getAuthenticatedUser } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export async function DELETE(
   _req: Request,
   context: { params: Promise<{ id: string }> }

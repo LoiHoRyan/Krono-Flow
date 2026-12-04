@@ -159,6 +159,7 @@ export function StudyDockDrawer({
   onOpenMolarVectorConst,
   onOpenGitPortsDocker,
   onOpenSizeDownloadLoan,
+  onOpenMermaidLatexPitch,
 }: {
   open: boolean;
   onClose: () => void;
@@ -246,6 +247,7 @@ export function StudyDockDrawer({
   onOpenMolarVectorConst: () => void;
   onOpenGitPortsDocker: () => void;
   onOpenSizeDownloadLoan: () => void;
+  onOpenMermaidLatexPitch: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -315,6 +317,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "mermaid-latex-pitch",
+      cat: "exam",
+      title: "Sơ Đồ Mermaid, Mẫu LaTeX & Đồng Hồ Vấn Đáp",
+      desc: "Tạo nhanh lưu đồ/ER Mermaid, copy công thức LaTeX báo cáo & bấm giờ tập bảo vệ đồ án.",
+      icon: Presentation,
+      color: "text-purple-500",
+      onClick: onOpenMermaidLatexPitch,
     },
     {
       id: "size-download-loan",

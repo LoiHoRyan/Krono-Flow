@@ -3,6 +3,8 @@ import { db } from "@/db";
 import { subjects, todos, flashcards, grades, exams, habits } from "@/db/schema";
 import { getAuthenticatedUser } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export async function POST() {
   try {
     const user = await getAuthenticatedUser();

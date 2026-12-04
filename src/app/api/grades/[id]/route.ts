@@ -13,6 +13,8 @@ const updateGradeSchema = z.object({
   semester: z.string().trim().min(1).max(60).optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }

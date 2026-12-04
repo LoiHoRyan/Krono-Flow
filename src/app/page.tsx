@@ -155,6 +155,7 @@ import { CompoundPaceRecipeModal } from "@/components/CompoundPaceRecipeModal";
 import { MolarVectorConstModal } from "@/components/MolarVectorConstModal";
 import { GitPortsDockerModal } from "@/components/GitPortsDockerModal";
 import { SizeDownloadLoanModal } from "@/components/SizeDownloadLoanModal";
+import { MermaidLatexPitchModal } from "@/components/MermaidLatexPitchModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -529,6 +530,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [molarVectorConstOpen, setMolarVectorConstOpen] = useState(false);
   const [gitPortsDockerOpen, setGitPortsDockerOpen] = useState(false);
   const [sizeDownloadLoanOpen, setSizeDownloadLoanOpen] = useState(false);
+  const [mermaidLatexPitchOpen, setMermaidLatexPitchOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -857,6 +859,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setMolarVectorConstOpen(false);
         setGitPortsDockerOpen(false);
         setSizeDownloadLoanOpen(false);
+        setMermaidLatexPitchOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1148,6 +1151,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenMolarVectorConst={() => setMolarVectorConstOpen(true)}
         onOpenGitPortsDocker={() => setGitPortsDockerOpen(true)}
         onOpenSizeDownloadLoan={() => setSizeDownloadLoanOpen(true)}
+        onOpenMermaidLatexPitch={() => setMermaidLatexPitchOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1347,6 +1351,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <SizeDownloadLoanModal
         open={sizeDownloadLoanOpen}
         onClose={() => setSizeDownloadLoanOpen(false)}
+      />
+      <MermaidLatexPitchModal
+        open={mermaidLatexPitchOpen}
+        onClose={() => setMermaidLatexPitchOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

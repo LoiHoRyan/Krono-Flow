@@ -11,6 +11,8 @@ const pwSchema = z.object({
   newPassword: z.string().min(6, "Mật khẩu mới tối thiểu 6 ký tự").max(100),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: Request) {
   try {
   const user = await getAuthenticatedUser();

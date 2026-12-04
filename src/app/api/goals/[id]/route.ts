@@ -10,6 +10,8 @@ const patchGoalSchema = z.object({
   currentValue: z.coerce.number().int().min(0).max(10000),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }

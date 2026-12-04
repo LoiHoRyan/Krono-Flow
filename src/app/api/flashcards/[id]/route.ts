@@ -12,6 +12,8 @@ const patchCardSchema = z.object({
 
 const INTERVAL_DAYS = [0, 1, 3, 7, 14, 30];
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }

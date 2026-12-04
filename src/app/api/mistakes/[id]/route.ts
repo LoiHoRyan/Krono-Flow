@@ -10,6 +10,8 @@ const patchMistakeSchema = z.object({
   resolved: z.boolean(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }
