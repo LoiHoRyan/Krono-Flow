@@ -157,6 +157,7 @@ export function StudyDockDrawer({
   onOpenCssFlexShadowTailwind,
   onOpenCompoundPaceRecipe,
   onOpenMolarVectorConst,
+  onOpenGitPortsDocker,
 }: {
   open: boolean;
   onClose: () => void;
@@ -242,6 +243,7 @@ export function StudyDockDrawer({
   onOpenCssFlexShadowTailwind: () => void;
   onOpenCompoundPaceRecipe: () => void;
   onOpenMolarVectorConst: () => void;
+  onOpenGitPortsDocker: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -311,6 +313,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "git-ports-docker",
+      cat: "tech",
+      title: "Cứu Hộ Git, Cổng Mạng (Ports) & Docker Compose",
+      desc: "Sổ tay lệnh Git xử lý sự cố nhanh, bảng cổng dịch vụ phổ biến & tạo nhanh docker-compose.yml.",
+      icon: Wrench,
+      color: "text-orange-600",
+      onClick: onOpenGitPortsDocker,
     },
     {
       id: "molar-vector-const",

@@ -153,6 +153,7 @@ import { BigOHashEssayModal } from "@/components/BigOHashEssayModal";
 import { CssFlexShadowTailwindModal } from "@/components/CssFlexShadowTailwindModal";
 import { CompoundPaceRecipeModal } from "@/components/CompoundPaceRecipeModal";
 import { MolarVectorConstModal } from "@/components/MolarVectorConstModal";
+import { GitPortsDockerModal } from "@/components/GitPortsDockerModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -525,6 +526,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [cssFlexShadowTailwindOpen, setCssFlexShadowTailwindOpen] = useState(false);
   const [compoundPaceRecipeOpen, setCompoundPaceRecipeOpen] = useState(false);
   const [molarVectorConstOpen, setMolarVectorConstOpen] = useState(false);
+  const [gitPortsDockerOpen, setGitPortsDockerOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -851,6 +853,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCssFlexShadowTailwindOpen(false);
         setCompoundPaceRecipeOpen(false);
         setMolarVectorConstOpen(false);
+        setGitPortsDockerOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1140,6 +1143,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCssFlexShadowTailwind={() => setCssFlexShadowTailwindOpen(true)}
         onOpenCompoundPaceRecipe={() => setCompoundPaceRecipeOpen(true)}
         onOpenMolarVectorConst={() => setMolarVectorConstOpen(true)}
+        onOpenGitPortsDocker={() => setGitPortsDockerOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1331,6 +1335,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <MolarVectorConstModal
         open={molarVectorConstOpen}
         onClose={() => setMolarVectorConstOpen(false)}
+      />
+      <GitPortsDockerModal
+        open={gitPortsDockerOpen}
+        onClose={() => setGitPortsDockerOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
@@ -2414,11 +2422,34 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                   }
                   setCmdOpen(false);
                   setCmdQuery("");
+                } else if (e.key === "Enter" && cmdQuery.trim().length > 0) {
+                  const qNorm = normalizeVi(cmdQuery.trim());
+                  const matchedTab = NAV_DEF.find(
+                    (n) => normalizeVi(t(n.key)).includes(qNorm) || n.id.includes(qNorm)
+                  );
+                  if (matchedTab) {
+                    e.preventDefault();
+                    setTab(matchedTab.id);
+                    setCmdOpen(false);
+                    setCmdQuery("");
+                  }
                 }
               }}
               placeholder="Tìm nhanh hoặc gõ lệnh: > todo ..., > theme dark, > review, > backup"
-              className="mt-3 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+              className="mt-3 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 pr-8 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
             />
+            {cmdQuery && (
+              <div className="mt-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setCmdQuery("")}
+                  aria-label="Xóa từ khóa lệnh"
+                  className="text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--accent)]"
+                >
+                  Xóa từ khóa
+                </button>
+              </div>
+            )}
             <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
               <button
                 type="button"
