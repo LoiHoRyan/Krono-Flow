@@ -152,6 +152,7 @@ export function StudyDockDrawer({
   onOpenWeekly168Budget,
   onOpenAiTokenYamlHash,
   onOpenSqlDialectJoinNorm,
+  onOpenVndWordsWorkdays,
 }: {
   open: boolean;
   onClose: () => void;
@@ -232,6 +233,7 @@ export function StudyDockDrawer({
   onOpenWeekly168Budget: () => void;
   onOpenAiTokenYamlHash: () => void;
   onOpenSqlDialectJoinNorm: () => void;
+  onOpenVndWordsWorkdays: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -301,6 +303,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "vnd-words-workdays-age",
+      cat: "life",
+      title: "Đổi Tiền Thành Chữ, Ngày Làm Việc & Tính Tuổi",
+      desc: "Đọc số tiền VNĐ bằng chữ chuẩn biên lai, đếm ngày làm việc trừ T7/CN & đếm ngược sinh nhật.",
+      icon: Banknote,
+      color: "text-emerald-600",
+      onClick: onOpenVndWordsWorkdays,
     },
     {
       id: "sql-dialect-join-norm",

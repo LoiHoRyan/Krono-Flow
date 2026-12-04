@@ -148,6 +148,7 @@ import { ProbAlgebraCalcModal } from "@/components/ProbAlgebraCalcModal";
 import { Weekly168BudgetCountdownModal } from "@/components/Weekly168BudgetCountdownModal";
 import { AiTokenYamlHashModal } from "@/components/AiTokenYamlHashModal";
 import { SqlDialectJoinNormModal } from "@/components/SqlDialectJoinNormModal";
+import { VndWordsWorkdaysAgeModal } from "@/components/VndWordsWorkdaysAgeModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -338,6 +339,12 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     if (lastTabRef.current !== tab) {
       prevTabRef.current = lastTabRef.current;
       lastTabRef.current = tab;
+      try {
+        const nextUrl = tab === "dashboard" ? "/" : `/?tab=${tab}`;
+        window.history.replaceState(null, "", nextUrl);
+      } catch {
+        // ignore
+      }
     }
   }, [tab]);
   const [isOffline, setIsOffline] = useState(false);
@@ -509,6 +516,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [weekly168BudgetOpen, setWeekly168BudgetOpen] = useState(false);
   const [aiTokenYamlHashOpen, setAiTokenYamlHashOpen] = useState(false);
   const [sqlDialectJoinNormOpen, setSqlDialectJoinNormOpen] = useState(false);
+  const [vndWordsWorkdaysOpen, setVndWordsWorkdaysOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -830,6 +838,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setWeekly168BudgetOpen(false);
         setAiTokenYamlHashOpen(false);
         setSqlDialectJoinNormOpen(false);
+        setVndWordsWorkdaysOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1114,6 +1123,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenWeekly168Budget={() => setWeekly168BudgetOpen(true)}
         onOpenAiTokenYamlHash={() => setAiTokenYamlHashOpen(true)}
         onOpenSqlDialectJoinNorm={() => setSqlDialectJoinNormOpen(true)}
+        onOpenVndWordsWorkdays={() => setVndWordsWorkdaysOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1285,6 +1295,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <SqlDialectJoinNormModal
         open={sqlDialectJoinNormOpen}
         onClose={() => setSqlDialectJoinNormOpen(false)}
+      />
+      <VndWordsWorkdaysAgeModal
+        open={vndWordsWorkdaysOpen}
+        onClose={() => setVndWordsWorkdaysOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
