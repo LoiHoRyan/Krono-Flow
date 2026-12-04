@@ -151,6 +151,7 @@ export function StudyDockDrawer({
   onOpenProbAlgebraCalc,
   onOpenWeekly168Budget,
   onOpenAiTokenYamlHash,
+  onOpenSqlDialectJoinNorm,
 }: {
   open: boolean;
   onClose: () => void;
@@ -230,6 +231,7 @@ export function StudyDockDrawer({
   onOpenProbAlgebraCalc: () => void;
   onOpenWeekly168Budget: () => void;
   onOpenAiTokenYamlHash: () => void;
+  onOpenSqlDialectJoinNorm: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -299,6 +301,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "sql-dialect-join-norm",
+      cat: "tech",
+      title: "SQL Server ↔ PostgreSQL, JOIN & Chuẩn Hóa 1NF–3NF",
+      desc: "Chuyển đổi cú pháp T-SQL/PostgreSQL, tra cứu mẫu JOIN/Index/ACID & chẩn đoán dạng chuẩn CSDL.",
+      icon: Layers,
+      color: "text-blue-500",
+      onClick: onOpenSqlDialectJoinNorm,
     },
     {
       id: "ai-token-yaml-hash",

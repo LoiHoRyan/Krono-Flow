@@ -147,6 +147,7 @@ import { EvnSalaryUnitModal } from "@/components/EvnSalaryUnitModal";
 import { ProbAlgebraCalcModal } from "@/components/ProbAlgebraCalcModal";
 import { Weekly168BudgetCountdownModal } from "@/components/Weekly168BudgetCountdownModal";
 import { AiTokenYamlHashModal } from "@/components/AiTokenYamlHashModal";
+import { SqlDialectJoinNormModal } from "@/components/SqlDialectJoinNormModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -312,6 +313,13 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
 
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const rawParam = params.get("tab")?.trim().toLowerCase();
+      const mappedParam = (rawParam === "pomodoro" ? "focus" : rawParam) as TabId | undefined;
+      if (mappedParam && NAV_DEF.some((n) => n.id === mappedParam)) {
+        setTabRaw(mappedParam);
+        return;
+      }
       const saved = localStorage.getItem("kronoflow-last-tab-v1") as TabId | null;
       if (saved && NAV_DEF.some((n) => n.id === saved)) {
         setTabRaw(saved);
@@ -500,6 +508,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [probAlgebraCalcOpen, setProbAlgebraCalcOpen] = useState(false);
   const [weekly168BudgetOpen, setWeekly168BudgetOpen] = useState(false);
   const [aiTokenYamlHashOpen, setAiTokenYamlHashOpen] = useState(false);
+  const [sqlDialectJoinNormOpen, setSqlDialectJoinNormOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -820,6 +829,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setProbAlgebraCalcOpen(false);
         setWeekly168BudgetOpen(false);
         setAiTokenYamlHashOpen(false);
+        setSqlDialectJoinNormOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1103,6 +1113,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenProbAlgebraCalc={() => setProbAlgebraCalcOpen(true)}
         onOpenWeekly168Budget={() => setWeekly168BudgetOpen(true)}
         onOpenAiTokenYamlHash={() => setAiTokenYamlHashOpen(true)}
+        onOpenSqlDialectJoinNorm={() => setSqlDialectJoinNormOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1270,6 +1281,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <AiTokenYamlHashModal
         open={aiTokenYamlHashOpen}
         onClose={() => setAiTokenYamlHashOpen(false)}
+      />
+      <SqlDialectJoinNormModal
+        open={sqlDialectJoinNormOpen}
+        onClose={() => setSqlDialectJoinNormOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
