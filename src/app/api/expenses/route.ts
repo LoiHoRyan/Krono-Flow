@@ -13,6 +13,8 @@ const createExpenseSchema = z.object({
   spentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

@@ -12,6 +12,8 @@ const createBookSchema = z.object({
   totalPages: z.coerce.number().int().min(1).max(10000).default(200),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

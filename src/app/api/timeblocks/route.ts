@@ -14,6 +14,8 @@ const createBlockSchema = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#0f766e"),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

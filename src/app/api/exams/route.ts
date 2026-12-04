@@ -12,6 +12,8 @@ const createExamSchema = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#f59e0b"),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const user = await getOrCreateDemoUser();

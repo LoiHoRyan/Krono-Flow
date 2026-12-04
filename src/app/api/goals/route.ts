@@ -14,6 +14,8 @@ const createGoalSchema = z.object({
   deadline: z.string().nullable().optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

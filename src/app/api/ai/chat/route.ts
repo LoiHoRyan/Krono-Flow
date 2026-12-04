@@ -20,6 +20,8 @@ const sendSchema = z.object({
   message: z.string().trim().min(1).max(3000),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

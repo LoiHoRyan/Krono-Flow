@@ -13,6 +13,8 @@ const createResourceSchema = z.object({
   subjectId: z.string().uuid().nullable().optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

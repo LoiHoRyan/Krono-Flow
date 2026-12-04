@@ -15,6 +15,8 @@ const createSlotSchema = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#2563eb"),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

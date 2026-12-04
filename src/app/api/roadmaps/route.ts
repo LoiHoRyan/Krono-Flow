@@ -6,6 +6,8 @@ import { roadmapItems, roadmaps } from "@/db/schema";
 import { getOrCreateDemoUser } from "@/lib/demo-user";
 import { createRoadmapSchema } from "@/lib/validators/study";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const user = await getOrCreateDemoUser();

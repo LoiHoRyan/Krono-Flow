@@ -150,6 +150,7 @@ import { AiTokenYamlHashModal } from "@/components/AiTokenYamlHashModal";
 import { SqlDialectJoinNormModal } from "@/components/SqlDialectJoinNormModal";
 import { VndWordsWorkdaysAgeModal } from "@/components/VndWordsWorkdaysAgeModal";
 import { BigOHashEssayModal } from "@/components/BigOHashEssayModal";
+import { CssFlexShadowTailwindModal } from "@/components/CssFlexShadowTailwindModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -519,6 +520,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [sqlDialectJoinNormOpen, setSqlDialectJoinNormOpen] = useState(false);
   const [vndWordsWorkdaysOpen, setVndWordsWorkdaysOpen] = useState(false);
   const [bigOHashEssayOpen, setBigOHashEssayOpen] = useState(false);
+  const [cssFlexShadowTailwindOpen, setCssFlexShadowTailwindOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -842,6 +844,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setSqlDialectJoinNormOpen(false);
         setVndWordsWorkdaysOpen(false);
         setBigOHashEssayOpen(false);
+        setCssFlexShadowTailwindOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1128,6 +1131,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenSqlDialectJoinNorm={() => setSqlDialectJoinNormOpen(true)}
         onOpenVndWordsWorkdays={() => setVndWordsWorkdaysOpen(true)}
         onOpenBigOHashEssay={() => setBigOHashEssayOpen(true)}
+        onOpenCssFlexShadowTailwind={() => setCssFlexShadowTailwindOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1307,6 +1311,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <BigOHashEssayModal
         open={bigOHashEssayOpen}
         onClose={() => setBigOHashEssayOpen(false)}
+      />
+      <CssFlexShadowTailwindModal
+        open={cssFlexShadowTailwindOpen}
+        onClose={() => setCssFlexShadowTailwindOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

@@ -23,6 +23,8 @@ const updateUserSchema = z.object({
   useStreakFreezeForDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ data: null }, { status: 200 });

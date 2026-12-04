@@ -13,6 +13,8 @@ const createGradeSchema = z.object({
   semester: z.string().trim().min(1).max(60).default("Học kỳ 1 - Năm học 2025 - 2026"),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

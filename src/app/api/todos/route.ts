@@ -14,6 +14,8 @@ const createTodoSchema = z.object({
   dueDate: z.string().datetime().nullable().optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

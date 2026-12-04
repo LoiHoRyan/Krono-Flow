@@ -154,6 +154,7 @@ export function StudyDockDrawer({
   onOpenSqlDialectJoinNorm,
   onOpenVndWordsWorkdays,
   onOpenBigOHashEssay,
+  onOpenCssFlexShadowTailwind,
 }: {
   open: boolean;
   onClose: () => void;
@@ -236,6 +237,7 @@ export function StudyDockDrawer({
   onOpenSqlDialectJoinNorm: () => void;
   onOpenVndWordsWorkdays: () => void;
   onOpenBigOHashEssay: () => void;
+  onOpenCssFlexShadowTailwind: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -305,6 +307,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "css-flex-shadow-tailwind",
+      cat: "tech",
+      title: "CSS Flexbox Live, Shadow/Gradient & Tailwind",
+      desc: "Dựng bố cục Flexbox xem trước trực tiếp, tạo đổ bóng/gradient & tra nhanh Tailwind ↔ px/rem.",
+      icon: LayoutGrid,
+      color: "text-pink-500",
+      onClick: onOpenCssFlexShadowTailwind,
     },
     {
       id: "bigo-hash-essay",

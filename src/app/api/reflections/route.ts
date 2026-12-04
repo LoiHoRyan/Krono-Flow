@@ -13,6 +13,8 @@ const upsertSchema = z.object({
   improvement: z.string().trim().max(600).optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
   const user = await getAuthenticatedUser();

@@ -13,6 +13,8 @@ const createNoteSchema = z.object({
   pinned: z.boolean().optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const user = await getOrCreateDemoUser();
