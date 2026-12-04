@@ -151,6 +151,7 @@ import { SqlDialectJoinNormModal } from "@/components/SqlDialectJoinNormModal";
 import { VndWordsWorkdaysAgeModal } from "@/components/VndWordsWorkdaysAgeModal";
 import { BigOHashEssayModal } from "@/components/BigOHashEssayModal";
 import { CssFlexShadowTailwindModal } from "@/components/CssFlexShadowTailwindModal";
+import { CompoundPaceRecipeModal } from "@/components/CompoundPaceRecipeModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -521,6 +522,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [vndWordsWorkdaysOpen, setVndWordsWorkdaysOpen] = useState(false);
   const [bigOHashEssayOpen, setBigOHashEssayOpen] = useState(false);
   const [cssFlexShadowTailwindOpen, setCssFlexShadowTailwindOpen] = useState(false);
+  const [compoundPaceRecipeOpen, setCompoundPaceRecipeOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -845,6 +847,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setVndWordsWorkdaysOpen(false);
         setBigOHashEssayOpen(false);
         setCssFlexShadowTailwindOpen(false);
+        setCompoundPaceRecipeOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1132,6 +1135,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenVndWordsWorkdays={() => setVndWordsWorkdaysOpen(true)}
         onOpenBigOHashEssay={() => setBigOHashEssayOpen(true)}
         onOpenCssFlexShadowTailwind={() => setCssFlexShadowTailwindOpen(true)}
+        onOpenCompoundPaceRecipe={() => setCompoundPaceRecipeOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1315,6 +1319,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <CssFlexShadowTailwindModal
         open={cssFlexShadowTailwindOpen}
         onClose={() => setCssFlexShadowTailwindOpen(false)}
+      />
+      <CompoundPaceRecipeModal
+        open={compoundPaceRecipeOpen}
+        onClose={() => setCompoundPaceRecipeOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

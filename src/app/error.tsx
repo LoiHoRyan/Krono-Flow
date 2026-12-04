@@ -19,6 +19,11 @@ const KEEP_USER_DATA_PREFIXES = [
   "kronoflow-scratchpad",
   "kronoflow-cheatsheets",
   "kronoflow-syllabus",
+  "kronoflow-personal-countdowns",
+  "kronoflow-dock-pins",
+  "kronoflow-gpa-meta",
+  "kronoflow-attendance",
+  "kronoflow-parking-lot",
 ];
 
 export default function GlobalError({

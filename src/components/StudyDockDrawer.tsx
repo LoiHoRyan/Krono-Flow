@@ -155,6 +155,7 @@ export function StudyDockDrawer({
   onOpenVndWordsWorkdays,
   onOpenBigOHashEssay,
   onOpenCssFlexShadowTailwind,
+  onOpenCompoundPaceRecipe,
 }: {
   open: boolean;
   onClose: () => void;
@@ -238,6 +239,7 @@ export function StudyDockDrawer({
   onOpenVndWordsWorkdays: () => void;
   onOpenBigOHashEssay: () => void;
   onOpenCssFlexShadowTailwind: () => void;
+  onOpenCompoundPaceRecipe: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -307,6 +309,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "compound-pace-recipe",
+      cat: "life",
+      title: "Lãi Kép Tích Lũy, Pace Chạy Bộ & Chia Khẩu Phần",
+      desc: "Tính tăng trưởng lãi kép hàng tháng, đo Pace chạy bộ/calo & nhân chia nguyên liệu nấu ăn.",
+      icon: Flame,
+      color: "text-orange-500",
+      onClick: onOpenCompoundPaceRecipe,
     },
     {
       id: "css-flex-shadow-tailwind",
