@@ -158,6 +158,7 @@ export function StudyDockDrawer({
   onOpenCompoundPaceRecipe,
   onOpenMolarVectorConst,
   onOpenGitPortsDocker,
+  onOpenSizeDownloadLoan,
 }: {
   open: boolean;
   onClose: () => void;
@@ -244,6 +245,7 @@ export function StudyDockDrawer({
   onOpenCompoundPaceRecipe: () => void;
   onOpenMolarVectorConst: () => void;
   onOpenGitPortsDocker: () => void;
+  onOpenSizeDownloadLoan: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -313,6 +315,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "size-download-loan",
+      cat: "life",
+      title: "Đổi Size Giày/Áo, Thời Gian Tải & So Sánh Trả Góp",
+      desc: "Quy đổi size EU/US/UK/cm, tính thời gian tải file Mbps/GB & so sánh trả góp phẳng vs giảm dần.",
+      icon: Wallet,
+      color: "text-lime-600",
+      onClick: onOpenSizeDownloadLoan,
     },
     {
       id: "git-ports-docker",

@@ -154,6 +154,7 @@ import { CssFlexShadowTailwindModal } from "@/components/CssFlexShadowTailwindMo
 import { CompoundPaceRecipeModal } from "@/components/CompoundPaceRecipeModal";
 import { MolarVectorConstModal } from "@/components/MolarVectorConstModal";
 import { GitPortsDockerModal } from "@/components/GitPortsDockerModal";
+import { SizeDownloadLoanModal } from "@/components/SizeDownloadLoanModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -527,6 +528,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [compoundPaceRecipeOpen, setCompoundPaceRecipeOpen] = useState(false);
   const [molarVectorConstOpen, setMolarVectorConstOpen] = useState(false);
   const [gitPortsDockerOpen, setGitPortsDockerOpen] = useState(false);
+  const [sizeDownloadLoanOpen, setSizeDownloadLoanOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -854,6 +856,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setCompoundPaceRecipeOpen(false);
         setMolarVectorConstOpen(false);
         setGitPortsDockerOpen(false);
+        setSizeDownloadLoanOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1144,6 +1147,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenCompoundPaceRecipe={() => setCompoundPaceRecipeOpen(true)}
         onOpenMolarVectorConst={() => setMolarVectorConstOpen(true)}
         onOpenGitPortsDocker={() => setGitPortsDockerOpen(true)}
+        onOpenSizeDownloadLoan={() => setSizeDownloadLoanOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1339,6 +1343,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <GitPortsDockerModal
         open={gitPortsDockerOpen}
         onClose={() => setGitPortsDockerOpen(false)}
+      />
+      <SizeDownloadLoanModal
+        open={sizeDownloadLoanOpen}
+        onClose={() => setSizeDownloadLoanOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
@@ -2347,7 +2355,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               <span className="text-xs font-medium text-[var(--text-secondary)]">
                 {t("quickJump")}
               </span>
-              <button type="button" onClick={() => setCmdOpen(false)}>
+              <button type="button" onClick={() => setCmdOpen(false)} aria-label="Đóng" title="Đóng (Esc)">
                 <X className="h-4 w-4 text-[var(--text-muted)]" />
               </button>
             </div>
