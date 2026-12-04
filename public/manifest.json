@@ -5,7 +5,10 @@
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "icons": [
@@ -18,6 +21,26 @@
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tổng quan hôm nay",
+      "short_name": "Tổng quan",
+      "description": "Mở nhanh bảng điều khiển học tập hôm nay",
+      "url": "/"
+    },
+    {
+      "name": "Pomodoro Tập trung",
+      "short_name": "Pomodoro",
+      "description": "Bắt đầu phiên tập trung Pomodoro ngay",
+      "url": "/?tab=pomodoro"
+    },
+    {
+      "name": "Sổ điểm GPA & Lịch học",
+      "short_name": "Lịch & GPA",
+      "description": "Xem thời khóa biểu và bảng điểm tín chỉ",
+      "url": "/?tab=schedule"
     }
   ]
 }

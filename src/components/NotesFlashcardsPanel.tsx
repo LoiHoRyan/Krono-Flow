@@ -357,7 +357,7 @@ export function NotesFlashcardsPanel({
 ${note.content}`, count: 5 }),
       });
       if (res.ok) {
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         const cards: { front: string; back: string }[] = json.data ?? [];
         await Promise.all(
           cards.slice(0, 5).map((c) =>
@@ -473,7 +473,7 @@ ${note.content}`, count: 5 }),
         body: JSON.stringify({ title: note.title, content: note.content }),
       });
       if (res.ok) {
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         setGuideData(json.data ?? null);
       }
     } finally {
@@ -627,7 +627,7 @@ ${note.content}`, count: 5 }),
         body: JSON.stringify({ concept: feynmanConcept.trim(), explanation: feynmanBody.trim() }),
       });
       if (res.ok) {
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         setFeynmanRes(json.data ?? null);
       }
     } finally {

@@ -280,7 +280,7 @@ export function HabitsVaultPanel({
       body: JSON.stringify({ habitId, logDate }),
     });
     if (res.ok) {
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (json.checked) {
         playUiTick("check");
         onNotify("Tuyệt vời! Đã chấm hoàn thành thói quen.");

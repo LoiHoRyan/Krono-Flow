@@ -114,7 +114,7 @@ export function PomodoroTimer({
         }),
       });
       if (res.ok) {
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         const createdId = json?.data?.id;
         if (createdId) {
           await fetch(`/api/sessions/${createdId}`, {
@@ -279,7 +279,7 @@ export function PomodoroTimer({
         }),
       });
       if (startRes.ok) {
-        const created = await startRes.json();
+        const created = await startRes.json().catch(() => ({}));
         const sid = created.data?.id;
         if (sid) {
           await fetch(`/api/sessions/${sid}`, {
@@ -544,7 +544,7 @@ export function PomodoroTimer({
       }),
     });
     if (createRes.ok) {
-      const created = (await createRes.json()).data;
+      const created = (await createRes.json().catch(() => ({}))).data;
       if (created?.id) {
         await fetch(`/api/sessions/${created.id}`, {
           method: "PATCH",

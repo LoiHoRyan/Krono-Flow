@@ -688,7 +688,7 @@ export function MediaPlayerWidget({
         `/api/media-search?q=${encodeURIComponent(q)}&type=${typeParam}&filter=${activeFilter}&limit=30`
       );
       if (res.ok) {
-        const json = (await res.json()) as { data?: OnlineSearchHit[]; fallbackUrl?: string };
+        const json = (await res.json().catch(() => ({}))) as { data?: OnlineSearchHit[]; fallbackUrl?: string };
         setSearchHits(Array.isArray(json.data) ? json.data : []);
         setFallbackSearchUrl(json.fallbackUrl ?? "");
       } else {

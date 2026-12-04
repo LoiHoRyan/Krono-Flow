@@ -413,7 +413,7 @@ export function GpaMultiYearBoard({
         }),
       });
       if (res.ok) {
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         const createdId = json?.data?.id as string | undefined;
         if (createdId) {
           persistMeta({
@@ -461,7 +461,7 @@ export function GpaMultiYearBoard({
           }),
         });
         if (res.ok) {
-          const json = await res.json();
+          const json = await res.json().catch(() => ({}));
           const createdId = json?.data?.id as string | undefined;
           if (createdId) {
             const impliedQt =

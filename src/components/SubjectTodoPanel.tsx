@@ -236,7 +236,7 @@ export function SubjectTodoPanel({
         body: JSON.stringify({ title: todo.title }),
       });
       if (res.ok) {
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         const subs: string[] = json.data?.subtasks ?? [];
         await Promise.all(
           subs.map((st) =>

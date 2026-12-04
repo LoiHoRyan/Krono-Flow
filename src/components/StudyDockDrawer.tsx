@@ -150,6 +150,7 @@ export function StudyDockDrawer({
   onOpenEvnSalaryUnit,
   onOpenProbAlgebraCalc,
   onOpenWeekly168Budget,
+  onOpenAiTokenYamlHash,
 }: {
   open: boolean;
   onClose: () => void;
@@ -228,6 +229,7 @@ export function StudyDockDrawer({
   onOpenEvnSalaryUnit: () => void;
   onOpenProbAlgebraCalc: () => void;
   onOpenWeekly168Budget: () => void;
+  onOpenAiTokenYamlHash: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -297,6 +299,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "ai-token-yaml-hash",
+      cat: "tech",
+      title: "Ước Tính Token AI, JSON ↔ YAML & Hash SHA",
+      desc: "Đo token/chi phí prompt AI, chuyển JSON ↔ YAML cấu hình & tạo/so khớp mã băm SHA-256/512.",
+      icon: Cpu,
+      color: "text-fuchsia-500",
+      onClick: onOpenAiTokenYamlHash,
     },
     {
       id: "weekly-168-budget-countdown",

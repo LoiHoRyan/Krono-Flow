@@ -351,7 +351,7 @@ export function StudioSettingsPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(json),
       });
-      const out = await res.json();
+      const out = await res.json().catch(() => ({}));
       if (res.ok) {
         setRestoreMsg(`Đã khôi phục ${out.restored} mục vào PostgreSQL!`);
         onRefresh();

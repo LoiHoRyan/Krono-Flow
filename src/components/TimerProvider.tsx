@@ -190,7 +190,7 @@ export function TimerProvider({
           }),
         });
         if (res.ok) {
-          const json = await res.json();
+          const json = await res.json().catch(() => ({}));
           setActiveSessionId(json.data?.id ?? null);
         } else {
           kfNotify("Đồng hồ vẫn chạy nhưng chưa ghi nhận phiên mới trên máy chủ.", "warn");
