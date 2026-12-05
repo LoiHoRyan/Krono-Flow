@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Copy, Download, NotebookPen, Save, Trash2, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 import { getLocalDateIso } from "@/lib/utils";
 
 export function QuickScratchpad({
@@ -132,7 +132,12 @@ export function QuickScratchpad({
             </button>
             <button
               type="button"
-              onClick={() => handleChange("")}
+              onClick={async () => {
+                if (!text.trim()) return;
+                if (await kfConfirm(lang === "vi" ? "Xóa toàn bộ nội dung giấy nháp hiện tại?" : "Clear all scratchpad content?")) {
+                  handleChange("");
+                }
+              }}
               title={lang === "vi" ? "Xóa nháp" : "Clear"}
               className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-rose-500"
             >

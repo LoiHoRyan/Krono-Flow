@@ -168,6 +168,7 @@ export function StudyDockDrawer({
   onOpenRegressionCiSampleSize,
   onOpenTreeRegexShades,
   onOpenMacroRoomSplitTz,
+  onOpenSeriesComplexLog,
 }: {
   open: boolean;
   onClose: () => void;
@@ -264,6 +265,7 @@ export function StudyDockDrawer({
   onOpenRegressionCiSampleSize: () => void;
   onOpenTreeRegexShades: () => void;
   onOpenMacroRoomSplitTz: () => void;
+  onOpenSeriesComplexLog: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -347,6 +349,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "series-complex-log",
+      cat: "exam",
+      title: "Cấp Số Cộng/Nhân, Số Phức & Logarit/Đổi Góc",
+      desc: "Tính uₙ và tổng Sₙ của CSC/CSN, phép toán số phức a+bi, logₐ(b) & đổi góc Độ ↔ Radian ↔ π.",
+      icon: Calculator,
+      color: "text-blue-600",
+      onClick: onOpenSeriesComplexLog,
     },
     {
       id: "macro-roomsplit-tz",

@@ -164,6 +164,7 @@ import { WattPickerSleepCycleModal } from "@/components/WattPickerSleepCycleModa
 import { RegressionCiSampleSizeModal } from "@/components/RegressionCiSampleSizeModal";
 import { TreeRegexShadesModal } from "@/components/TreeRegexShadesModal";
 import { MacroRoomSplitTimezoneModal } from "@/components/MacroRoomSplitTimezoneModal";
+import { SeriesComplexLogModal } from "@/components/SeriesComplexLogModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -556,6 +557,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [regressionCiSampleOpen, setRegressionCiSampleOpen] = useState(false);
   const [treeRegexShadesOpen, setTreeRegexShadesOpen] = useState(false);
   const [macroRoomSplitTzOpen, setMacroRoomSplitTzOpen] = useState(false);
+  const [seriesComplexLogOpen, setSeriesComplexLogOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -893,6 +895,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setRegressionCiSampleOpen(false);
         setTreeRegexShadesOpen(false);
         setMacroRoomSplitTzOpen(false);
+        setSeriesComplexLogOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1193,6 +1196,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenRegressionCiSampleSize={() => setRegressionCiSampleOpen(true)}
         onOpenTreeRegexShades={() => setTreeRegexShadesOpen(true)}
         onOpenMacroRoomSplitTz={() => setMacroRoomSplitTzOpen(true)}
+        onOpenSeriesComplexLog={() => setSeriesComplexLogOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1428,6 +1432,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <MacroRoomSplitTimezoneModal
         open={macroRoomSplitTzOpen}
         onClose={() => setMacroRoomSplitTzOpen(false)}
+      />
+      <SeriesComplexLogModal
+        open={seriesComplexLogOpen}
+        onClose={() => setSeriesComplexLogOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
