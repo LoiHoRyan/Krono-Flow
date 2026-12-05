@@ -164,6 +164,7 @@ export function StudyDockDrawer({
   onOpenUnitPriceVatSavings52,
   onOpenFinanceNpvBepMargin,
   onOpenSemverLicenseChangelog,
+  onOpenWattPickerSleep90,
 }: {
   open: boolean;
   onClose: () => void;
@@ -256,6 +257,7 @@ export function StudyDockDrawer({
   onOpenUnitPriceVatSavings52: () => void;
   onOpenFinanceNpvBepMargin: () => void;
   onOpenSemverLicenseChangelog: () => void;
+  onOpenWattPickerSleep90: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -339,6 +341,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "watt-picker-sleep90",
+      cat: "life",
+      title: "Tiền Điện Thiết Bị (W), Bốc Thăm & Ngủ 90 Phút",
+      desc: "Tính chi phí điện điều hòa/PC theo Watt, quay số/xáo trộn thứ tự & tính giờ đi ngủ 90 phút.",
+      icon: Sun,
+      color: "text-amber-500",
+      onClick: onOpenWattPickerSleep90,
     },
     {
       id: "semver-license-changelog",
@@ -1372,7 +1383,7 @@ export function StudyDockDrawer({
           )}
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 text-[10px] text-[var(--text-muted)]">
-          <span>↑ ↓ chọn nhanh · Enter mở ngay · Esc đóng</span>
+          <span>/ tìm nhanh · ↑ ↓ chọn · Enter mở · Esc đóng</span>
           <span>{filteredActions.length} công cụ</span>
         </div>
       </div>

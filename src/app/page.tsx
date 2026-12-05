@@ -160,6 +160,7 @@ import { SvgWaveClipEncodeModal } from "@/components/SvgWaveClipEncodeModal";
 import { UnitPriceVatSavings52Modal } from "@/components/UnitPriceVatSavings52Modal";
 import { FinanceNpvBepMarginModal } from "@/components/FinanceNpvBepMarginModal";
 import { SemverLicenseChangelogModal } from "@/components/SemverLicenseChangelogModal";
+import { WattPickerSleepCycleModal } from "@/components/WattPickerSleepCycleModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -548,6 +549,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [unitPriceVat52Open, setUnitPriceVat52Open] = useState(false);
   const [financeNpvBepOpen, setFinanceNpvBepOpen] = useState(false);
   const [semverLicenseChangelogOpen, setSemverLicenseChangelogOpen] = useState(false);
+  const [wattPickerSleep90Open, setWattPickerSleep90Open] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -881,6 +883,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setUnitPriceVat52Open(false);
         setFinanceNpvBepOpen(false);
         setSemverLicenseChangelogOpen(false);
+        setWattPickerSleep90Open(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1177,6 +1180,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenUnitPriceVatSavings52={() => setUnitPriceVat52Open(true)}
         onOpenFinanceNpvBepMargin={() => setFinanceNpvBepOpen(true)}
         onOpenSemverLicenseChangelog={() => setSemverLicenseChangelogOpen(true)}
+        onOpenWattPickerSleep90={() => setWattPickerSleep90Open(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1396,6 +1400,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <SemverLicenseChangelogModal
         open={semverLicenseChangelogOpen}
         onClose={() => setSemverLicenseChangelogOpen(false)}
+      />
+      <WattPickerSleepCycleModal
+        open={wattPickerSleep90Open}
+        onClose={() => setWattPickerSleep90Open(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
