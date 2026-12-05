@@ -161,6 +161,7 @@ export function StudyDockDrawer({
   onOpenSizeDownloadLoan,
   onOpenMermaidLatexPitch,
   onOpenSvgWaveClipEncode,
+  onOpenUnitPriceVatSavings52,
 }: {
   open: boolean;
   onClose: () => void;
@@ -250,6 +251,7 @@ export function StudyDockDrawer({
   onOpenSizeDownloadLoan: () => void;
   onOpenMermaidLatexPitch: () => void;
   onOpenSvgWaveClipEncode: () => void;
+  onOpenUnitPriceVatSavings52: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -319,6 +321,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "unitprice-vat-52w",
+      cat: "life",
+      title: "So Sánh Giá Đơn Vị, Tính VAT & Tiết Kiệm 52 Tuần",
+      desc: "Tìm gói mua hời nhất ở siêu thị, tách ngược VAT 8%/10% & đánh dấu thử thách 52 tuần.",
+      icon: Scale,
+      color: "text-emerald-500",
+      onClick: onOpenUnitPriceVatSavings52,
     },
     {
       id: "svg-wave-clip-encode",

@@ -127,7 +127,11 @@ export function PomodoroTimer({
         setFlowSecs(0);
         setFlowOpen(false);
         onSessionSaved?.();
+      } else {
+        kfNotify("Không thể lưu phiên Flowtime lúc này.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu phiên Flowtime.", "warn");
     } finally {
       setFlowSaving(false);
     }
@@ -296,7 +300,11 @@ export function PomodoroTimer({
         setManualOpen(false);
         playUiTick("check");
         onSessionSaved?.();
+      } else {
+        kfNotify("Không thể lưu phiên thủ công lúc này.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu phiên học thủ công.", "warn");
     } finally {
       setManualSaving(false);
     }
@@ -533,29 +541,35 @@ export function PomodoroTimer({
   const handleSaveStopwatch = async () => {
     const mins = Math.max(1, Math.round(swSeconds / 60));
     setSwRunning(false);
-    const createRes = await fetch("/api/sessions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        subjectId: timer.selectedSubjectId || null,
-        mode: "deep_work",
-        plannedMinutes: mins,
-        notes: timer.notes.trim() || "Phiên bấm giờ tự do (Stopwatch)",
-      }),
-    });
-    if (createRes.ok) {
-      const created = (await createRes.json().catch(() => ({}))).data;
-      if (created?.id) {
-        await fetch(`/api/sessions/${created.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: "completed", actualMinutes: mins }),
-        });
+    try {
+      const createRes = await fetch("/api/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subjectId: timer.selectedSubjectId || null,
+          mode: "deep_work",
+          plannedMinutes: mins,
+          notes: timer.notes.trim() || "Phiên bấm giờ tự do (Stopwatch)",
+        }),
+      });
+      if (createRes.ok) {
+        const created = (await createRes.json().catch(() => ({}))).data;
+        if (created?.id) {
+          await fetch(`/api/sessions/${created.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "completed", actualMinutes: mins }),
+          });
+        }
+        setSwSeconds(0);
+        setSwSavedMsg(`Đã lưu ${mins} phút bấm giờ vào PostgreSQL!`);
+        onSessionSaved?.();
+        setTimeout(() => setSwSavedMsg(null), 3000);
+      } else {
+        kfNotify("Không thể lưu phiên bấm giờ lúc này.", "warn");
       }
-      setSwSeconds(0);
-      setSwSavedMsg(`Đã lưu ${mins} phút bấm giờ vào PostgreSQL!`);
-      onSessionSaved?.();
-      setTimeout(() => setSwSavedMsg(null), 3000);
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu phiên bấm giờ.", "warn");
     }
   };
 

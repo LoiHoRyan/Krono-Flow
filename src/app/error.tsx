@@ -24,6 +24,7 @@ const KEEP_USER_DATA_PREFIXES = [
   "kronoflow-gpa-meta",
   "kronoflow-attendance",
   "kronoflow-parking-lot",
+  "kronoflow-savings-52w",
 ];
 
 export default function GlobalError({

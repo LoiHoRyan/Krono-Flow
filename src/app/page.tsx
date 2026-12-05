@@ -157,6 +157,7 @@ import { GitPortsDockerModal } from "@/components/GitPortsDockerModal";
 import { SizeDownloadLoanModal } from "@/components/SizeDownloadLoanModal";
 import { MermaidLatexPitchModal } from "@/components/MermaidLatexPitchModal";
 import { SvgWaveClipEncodeModal } from "@/components/SvgWaveClipEncodeModal";
+import { UnitPriceVatSavings52Modal } from "@/components/UnitPriceVatSavings52Modal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -533,6 +534,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [sizeDownloadLoanOpen, setSizeDownloadLoanOpen] = useState(false);
   const [mermaidLatexPitchOpen, setMermaidLatexPitchOpen] = useState(false);
   const [svgWaveClipEncodeOpen, setSvgWaveClipEncodeOpen] = useState(false);
+  const [unitPriceVat52Open, setUnitPriceVat52Open] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -863,6 +865,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setSizeDownloadLoanOpen(false);
         setMermaidLatexPitchOpen(false);
         setSvgWaveClipEncodeOpen(false);
+        setUnitPriceVat52Open(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1156,6 +1159,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenSizeDownloadLoan={() => setSizeDownloadLoanOpen(true)}
         onOpenMermaidLatexPitch={() => setMermaidLatexPitchOpen(true)}
         onOpenSvgWaveClipEncode={() => setSvgWaveClipEncodeOpen(true)}
+        onOpenUnitPriceVatSavings52={() => setUnitPriceVat52Open(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1363,6 +1367,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <SvgWaveClipEncodeModal
         open={svgWaveClipEncodeOpen}
         onClose={() => setSvgWaveClipEncodeOpen(false)}
+      />
+      <UnitPriceVatSavings52Modal
+        open={unitPriceVat52Open}
+        onClose={() => setUnitPriceVat52Open(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
