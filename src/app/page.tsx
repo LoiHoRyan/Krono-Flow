@@ -161,6 +161,7 @@ import { UnitPriceVatSavings52Modal } from "@/components/UnitPriceVatSavings52Mo
 import { FinanceNpvBepMarginModal } from "@/components/FinanceNpvBepMarginModal";
 import { SemverLicenseChangelogModal } from "@/components/SemverLicenseChangelogModal";
 import { WattPickerSleepCycleModal } from "@/components/WattPickerSleepCycleModal";
+import { RegressionCiSampleSizeModal } from "@/components/RegressionCiSampleSizeModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -550,6 +551,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [financeNpvBepOpen, setFinanceNpvBepOpen] = useState(false);
   const [semverLicenseChangelogOpen, setSemverLicenseChangelogOpen] = useState(false);
   const [wattPickerSleep90Open, setWattPickerSleep90Open] = useState(false);
+  const [regressionCiSampleOpen, setRegressionCiSampleOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -884,6 +886,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setFinanceNpvBepOpen(false);
         setSemverLicenseChangelogOpen(false);
         setWattPickerSleep90Open(false);
+        setRegressionCiSampleOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1181,6 +1184,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenFinanceNpvBepMargin={() => setFinanceNpvBepOpen(true)}
         onOpenSemverLicenseChangelog={() => setSemverLicenseChangelogOpen(true)}
         onOpenWattPickerSleep90={() => setWattPickerSleep90Open(true)}
+        onOpenRegressionCiSampleSize={() => setRegressionCiSampleOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1404,6 +1408,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <WattPickerSleepCycleModal
         open={wattPickerSleep90Open}
         onClose={() => setWattPickerSleep90Open(false)}
+      />
+      <RegressionCiSampleSizeModal
+        open={regressionCiSampleOpen}
+        onClose={() => setRegressionCiSampleOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

@@ -165,6 +165,7 @@ export function StudyDockDrawer({
   onOpenFinanceNpvBepMargin,
   onOpenSemverLicenseChangelog,
   onOpenWattPickerSleep90,
+  onOpenRegressionCiSampleSize,
 }: {
   open: boolean;
   onClose: () => void;
@@ -258,6 +259,7 @@ export function StudyDockDrawer({
   onOpenFinanceNpvBepMargin: () => void;
   onOpenSemverLicenseChangelog: () => void;
   onOpenWattPickerSleep90: () => void;
+  onOpenRegressionCiSampleSize: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -341,6 +343,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "regression-ci-samplesize",
+      cat: "exam",
+      title: "Hồi Quy Tuyến Tính, Khoảng Tin Cậy & Cỡ Mẫu",
+      desc: "Tính y = ax + b, tương quan r/R², khoảng tin cậy CI 95% & cỡ mẫu khảo sát Slovin/Cochran.",
+      icon: Target,
+      color: "text-cyan-600",
+      onClick: onOpenRegressionCiSampleSize,
     },
     {
       id: "watt-picker-sleep90",
