@@ -167,6 +167,7 @@ export function StudyDockDrawer({
   onOpenWattPickerSleep90,
   onOpenRegressionCiSampleSize,
   onOpenTreeRegexShades,
+  onOpenMacroRoomSplitTz,
 }: {
   open: boolean;
   onClose: () => void;
@@ -262,6 +263,7 @@ export function StudyDockDrawer({
   onOpenWattPickerSleep90: () => void;
   onOpenRegressionCiSampleSize: () => void;
   onOpenTreeRegexShades: () => void;
+  onOpenMacroRoomSplitTz: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -345,6 +347,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "macro-roomsplit-tz",
+      cat: "life",
+      title: "Macro Dinh Dưỡng, Chia Tiền Trọ & Giờ Họp Quốc Tế",
+      desc: "Tính gram Protein/Carb/Fat mỗi ngày, tạo tin nhắn chia tiền trọ Zalo & đổi giờ họp từ UTC+7.",
+      icon: Users,
+      color: "text-emerald-500",
+      onClick: onOpenMacroRoomSplitTz,
     },
     {
       id: "tree-regex-shades",
