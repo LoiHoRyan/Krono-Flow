@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Copy, GripHorizontal, Palette, Plus, RotateCcw, StickyNote, Trash2, X } from "lucide-react";
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 interface StickyItem {
   id: string;
@@ -217,7 +217,10 @@ export function StickyNotesOverlay({
               </button>
               <button
                 type="button"
-                onClick={() => save(stickies.filter((x) => x.id !== n.id))}
+                onClick={async () => {
+                  if (n.text.trim() && !(await kfConfirm("Xóa tờ giấy nhớ đang có nội dung này?"))) return;
+                  save(stickies.filter((x) => x.id !== n.id));
+                }}
                 title="Xóa tờ này"
                 className="opacity-70 hover:opacity-100"
               >

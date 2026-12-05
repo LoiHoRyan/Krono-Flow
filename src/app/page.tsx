@@ -165,6 +165,7 @@ import { RegressionCiSampleSizeModal } from "@/components/RegressionCiSampleSize
 import { TreeRegexShadesModal } from "@/components/TreeRegexShadesModal";
 import { MacroRoomSplitTimezoneModal } from "@/components/MacroRoomSplitTimezoneModal";
 import { SeriesComplexLogModal } from "@/components/SeriesComplexLogModal";
+import { CssGridKeycodeSecModal } from "@/components/CssGridKeycodeSecModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -558,6 +559,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [treeRegexShadesOpen, setTreeRegexShadesOpen] = useState(false);
   const [macroRoomSplitTzOpen, setMacroRoomSplitTzOpen] = useState(false);
   const [seriesComplexLogOpen, setSeriesComplexLogOpen] = useState(false);
+  const [cssGridKeycodeSecOpen, setCssGridKeycodeSecOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -896,6 +898,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setTreeRegexShadesOpen(false);
         setMacroRoomSplitTzOpen(false);
         setSeriesComplexLogOpen(false);
+        setCssGridKeycodeSecOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1197,6 +1200,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenTreeRegexShades={() => setTreeRegexShadesOpen(true)}
         onOpenMacroRoomSplitTz={() => setMacroRoomSplitTzOpen(true)}
         onOpenSeriesComplexLog={() => setSeriesComplexLogOpen(true)}
+        onOpenCssGridKeycodeSec={() => setCssGridKeycodeSecOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1436,6 +1440,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <SeriesComplexLogModal
         open={seriesComplexLogOpen}
         onClose={() => setSeriesComplexLogOpen(false)}
+      />
+      <CssGridKeycodeSecModal
+        open={cssGridKeycodeSecOpen}
+        onClose={() => setCssGridKeycodeSecOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

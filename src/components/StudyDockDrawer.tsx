@@ -169,6 +169,7 @@ export function StudyDockDrawer({
   onOpenTreeRegexShades,
   onOpenMacroRoomSplitTz,
   onOpenSeriesComplexLog,
+  onOpenCssGridKeycodeSec,
 }: {
   open: boolean;
   onClose: () => void;
@@ -266,6 +267,7 @@ export function StudyDockDrawer({
   onOpenTreeRegexShades: () => void;
   onOpenMacroRoomSplitTz: () => void;
   onOpenSeriesComplexLog: () => void;
+  onOpenCssGridKeycodeSec: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -349,6 +351,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "cssgrid-keycode-sec",
+      cat: "tech",
+      title: "CSS Grid Live, Soi Mã Phím & Security Headers",
+      desc: "Dựng lưới CSS Grid/Tailwind trực quan, soi trực tiếp e.key/e.code & tra HTTP Security Headers.",
+      icon: ShieldCheck,
+      color: "text-emerald-600",
+      onClick: onOpenCssGridKeycodeSec,
     },
     {
       id: "series-complex-log",
