@@ -166,6 +166,7 @@ export function StudyDockDrawer({
   onOpenSemverLicenseChangelog,
   onOpenWattPickerSleep90,
   onOpenRegressionCiSampleSize,
+  onOpenTreeRegexShades,
 }: {
   open: boolean;
   onClose: () => void;
@@ -260,6 +261,7 @@ export function StudyDockDrawer({
   onOpenSemverLicenseChangelog: () => void;
   onOpenWattPickerSleep90: () => void;
   onOpenRegressionCiSampleSize: () => void;
+  onOpenTreeRegexShades: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -343,6 +345,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "tree-regex-shades",
+      cat: "tech",
+      title: "Cây Thư Mục ASCII, Regex Replace & Dải Màu 100–900",
+      desc: "Tạo sơ đồ cây thư mục README, tìm/thay thế hàng loạt bằng Regex & pha 9 bậc màu Tailwind.",
+      icon: Braces,
+      color: "text-violet-600",
+      onClick: onOpenTreeRegexShades,
     },
     {
       id: "regression-ci-samplesize",

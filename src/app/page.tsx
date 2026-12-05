@@ -162,6 +162,7 @@ import { FinanceNpvBepMarginModal } from "@/components/FinanceNpvBepMarginModal"
 import { SemverLicenseChangelogModal } from "@/components/SemverLicenseChangelogModal";
 import { WattPickerSleepCycleModal } from "@/components/WattPickerSleepCycleModal";
 import { RegressionCiSampleSizeModal } from "@/components/RegressionCiSampleSizeModal";
+import { TreeRegexShadesModal } from "@/components/TreeRegexShadesModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -552,6 +553,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [semverLicenseChangelogOpen, setSemverLicenseChangelogOpen] = useState(false);
   const [wattPickerSleep90Open, setWattPickerSleep90Open] = useState(false);
   const [regressionCiSampleOpen, setRegressionCiSampleOpen] = useState(false);
+  const [treeRegexShadesOpen, setTreeRegexShadesOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -887,6 +889,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setSemverLicenseChangelogOpen(false);
         setWattPickerSleep90Open(false);
         setRegressionCiSampleOpen(false);
+        setTreeRegexShadesOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1185,6 +1188,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenSemverLicenseChangelog={() => setSemverLicenseChangelogOpen(true)}
         onOpenWattPickerSleep90={() => setWattPickerSleep90Open(true)}
         onOpenRegressionCiSampleSize={() => setRegressionCiSampleOpen(true)}
+        onOpenTreeRegexShades={() => setTreeRegexShadesOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1412,6 +1416,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <RegressionCiSampleSizeModal
         open={regressionCiSampleOpen}
         onClose={() => setRegressionCiSampleOpen(false)}
+      />
+      <TreeRegexShadesModal
+        open={treeRegexShadesOpen}
+        onClose={() => setTreeRegexShadesOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
