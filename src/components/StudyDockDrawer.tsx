@@ -162,6 +162,7 @@ export function StudyDockDrawer({
   onOpenMermaidLatexPitch,
   onOpenSvgWaveClipEncode,
   onOpenUnitPriceVatSavings52,
+  onOpenFinanceNpvBepMargin,
 }: {
   open: boolean;
   onClose: () => void;
@@ -252,6 +253,7 @@ export function StudyDockDrawer({
   onOpenMermaidLatexPitch: () => void;
   onOpenSvgWaveClipEncode: () => void;
   onOpenUnitPriceVatSavings52: () => void;
+  onOpenFinanceNpvBepMargin: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -321,6 +323,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "finance-npv-bep-margin",
+      cat: "exam",
+      title: "Tính NPV Dòng Tiền, Điểm Hòa Vốn & Margin/Markup",
+      desc: "Chiết khấu dòng tiền NPV/PI, tính sản lượng hòa vốn BEP & phân biệt Gross Margin vs Markup.",
+      icon: BarChart2,
+      color: "text-emerald-600",
+      onClick: onOpenFinanceNpvBepMargin,
     },
     {
       id: "unitprice-vat-52w",

@@ -158,6 +158,7 @@ import { SizeDownloadLoanModal } from "@/components/SizeDownloadLoanModal";
 import { MermaidLatexPitchModal } from "@/components/MermaidLatexPitchModal";
 import { SvgWaveClipEncodeModal } from "@/components/SvgWaveClipEncodeModal";
 import { UnitPriceVatSavings52Modal } from "@/components/UnitPriceVatSavings52Modal";
+import { FinanceNpvBepMarginModal } from "@/components/FinanceNpvBepMarginModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -356,6 +357,15 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       }
     }
   }, [tab]);
+
+  useEffect(() => {
+    if (timer.isRunning) return;
+    try {
+      document.title = `${t(`nav_${tab}`)} · KronoFlow`;
+    } catch {
+      // ignore
+    }
+  }, [tab, timer.isRunning, t]);
   const [isOffline, setIsOffline] = useState(false);
   const [hiddenTabs, setHiddenTabs] = useState<string[]>([]);
   const [collapsedGroups, setCollapsedGroups] = useState<string[]>([]);
@@ -535,6 +545,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [mermaidLatexPitchOpen, setMermaidLatexPitchOpen] = useState(false);
   const [svgWaveClipEncodeOpen, setSvgWaveClipEncodeOpen] = useState(false);
   const [unitPriceVat52Open, setUnitPriceVat52Open] = useState(false);
+  const [financeNpvBepOpen, setFinanceNpvBepOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -866,6 +877,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setMermaidLatexPitchOpen(false);
         setSvgWaveClipEncodeOpen(false);
         setUnitPriceVat52Open(false);
+        setFinanceNpvBepOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1160,6 +1172,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenMermaidLatexPitch={() => setMermaidLatexPitchOpen(true)}
         onOpenSvgWaveClipEncode={() => setSvgWaveClipEncodeOpen(true)}
         onOpenUnitPriceVatSavings52={() => setUnitPriceVat52Open(true)}
+        onOpenFinanceNpvBepMargin={() => setFinanceNpvBepOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1371,6 +1384,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <UnitPriceVatSavings52Modal
         open={unitPriceVat52Open}
         onClose={() => setUnitPriceVat52Open(false)}
+      />
+      <FinanceNpvBepMarginModal
+        open={financeNpvBepOpen}
+        onClose={() => setFinanceNpvBepOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}
