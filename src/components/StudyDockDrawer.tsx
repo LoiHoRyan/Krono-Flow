@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Award,
   FlaskConical,
@@ -163,6 +163,7 @@ export function StudyDockDrawer({
   onOpenSvgWaveClipEncode,
   onOpenUnitPriceVatSavings52,
   onOpenFinanceNpvBepMargin,
+  onOpenSemverLicenseChangelog,
 }: {
   open: boolean;
   onClose: () => void;
@@ -254,10 +255,25 @@ export function StudyDockDrawer({
   onOpenSvgWaveClipEncode: () => void;
   onOpenUnitPriceVatSavings52: () => void;
   onOpenFinanceNpvBepMargin: () => void;
+  onOpenSemverLicenseChangelog: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onSlash = (e: KeyboardEvent) => {
+      if (e.key !== "/") return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener("keydown", onSlash);
+    return () => window.removeEventListener("keydown", onSlash);
+  }, [open]);
   const [category, setCategory] = useState<DockCategory>("all");
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [compactGrid, setCompactGrid] = useState(false);
@@ -323,6 +339,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "semver-license-changelog",
+      cat: "tech",
+      title: "Tính SemVer, Giấy Phép SPDX & Tạo CHANGELOG.md",
+      desc: "Kiểm tra range phiên bản ^/~ npm, tạo SPDX header giấy phép & sinh ghi chú GitHub Release.",
+      icon: FileCheck2,
+      color: "text-sky-600",
+      onClick: onOpenSemverLicenseChangelog,
     },
     {
       id: "finance-npv-bep-margin",
@@ -1205,6 +1230,7 @@ export function StudyDockDrawer({
                   if (pick) runAction(pick);
                 }
               }}
+              ref={searchInputRef}
               placeholder="Tìm công cụ (VD: email, vẽ, nhạc, gpa, rubric)..."
               className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
             />
