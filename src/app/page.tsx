@@ -156,6 +156,7 @@ import { MolarVectorConstModal } from "@/components/MolarVectorConstModal";
 import { GitPortsDockerModal } from "@/components/GitPortsDockerModal";
 import { SizeDownloadLoanModal } from "@/components/SizeDownloadLoanModal";
 import { MermaidLatexPitchModal } from "@/components/MermaidLatexPitchModal";
+import { SvgWaveClipEncodeModal } from "@/components/SvgWaveClipEncodeModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -531,6 +532,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [gitPortsDockerOpen, setGitPortsDockerOpen] = useState(false);
   const [sizeDownloadLoanOpen, setSizeDownloadLoanOpen] = useState(false);
   const [mermaidLatexPitchOpen, setMermaidLatexPitchOpen] = useState(false);
+  const [svgWaveClipEncodeOpen, setSvgWaveClipEncodeOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -860,6 +862,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setGitPortsDockerOpen(false);
         setSizeDownloadLoanOpen(false);
         setMermaidLatexPitchOpen(false);
+        setSvgWaveClipEncodeOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1152,6 +1155,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenGitPortsDocker={() => setGitPortsDockerOpen(true)}
         onOpenSizeDownloadLoan={() => setSizeDownloadLoanOpen(true)}
         onOpenMermaidLatexPitch={() => setMermaidLatexPitchOpen(true)}
+        onOpenSvgWaveClipEncode={() => setSvgWaveClipEncodeOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1355,6 +1359,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <MermaidLatexPitchModal
         open={mermaidLatexPitchOpen}
         onClose={() => setMermaidLatexPitchOpen(false)}
+      />
+      <SvgWaveClipEncodeModal
+        open={svgWaveClipEncodeOpen}
+        onClose={() => setSvgWaveClipEncodeOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

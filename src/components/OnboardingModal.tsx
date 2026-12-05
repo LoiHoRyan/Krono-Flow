@@ -1,5 +1,7 @@
 "use client";
 
+import { kfNotify } from "@/lib/notify";
+
 import { useEffect, useState } from "react";
 import { Sparkles, Target, BookOpen, Palette, Check, ArrowRight, X } from "lucide-react";
 import {cn, safeSetItem } from "@/lib/utils";
@@ -74,8 +76,13 @@ export function OnboardingModal({
         }),
       });
 
-      const finalSubjects = [...selectedSubjects];
-      if (customSubject.trim()) finalSubjects.push(customSubject.trim());
+      const finalSubjects = Array.from(
+        new Set(
+          customSubject.trim()
+            ? [...selectedSubjects, customSubject.trim()]
+            : selectedSubjects
+        )
+      );
 
       await Promise.all(
         finalSubjects.slice(0, 6).map((name) => {
@@ -97,6 +104,8 @@ export function OnboardingModal({
       onNotify("Đã thiết lập không gian học tập KronoFlow cho bạn!");
       onRefresh();
       onClose();
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu thiết lập ban đầu.", "warn");
     } finally {
       setSaving(false);
     }

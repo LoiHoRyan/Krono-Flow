@@ -160,6 +160,7 @@ export function StudyDockDrawer({
   onOpenGitPortsDocker,
   onOpenSizeDownloadLoan,
   onOpenMermaidLatexPitch,
+  onOpenSvgWaveClipEncode,
 }: {
   open: boolean;
   onClose: () => void;
@@ -248,6 +249,7 @@ export function StudyDockDrawer({
   onOpenGitPortsDocker: () => void;
   onOpenSizeDownloadLoan: () => void;
   onOpenMermaidLatexPitch: () => void;
+  onOpenSvgWaveClipEncode: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -317,6 +319,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "svg-wave-clip-encode",
+      cat: "tech",
+      title: "Sóng SVG Wave, CSS clip-path & Mã Hóa HTML/URL",
+      desc: "Tạo sóng SVG trang trí web, xem trước CSS clip-path polygon & đổi HTML Entities/URL 2 chiều.",
+      icon: Sparkles,
+      color: "text-indigo-600",
+      onClick: onOpenSvgWaveClipEncode,
     },
     {
       id: "mermaid-latex-pitch",
