@@ -15,3 +15,15 @@ npm-debug.log*
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# companion tools build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+bin/
+obj/
+*.exe
+*.o
+*.obj
+*.out
+cmake-build-*/
