@@ -4,7 +4,8 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { studyNotes } from "@/db/schema";
-import { getOrCreateDemoUser } from "@/lib/demo-user";
+import { getAuthenticatedUser } from "@/lib/auth";
+import { isUuid } from "@/lib/utils";
 
 const patchNoteSchema = z.object({
   pinned: z.boolean().optional(),
@@ -19,12 +20,16 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const { id } = await context.params;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
     const parsed = patchNoteSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
-    const user = await getOrCreateDemoUser();
     const [updated] = await db
       .update(studyNotes)
       .set({ ...parsed.data, updatedAt: new Date() })
@@ -42,8 +47,12 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const { id } = await context.params;
-    const user = await getOrCreateDemoUser();
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
     await db
       .delete(studyNotes)
       .where(and(eq(studyNotes.id, id), eq(studyNotes.userId, user.id)));

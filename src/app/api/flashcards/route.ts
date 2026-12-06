@@ -4,7 +4,7 @@ import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { flashcards } from "@/db/schema";
-import { getOrCreateDemoUser } from "@/lib/demo-user";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 const createCardSchema = z.object({
   front: z.string().trim().min(1).max(400),
@@ -16,7 +16,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const user = await getOrCreateDemoUser();
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const rows = await db
       .select()
       .from(flashcards)
@@ -30,11 +31,12 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const parsed = createCardSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
-    const user = await getOrCreateDemoUser();
     const [created] = await db
       .insert(flashcards)
       .values({

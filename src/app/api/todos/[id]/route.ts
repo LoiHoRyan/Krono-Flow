@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { todos } from "@/db/schema";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { isUuid } from "@/lib/utils";
 
 const patchTodoSchema = z.object({
   title: z.string().trim().min(1).max(160).optional(),
@@ -25,6 +26,9 @@ export async function PATCH(
     const user = await getAuthenticatedUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const { id } = await context.params;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
     const parsed = patchTodoSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
@@ -45,6 +49,10 @@ export async function PATCH(
       updateObj.dueDate = parsed.data.dueDate ? new Date(parsed.data.dueDate) : null;
     }
 
+    if (Object.keys(updateObj).length === 0) {
+      return NextResponse.json({ error: "Không có dữ liệu cần cập nhật." }, { status: 400 });
+    }
+
     const [updated] = await db
       .update(todos)
       .set(updateObj)
@@ -62,9 +70,16 @@ export async function DELETE(
   _req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const user = await getAuthenticatedUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { id } = await context.params;
-  await db.delete(todos).where(and(eq(todos.id, id), eq(todos.userId, user.id)));
-  return NextResponse.json({ ok: true });
+  try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const { id } = await context.params;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
+    }
+    await db.delete(todos).where(and(eq(todos.id, id), eq(todos.userId, user.id)));
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json({ error: String(err) }, { status: 500 });
+  }
 }

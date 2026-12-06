@@ -17,7 +17,10 @@ export function verifyPassword(password: string, stored: string): boolean {
   const [salt, hash] = stored.split(":");
   if (!salt || !hash) return false;
   const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return crypto.timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(derived, "hex"));
+  const hashBuf = Buffer.from(hash, "hex");
+  const derivedBuf = Buffer.from(derived, "hex");
+  if (hashBuf.length === 0 || hashBuf.length !== derivedBuf.length) return false;
+  return crypto.timingSafeEqual(hashBuf, derivedBuf);
 }
 
 function signToken(userId: string): string {
@@ -47,6 +50,7 @@ export async function setSessionCookie(userId: string) {
   store.set(COOKIE_NAME, signToken(userId), {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 24 * 14,
   });

@@ -3,14 +3,15 @@ import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { subjects } from "@/db/schema";
-import { getOrCreateDemoUser } from "@/lib/demo-user";
+import { getAuthenticatedUser } from "@/lib/auth";
 import { createSubjectSchema } from "@/lib/validators/study";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const user = await getOrCreateDemoUser();
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const list = await db
       .select()
       .from(subjects)
@@ -27,6 +28,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const body = await safeJson(req);
     if (!body) {
       return NextResponse.json({ error: "Dữ liệu JSON không hợp lệ." }, { status: 400 });
@@ -39,7 +42,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = await getOrCreateDemoUser();
     const [created] = await db
       .insert(subjects)
       .values({

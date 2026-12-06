@@ -3,14 +3,15 @@ import { NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { studySessions } from "@/db/schema";
-import { getOrCreateDemoUser } from "@/lib/demo-user";
+import { getAuthenticatedUser } from "@/lib/auth";
 import { startSessionSchema } from "@/lib/validators/study";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const user = await getOrCreateDemoUser();
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const rows = await db
       .select()
       .from(studySessions)
@@ -29,6 +30,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const body = await safeJson(req);
     if (!body) {
       return NextResponse.json({ error: "Dữ liệu JSON không hợp lệ." }, { status: 400 });
@@ -41,7 +44,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = await getOrCreateDemoUser();
     const [created] = await db
       .insert(studySessions)
       .values({
@@ -65,7 +67,8 @@ export async function POST(req: Request) {
 
 export async function DELETE() {
   try {
-    const user = await getOrCreateDemoUser();
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     await db.delete(studySessions).where(eq(studySessions.userId, user.id));
     return NextResponse.json({ data: { cleared: true } });
   } catch (err) {

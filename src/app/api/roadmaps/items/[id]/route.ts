@@ -1,8 +1,10 @@
 import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { roadmapItems } from "@/db/schema";
+import { roadmapItems, roadmaps } from "@/db/schema";
+import { getAuthenticatedUser } from "@/lib/auth";
+import { isUuid } from "@/lib/utils";
 import { updateRoadmapItemSchema } from "@/lib/validators/study";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +14,11 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
     const { id } = await context.params;
-    if (!id || typeof id !== "string" || id.length > 100) {
+    if (!isUuid(id)) {
       return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
     }
     const body = await safeJson(req);
@@ -25,6 +30,20 @@ export async function PATCH(
       return NextResponse.json(
         { error: parsed.error.flatten().fieldErrors },
         { status: 400 }
+      );
+    }
+
+    const owned = await db
+      .select({ id: roadmapItems.id })
+      .from(roadmapItems)
+      .innerJoin(roadmaps, eq(roadmapItems.roadmapId, roadmaps.id))
+      .where(and(eq(roadmapItems.id, id), eq(roadmaps.userId, user.id)))
+      .limit(1);
+
+    if (!owned[0]) {
+      return NextResponse.json(
+        { error: "Không tìm thấy chặng lộ trình" },
+        { status: 404 }
       );
     }
 

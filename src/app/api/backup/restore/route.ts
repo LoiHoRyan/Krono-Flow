@@ -42,7 +42,14 @@ const restoreSchema = z.object({
       })
     )
     .optional(),
-  exams: z.array(z.object({ title: z.string().min(1), examDate: z.string() })).optional(),
+  exams: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        examDate: z.string().refine((s) => !Number.isNaN(Date.parse(s)), "Ngày thi không hợp lệ"),
+      })
+    )
+    .optional(),
   grades: z
     .array(
       z.object({

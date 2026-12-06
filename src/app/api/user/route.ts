@@ -62,6 +62,11 @@ export async function PATCH(req: Request) {
       }
     }
 
+    if (Object.keys(updatePayload).length === 0) {
+      const { passwordHash: _pw, ...safeUser } = user;
+      return NextResponse.json({ data: safeUser });
+    }
+
     const [updated] = await db
       .update(users)
       .set(updatePayload)

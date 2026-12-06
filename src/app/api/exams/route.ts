@@ -4,11 +4,11 @@ import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { exams } from "@/db/schema";
-import { getOrCreateDemoUser } from "@/lib/demo-user";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 const createExamSchema = z.object({
   title: z.string().trim().min(1).max(120),
-  examDate: z.string().min(8),
+  examDate: z.string().min(8).refine((s) => !Number.isNaN(Date.parse(s)), "Ngày thi không hợp lệ"),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#f59e0b"),
 });
 
@@ -16,7 +16,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const user = await getOrCreateDemoUser();
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const rows = await db
       .select()
       .from(exams)
@@ -30,11 +31,12 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const parsed = createExamSchema.safeParse(await safeJson(req));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
-    const user = await getOrCreateDemoUser();
     const [created] = await db
       .insert(exams)
       .values({
