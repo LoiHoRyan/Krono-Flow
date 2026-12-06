@@ -11,7 +11,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 import { getLocalDateIso } from "@/lib/utils";
 
 interface EveningEntry {
@@ -353,7 +353,13 @@ export function EveningCountdownTableModal({
                       </span>
                       <button
                         type="button"
-                        onClick={() => saveEvents(events.filter((x) => x.id !== ev.id))}
+                        onClick={async () => {
+                          const ok = await kfConfirm(`Xóa đếm ngược "${ev.title}"?`, "Xóa sự kiện");
+                          if (!ok) return;
+                          saveEvents(events.filter((x) => x.id !== ev.id));
+                        }}
+                        aria-label="Xóa sự kiện"
+                        title="Xóa sự kiện"
                         className="text-[var(--text-muted)] hover:text-rose-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

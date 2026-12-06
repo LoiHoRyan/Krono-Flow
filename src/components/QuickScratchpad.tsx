@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Copy, Download, NotebookPen, Save, Trash2, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { kfConfirm, kfNotify } from "@/lib/notify";
-import { getLocalDateIso } from "@/lib/utils";
+import { getLocalDateIso, safeSetItem } from "@/lib/utils";
 
 export function QuickScratchpad({
   open,
@@ -40,7 +40,7 @@ export function QuickScratchpad({
   const handleChange = (val: string) => {
     setText(val);
     try {
-      localStorage.setItem("kronoflow-scratchpad", val);
+      safeSetItem("kronoflow-scratchpad", val);
     } catch {
       // ignore
     }

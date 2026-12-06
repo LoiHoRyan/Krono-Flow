@@ -13,7 +13,7 @@ import {
   Plus,
   Snowflake,
 } from "lucide-react";
-import { cn, getLocalDateIso } from "@/lib/utils";
+import { cn, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
 import type { SessionLogItem, SubjectOption } from "./PomodoroTimer";
 import type { TimeBlockRecord } from "./GoalsTimeblockPanel";
@@ -108,7 +108,7 @@ export function SmartCalendar({
     else delete next[day];
     setDayNotes(next);
     try {
-      localStorage.setItem("kronoflow-cal-notes", JSON.stringify(next));
+      safeSetItem("kronoflow-cal-notes", JSON.stringify(next));
     } catch {
       // ignore
     }

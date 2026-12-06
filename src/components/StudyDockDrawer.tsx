@@ -174,6 +174,7 @@ export function StudyDockDrawer({
   onOpenDiffBase64Cron,
   onOpenMatrixTruthCramer,
   onOpenRentPowerTrip,
+  onOpenUuidSlugUrl,
 }: {
   open: boolean;
   onClose: () => void;
@@ -276,6 +277,7 @@ export function StudyDockDrawer({
   onOpenDiffBase64Cron: () => void;
   onOpenMatrixTruthCramer: () => void;
   onOpenRentPowerTrip: () => void;
+  onOpenUuidSlugUrl: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -404,6 +406,15 @@ export function StudyDockDrawer({
       icon: Wallet,
       color: "text-emerald-500",
       onClick: onOpenRentPowerTrip,
+    },
+    {
+      id: "uuid-slug-url",
+      cat: "tech",
+      title: "Sinh UUID/Token, Tiếng Việt → Slug & Ghép URL/UTM",
+      desc: "Tạo UUID v4/NanoID/API Secret bảo mật, đổi tiếng Việt sang slug/biến code & ghép tham số URL.",
+      icon: Lock,
+      color: "text-violet-500",
+      onClick: onOpenUuidSlugUrl,
     },
     {
       id: "series-complex-log",

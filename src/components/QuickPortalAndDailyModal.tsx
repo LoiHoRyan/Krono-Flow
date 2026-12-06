@@ -2,7 +2,7 @@
 
 import { getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -296,7 +296,13 @@ export function QuickPortalAndDailyModal({
                   </a>
                   <button
                     type="button"
-                    onClick={() => savePortals(portals.filter((x) => x.id !== pl.id))}
+                    onClick={async () => {
+                      const ok = await kfConfirm(`Xóa liên kết "${pl.name}"?`, "Xóa liên kết cổng trường");
+                      if (!ok) return;
+                      savePortals(portals.filter((x) => x.id !== pl.id));
+                    }}
+                    aria-label="Xóa liên kết"
+                    title="Xóa liên kết"
                     className="text-[var(--text-muted)] hover:text-rose-500"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -411,7 +417,13 @@ export function QuickPortalAndDailyModal({
                         </button>
                         <button
                           type="button"
-                          onClick={() => saveSnapshots(snapshots.filter((x) => x.id !== sn.id))}
+                          onClick={async () => {
+                            const ok = await kfConfirm(`Xóa bản chụp ghi chú "${sn.noteTitle}"?`, "Xóa bản chụp");
+                            if (!ok) return;
+                            saveSnapshots(snapshots.filter((x) => x.id !== sn.id));
+                          }}
+                          aria-label="Xóa bản chụp"
+                          title="Xóa bản chụp"
                           className="text-[var(--text-muted)] hover:text-rose-500"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

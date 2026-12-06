@@ -1,5 +1,7 @@
 "use client";
 
+import { safeSetItem } from "@/lib/utils";
+
 import { useEffect, useRef, useState } from "react";
 import { Copy, GripHorizontal, Palette, Plus, RotateCcw, StickyNote, Trash2, X } from "lucide-react";
 import { kfConfirm, kfNotify } from "@/lib/notify";
@@ -78,7 +80,7 @@ export function StickyNotesOverlay({
       setPos((cur) => {
         if (cur) {
           try {
-            localStorage.setItem(STICKY_POS_KEY, JSON.stringify(cur));
+            safeSetItem(STICKY_POS_KEY, JSON.stringify(cur));
           } catch {
             // ignore
           }
@@ -115,7 +117,7 @@ export function StickyNotesOverlay({
   const save = (next: StickyItem[]) => {
     setStickies(next);
     try {
-      localStorage.setItem(STICKY_KEY, JSON.stringify(next));
+      safeSetItem(STICKY_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }

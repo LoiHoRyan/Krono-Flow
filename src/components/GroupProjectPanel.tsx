@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso } from "@/lib/utils";
+import { getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { kfConfirm, kfNotify } from "@/lib/notify";
 import { useEffect, useState } from "react";
 import { Users, Plus, Trash2, CheckSquare, Square, Copy, Search } from "lucide-react";
@@ -35,7 +35,7 @@ export function GroupProjectPanel() {
   const persist = (next: GroupTask[]) => {
     setItems(next);
     try {
-      localStorage.setItem("kronoflow-group-projects", JSON.stringify(next));
+      safeSetItem("kronoflow-group-projects", JSON.stringify(next));
     } catch {
       // ignore
     }
