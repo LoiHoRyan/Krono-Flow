@@ -2,7 +2,7 @@
 
 import { getLocalDateIso } from "@/lib/utils";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -502,7 +502,13 @@ export function AcademicLifeHubModal({
                       )}
                       <button
                         type="button"
-                        onClick={() => saveAdmin(adminItems.filter((x) => x.id !== it.id))}
+                        onClick={async () => {
+                          const ok = await kfConfirm(`Xóa hạn thủ tục "${it.title}"?`, "Xóa hạn học vụ");
+                          if (!ok) return;
+                          saveAdmin(adminItems.filter((x) => x.id !== it.id));
+                        }}
+                        aria-label="Xóa hạn thủ tục"
+                        title="Xóa hạn thủ tục"
                         className="text-[var(--text-muted)] hover:text-rose-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

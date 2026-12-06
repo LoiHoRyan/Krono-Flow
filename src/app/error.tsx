@@ -34,6 +34,16 @@ const KEEP_USER_DATA_PREFIXES = [
   "kronoflow-custom-countdowns-v1",
   "kronoflow-absence-guard-v1",
   "kronoflow-cmd-snippets-v1",
+  "kronoflow-internship-logbook-v1",
+  "kronoflow-lock-pin-v1",
+  "kronoflow-note-snapshots-v1",
+  "kronoflow-milestones-v1",
+  "kronoflow-evening-reflect-v1",
+  "kronoflow-daily-timeblocks-v1",
+  "kronoflow-gpa-scale-v1",
+  "kronoflow-monthly-income-v1",
+  "kronoflow-exam-731-v1",
+  "kronoflow-exam-pack-v1",
 ];
 
 export default function GlobalError({

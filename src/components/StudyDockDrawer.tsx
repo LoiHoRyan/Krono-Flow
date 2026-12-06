@@ -172,6 +172,7 @@ export function StudyDockDrawer({
   onOpenCssGridKeycodeSec,
   onOpenMotorWarrantyCycle,
   onOpenDiffBase64Cron,
+  onOpenMatrixTruthCramer,
 }: {
   open: boolean;
   onClose: () => void;
@@ -272,6 +273,7 @@ export function StudyDockDrawer({
   onOpenCssGridKeycodeSec: () => void;
   onOpenMotorWarrantyCycle: () => void;
   onOpenDiffBase64Cron: () => void;
+  onOpenMatrixTruthCramer: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -382,6 +384,15 @@ export function StudyDockDrawer({
       icon: Braces,
       color: "text-cyan-500",
       onClick: onOpenDiffBase64Cron,
+    },
+    {
+      id: "matrix-truth-cramer",
+      cat: "exam",
+      title: "Ma Trận 2×2/3×3, Bảng Chân Trị & Hệ Cramer",
+      desc: "Tính định thức det(A), nghịch đảo A⁻¹, lập bảng chân trị logic mệnh đề & giải hệ phương trình 2–3 ẩn.",
+      icon: Table2,
+      color: "text-indigo-500",
+      onClick: onOpenMatrixTruthCramer,
     },
     {
       id: "series-complex-log",

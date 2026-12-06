@@ -1,6 +1,6 @@
 "use client";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -722,11 +722,15 @@ export function StudentUtilitiesModal({
                         </span>
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
+                            const ok = await kfConfirm(`Xóa bài tập "${a.title}"?`, "Xóa bài tập");
+                            if (!ok) return;
                             const next = assignments.filter((x) => x.id !== a.id);
                             setAssignments(next);
                             saveJson(ASSIGN_KEY, next);
                           }}
+                          aria-label="Xóa bài tập"
+                          title="Xóa bài tập"
                           className="text-[var(--text-muted)] hover:text-rose-500"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

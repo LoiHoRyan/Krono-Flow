@@ -50,6 +50,7 @@ export function GlobalDialogBridge() {
 
   return (
     <div
+      data-kf-dialog="true"
       className="no-print fixed inset-0 z-[98] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
       onClick={handleCancel}
     >
