@@ -170,6 +170,7 @@ export function StudyDockDrawer({
   onOpenMacroRoomSplitTz,
   onOpenSeriesComplexLog,
   onOpenCssGridKeycodeSec,
+  onOpenMotorWarrantyCycle,
 }: {
   open: boolean;
   onClose: () => void;
@@ -268,6 +269,7 @@ export function StudyDockDrawer({
   onOpenMacroRoomSplitTz: () => void;
   onOpenSeriesComplexLog: () => void;
   onOpenCssGridKeycodeSec: () => void;
+  onOpenMotorWarrantyCycle: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -360,6 +362,15 @@ export function StudyDockDrawer({
       icon: ShieldCheck,
       color: "text-emerald-600",
       onClick: onOpenCssGridKeycodeSec,
+    },
+    {
+      id: "motor-warranty-cycle",
+      cat: "life",
+      title: "Chi Phí Nuôi Xe Máy, Sổ Bảo Hành & Lịch Lặp N Ngày",
+      desc: "Tính chi phí xăng/nhớt/gửi xe theo tháng, lưu hạn bảo hành & giấy tờ cục bộ và xuất 5 mốc lặp N ngày.",
+      icon: Wrench,
+      color: "text-amber-500",
+      onClick: onOpenMotorWarrantyCycle,
     },
     {
       id: "series-complex-log",

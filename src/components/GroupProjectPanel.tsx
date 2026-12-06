@@ -1,7 +1,7 @@
 "use client";
 
 import { getLocalDateIso } from "@/lib/utils";
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 import { useEffect, useState } from "react";
 import { Users, Plus, Trash2, CheckSquare, Square, Copy, Search } from "lucide-react";
 import { playUiTick } from "@/lib/ui-sounds";
@@ -62,6 +62,12 @@ export function GroupProjectPanel() {
   const toggleItem = (id: string) => {
     playUiTick();
     persist(items.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
+  };
+
+  const removeItem = async (item: GroupTask) => {
+    const ok = await kfConfirm(`Xóa đầu việc "${item.task}" (${item.project})?`, "Xóa đầu việc nhóm");
+    if (!ok) return;
+    persist(items.filter((x) => x.id !== item.id));
   };
 
   const filtered = query.trim()
@@ -207,7 +213,7 @@ export function GroupProjectPanel() {
               </button>
               <button
                 type="button"
-                onClick={() => persist(items.filter((x) => x.id !== it.id))}
+                onClick={() => void removeItem(it)}
                 title="Xóa đầu việc"
                 className="text-[var(--text-muted)] hover:text-rose-500"
               >

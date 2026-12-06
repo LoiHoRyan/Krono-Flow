@@ -1,6 +1,7 @@
 "use client";
 
 import { safeSetItem } from "@/lib/utils";
+import { kfConfirm } from "@/lib/notify";
 
 
 import { useEffect, useState } from "react";
@@ -103,6 +104,12 @@ export function CheatSheetModal({
     ]);
     setTitle("");
     setBody("");
+  };
+
+  const removeItem = async (item: SnippetItem) => {
+    const ok = await kfConfirm(`Xóa công thức "${item.title}" khỏi kho?`, "Xóa công thức");
+    if (!ok) return;
+    persist(items.filter((x) => x.id !== item.id));
   };
 
   const copyBody = (item: SnippetItem) => {
@@ -218,7 +225,9 @@ export function CheatSheetModal({
                   </button>
                   <button
                     type="button"
-                    onClick={() => persist(items.filter((x) => x.id !== item.id))}
+                    onClick={() => void removeItem(item)}
+                    aria-label="Xóa công thức"
+                    title="Xóa công thức"
                     className="text-[var(--text-muted)] hover:text-rose-500"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
