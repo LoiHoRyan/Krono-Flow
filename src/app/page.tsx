@@ -169,6 +169,7 @@ import { CssGridKeycodeSecModal } from "@/components/CssGridKeycodeSecModal";
 import { MotorWarrantyCycleModal } from "@/components/MotorWarrantyCycleModal";
 import { DiffBase64CronModal } from "@/components/DiffBase64CronModal";
 import { MatrixTruthCramerModal } from "@/components/MatrixTruthCramerModal";
+import { RentPowerTripModal } from "@/components/RentPowerTripModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -566,6 +567,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [motorWarrantyCycleOpen, setMotorWarrantyCycleOpen] = useState(false);
   const [diffBase64CronOpen, setDiffBase64CronOpen] = useState(false);
   const [matrixTruthCramerOpen, setMatrixTruthCramerOpen] = useState(false);
+  const [rentPowerTripOpen, setRentPowerTripOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -909,6 +911,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setMotorWarrantyCycleOpen(false);
         setDiffBase64CronOpen(false);
         setMatrixTruthCramerOpen(false);
+        setRentPowerTripOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1214,6 +1217,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenMotorWarrantyCycle={() => setMotorWarrantyCycleOpen(true)}
         onOpenDiffBase64Cron={() => setDiffBase64CronOpen(true)}
         onOpenMatrixTruthCramer={() => setMatrixTruthCramerOpen(true)}
+        onOpenRentPowerTrip={() => setRentPowerTripOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1469,6 +1473,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <MatrixTruthCramerModal
         open={matrixTruthCramerOpen}
         onClose={() => setMatrixTruthCramerOpen(false)}
+      />
+      <RentPowerTripModal
+        open={rentPowerTripOpen}
+        onClose={() => setRentPowerTripOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

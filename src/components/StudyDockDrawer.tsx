@@ -173,6 +173,7 @@ export function StudyDockDrawer({
   onOpenMotorWarrantyCycle,
   onOpenDiffBase64Cron,
   onOpenMatrixTruthCramer,
+  onOpenRentPowerTrip,
 }: {
   open: boolean;
   onClose: () => void;
@@ -274,6 +275,7 @@ export function StudyDockDrawer({
   onOpenMotorWarrantyCycle: () => void;
   onOpenDiffBase64Cron: () => void;
   onOpenMatrixTruthCramer: () => void;
+  onOpenRentPowerTrip: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -314,7 +316,7 @@ export function StudyDockDrawer({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) {
         if (query.trim()) {
           setQuery("");
         } else {
@@ -393,6 +395,15 @@ export function StudyDockDrawer({
       icon: Table2,
       color: "text-indigo-500",
       onClick: onOpenMatrixTruthCramer,
+    },
+    {
+      id: "rent-power-trip",
+      cat: "life",
+      title: "Chia Tiền Trọ, Tính Điện Máy Lạnh & Quỹ Chuyến Đi",
+      desc: "Chia tiền phòng + điện nước gửi nhóm, ước tính điện thiết bị theo giờ & lập quỹ dã ngoại.",
+      icon: Wallet,
+      color: "text-emerald-500",
+      onClick: onOpenRentPowerTrip,
     },
     {
       id: "series-complex-log",

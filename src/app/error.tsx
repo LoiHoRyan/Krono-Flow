@@ -44,6 +44,19 @@ const KEEP_USER_DATA_PREFIXES = [
   "kronoflow-monthly-income-v1",
   "kronoflow-exam-731-v1",
   "kronoflow-exam-pack-v1",
+  "kronoflow-quiz-history-v1",
+  "kronoflow-savings-jars-v1",
+  "kronoflow-scholarships-v1",
+  "kronoflow-parttime-v1",
+  "kronoflow-portal-links-v1",
+  "kronoflow-problem-sets-v1",
+  "kronoflow-quick-snippets-v1",
+  "kronoflow-spaced-137-v1",
+  "kronoflow-spaced-exam-v1",
+  "kronoflow-sprint14-v1",
+  "kronoflow-raci-v1",
+  "kronoflow-page-bookmarks-v1",
+  "kronoflow-office-qa-v1",
 ];
 
 export default function GlobalError({

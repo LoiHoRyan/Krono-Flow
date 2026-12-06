@@ -86,7 +86,7 @@ export function GlobalSpotlightModal({
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) {
         if (query.trim()) {
           setQuery("");
         } else {

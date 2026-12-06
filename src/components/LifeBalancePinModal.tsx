@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { kfConfirm } from "@/lib/notify";
 import {
   CalendarRange,
   Lock,
@@ -301,11 +302,15 @@ export function LifeBalancePinModal({
                       </span>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
+                          const ok = await kfConfirm(`Xóa cột mốc "${m.title}"?`, "Xóa cột mốc");
+                          if (!ok) return;
                           const next = milestones.filter((x) => x.id !== m.id);
                           setMilestones(next);
                           saveJson(MILE_KEY, next);
                         }}
+                        aria-label="Xóa cột mốc"
+                        title="Xóa cột mốc"
                         className="text-[var(--text-muted)] hover:text-rose-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -374,11 +379,15 @@ export function LifeBalancePinModal({
                       </span>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
+                          const ok = await kfConfirm(`Xóa hũ tiết kiệm "${j.title}"?`, "Xóa hũ tiết kiệm");
+                          if (!ok) return;
                           const next = jars.filter((x) => x.id !== j.id);
                           setJars(next);
                           saveJson(JARS_KEY, next);
                         }}
+                        aria-label="Xóa hũ tiết kiệm"
+                        title="Xóa hũ tiết kiệm"
                         className="text-[var(--text-muted)] hover:text-rose-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

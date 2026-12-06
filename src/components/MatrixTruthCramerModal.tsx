@@ -129,11 +129,15 @@ function evalBoolTokens(toks: Tok[], env: Record<"p" | "q" | "r", boolean>): boo
   let pos = 0;
 
   const peek = (): Tok | undefined => toks[pos];
+  const isOp = (op: "NOT" | "AND" | "OR" | "XOR" | "IMP" | "IFF"): boolean => {
+    const t = peek();
+    return t?.kind === "op" && t.op === op;
+  };
 
   const parseIff = (): boolean | null => {
     let left = parseImp();
     if (left === null) return null;
-    while (peek()?.kind === "op" && (peek() as { kind: "op"; op: string }).op === "IFF") {
+    while (isOp("IFF")) {
       pos++;
       const right = parseImp();
       if (right === null) return null;
@@ -145,7 +149,7 @@ function evalBoolTokens(toks: Tok[], env: Record<"p" | "q" | "r", boolean>): boo
   const parseImp = (): boolean | null => {
     const left = parseOr();
     if (left === null) return null;
-    if (peek()?.kind === "op" && (peek() as { kind: "op"; op: string }).op === "IMP") {
+    if (isOp("IMP")) {
       pos++;
       const right = parseImp();
       if (right === null) return null;
@@ -157,7 +161,7 @@ function evalBoolTokens(toks: Tok[], env: Record<"p" | "q" | "r", boolean>): boo
   const parseOr = (): boolean | null => {
     let left = parseXor();
     if (left === null) return null;
-    while (peek()?.kind === "op" && (peek() as { kind: "op"; op: string }).op === "OR") {
+    while (isOp("OR")) {
       pos++;
       const right = parseXor();
       if (right === null) return null;
@@ -169,7 +173,7 @@ function evalBoolTokens(toks: Tok[], env: Record<"p" | "q" | "r", boolean>): boo
   const parseXor = (): boolean | null => {
     let left = parseAnd();
     if (left === null) return null;
-    while (peek()?.kind === "op" && (peek() as { kind: "op"; op: string }).op === "XOR") {
+    while (isOp("XOR")) {
       pos++;
       const right = parseAnd();
       if (right === null) return null;
@@ -181,7 +185,7 @@ function evalBoolTokens(toks: Tok[], env: Record<"p" | "q" | "r", boolean>): boo
   const parseAnd = (): boolean | null => {
     let left = parseUnary();
     if (left === null) return null;
-    while (peek()?.kind === "op" && (peek() as { kind: "op"; op: string }).op === "AND") {
+    while (isOp("AND")) {
       pos++;
       const right = parseUnary();
       if (right === null) return null;

@@ -82,7 +82,7 @@ export function CssGridKeycodeSecModal({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) {
         onClose();
         return;
       }

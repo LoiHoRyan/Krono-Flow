@@ -10,7 +10,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 import { getLocalDateIso } from "@/lib/utils";
 import type { SessionLogItem } from "./PomodoroTimer";
 import type { TodoItem } from "./SubjectTodoPanel";
@@ -318,7 +318,13 @@ export function LogbookScorecardTimezoneModal({
                     <span className="font-mono font-bold text-[var(--accent)]">Tuần {w.weekNo}</span>
                     <button
                       type="button"
-                      onClick={() => saveWeeks(weeks.filter((x) => x.id !== w.id))}
+                      onClick={async () => {
+                        const ok = await kfConfirm(`Xóa nhật ký thực tập Tuần ${w.weekNo}?`, "Xóa nhật ký tuần");
+                        if (!ok) return;
+                        saveWeeks(weeks.filter((x) => x.id !== w.id));
+                      }}
+                      aria-label="Xóa nhật ký tuần"
+                      title="Xóa nhật ký tuần"
                       className="text-[var(--text-muted)] hover:text-rose-500"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
