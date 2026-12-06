@@ -51,6 +51,24 @@ const DEFAULT_SNIPPETS: SnippetItem[] = [
     category: "Công cụ",
     body: 'git add . && git commit -m "feat: update workspace" && git push',
   },
+  {
+    id: "cpp-fast-io",
+    title: "C++ Fast I/O & STL Vector/Sort",
+    category: "C++",
+    body: "ios::sync_with_stdio(false);\ncin.tie(nullptr);\nsort(v.begin(), v.end(), [](auto &a, auto &b) { return a.first < b.first; });",
+  },
+  {
+    id: "cs-linq-async",
+    title: "C# LINQ GroupBy & Async HttpClient",
+    category: "C#",
+    body: "var top = items.Where(x => x.Score >= 8.0).OrderByDescending(x => x.Score).ToList();\nvar dto = await http.GetFromJsonAsync<MyDto>(url, ct);",
+  },
+  {
+    id: "py-fast-dict",
+    title: "Python Fast Input & Counter/Defaultdict",
+    category: "Python",
+    body: "import sys\nfrom collections import Counter, defaultdict\ninput = sys.stdin.readline\nfreq = Counter(map(int, input().split()))",
+  },
 ];
 
 export function CheatSheetModal({
@@ -181,15 +199,29 @@ export function CheatSheetModal({
           />
         </form>
 
-        <div className="relative mt-3">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm nhanh công thức, nhóm môn..."
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 pl-8 pr-3 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-          />
+        <div className="relative mt-3 flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Tìm nhanh công thức, C++, C#, Python, nhóm môn..."
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 pl-8 pr-3 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const existingIds = new Set(items.map((x) => x.id));
+              const missing = DEFAULT_SNIPPETS.filter((d) => !existingIds.has(d.id));
+              if (missing.length > 0) persist([...items, ...missing]);
+            }}
+            title="Bổ sung các mẫu C++, C#, Python mặc định còn thiếu"
+            className="shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            + Mẫu C++/C#/Py
+          </button>
         </div>
 
         <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">

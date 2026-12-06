@@ -176,6 +176,7 @@ export function StudyDockDrawer({
   onOpenRentPowerTrip,
   onOpenUuidSlugUrl,
   onOpenPhysicsCircuitZscore,
+  onOpenCodePolyglot,
 }: {
   open: boolean;
   onClose: () => void;
@@ -280,6 +281,7 @@ export function StudyDockDrawer({
   onOpenRentPowerTrip: () => void;
   onOpenUuidSlugUrl: () => void;
   onOpenPhysicsCircuitZscore: () => void;
+  onOpenCodePolyglot: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -363,6 +365,15 @@ export function StudyDockDrawer({
       icon: Search,
       color: "text-sky-500",
       onClick: onOpenSpotlight,
+    },
+    {
+      id: "code-polyglot",
+      cat: "tech",
+      title: "Polyglot Lab: C++ · C# (.NET) · Python",
+      desc: "Sinh struct/class/dataclass từ JSON, đối chiếu mẫu thuật toán 3 ngôn ngữ & ước lượng TLE/RAM.",
+      icon: Braces,
+      color: "text-blue-500",
+      onClick: onOpenCodePolyglot,
     },
     {
       id: "cssgrid-keycode-sec",

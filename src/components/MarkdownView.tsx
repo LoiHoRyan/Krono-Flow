@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { Check, Copy } from "lucide-react";
 
 function isSafeHttpUrl(url: string): boolean {
   try {
@@ -9,6 +10,45 @@ function isSafeHttpUrl(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+function CodeBlock({ lang, code }: { lang: string; code: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }).catch(() => {});
+  };
+
+  return (
+    <div className="my-2 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3 py-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+          {lang || "code"}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3 w-3 text-emerald-500" /> Đã chép
+            </>
+          ) : (
+            <>
+              <Copy className="h-3 w-3" /> Chép
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-relaxed text-[var(--text-primary)]">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
 }
 
 function renderInline(text: string): React.ReactNode[] {
@@ -61,11 +101,54 @@ function renderInline(text: string): React.ReactNode[] {
   });
 }
 
-export function MarkdownView({ content }: { content: string }) {
+type BlockNode =
+  | { type: "code"; lang: string; code: string }
+  | { type: "line"; text: string };
+
+function splitBlocks(content: string): BlockNode[] {
   const lines = content.split("\n");
+  const blocks: BlockNode[] = [];
+  let inCode = false;
+  let codeLang = "";
+  let codeLines: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("```")) {
+      if (!inCode) {
+        inCode = true;
+        codeLang = trimmed.slice(3).trim();
+        codeLines = [];
+      } else {
+        blocks.push({ type: "code", lang: codeLang, code: codeLines.join("\n") });
+        inCode = false;
+        codeLang = "";
+        codeLines = [];
+      }
+      continue;
+    }
+    if (inCode) {
+      codeLines.push(line);
+    } else {
+      blocks.push({ type: "line", text: line });
+    }
+  }
+
+  if (inCode && codeLines.length > 0) {
+    blocks.push({ type: "code", lang: codeLang, code: codeLines.join("\n") });
+  }
+  return blocks;
+}
+
+export function MarkdownView({ content }: { content: string }) {
+  const blocks = splitBlocks(content);
   return (
     <div className="space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-      {lines.map((line, idx) => {
+      {blocks.map((block, idx) => {
+        if (block.type === "code") {
+          return <CodeBlock key={idx} lang={block.lang} code={block.code} />;
+        }
+        const line = block.text;
         const trimmed = line.trim();
         if (!trimmed) return <div key={idx} className="h-1" />;
         if (trimmed === "---" || trimmed === "***") {

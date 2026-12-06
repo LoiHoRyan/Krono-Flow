@@ -21,6 +21,16 @@ export const ROADMAP_TEMPLATES = [
     ],
   },
   {
+    title: "Lập trình C# & .NET Backend / Desktop",
+    category: "Ngôn ngữ",
+    items: [
+      { title: "C# OOP, Generics, LINQ & Extension Methods", estimatedMinutes: 120 },
+      { title: "Async/Await, Task Parallelism & Exception Handling", estimatedMinutes: 90 },
+      { title: "ASP.NET Core Web API, Dependency Injection & Middleware", estimatedMinutes: 150 },
+      { title: "Entity Framework Core, PostgreSQL & Unit Test (xUnit)", estimatedMinutes: 150 },
+    ],
+  },
+  {
     title: "Full-stack Next.js, TypeScript & PostgreSQL",
     category: "Web Dev",
     items: [
