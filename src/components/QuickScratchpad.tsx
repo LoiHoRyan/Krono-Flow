@@ -146,6 +146,7 @@ export function QuickScratchpad({
             <button
               type="button"
               onClick={onClose}
+              aria-label="Đóng"
               title={lang === "vi" ? "Đóng (Esc)" : "Close (Esc)"}
               className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >

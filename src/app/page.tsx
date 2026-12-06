@@ -167,6 +167,7 @@ import { MacroRoomSplitTimezoneModal } from "@/components/MacroRoomSplitTimezone
 import { SeriesComplexLogModal } from "@/components/SeriesComplexLogModal";
 import { CssGridKeycodeSecModal } from "@/components/CssGridKeycodeSecModal";
 import { MotorWarrantyCycleModal } from "@/components/MotorWarrantyCycleModal";
+import { DiffBase64CronModal } from "@/components/DiffBase64CronModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -562,6 +563,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [seriesComplexLogOpen, setSeriesComplexLogOpen] = useState(false);
   const [cssGridKeycodeSecOpen, setCssGridKeycodeSecOpen] = useState(false);
   const [motorWarrantyCycleOpen, setMotorWarrantyCycleOpen] = useState(false);
+  const [diffBase64CronOpen, setDiffBase64CronOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -902,6 +904,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setSeriesComplexLogOpen(false);
         setCssGridKeycodeSecOpen(false);
         setMotorWarrantyCycleOpen(false);
+        setDiffBase64CronOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1205,6 +1208,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenSeriesComplexLog={() => setSeriesComplexLogOpen(true)}
         onOpenCssGridKeycodeSec={() => setCssGridKeycodeSecOpen(true)}
         onOpenMotorWarrantyCycle={() => setMotorWarrantyCycleOpen(true)}
+        onOpenDiffBase64Cron={() => setDiffBase64CronOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1452,6 +1456,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <MotorWarrantyCycleModal
         open={motorWarrantyCycleOpen}
         onClose={() => setMotorWarrantyCycleOpen(false)}
+      />
+      <DiffBase64CronModal
+        open={diffBase64CronOpen}
+        onClose={() => setDiffBase64CronOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

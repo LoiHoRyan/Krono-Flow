@@ -171,6 +171,7 @@ export function StudyDockDrawer({
   onOpenSeriesComplexLog,
   onOpenCssGridKeycodeSec,
   onOpenMotorWarrantyCycle,
+  onOpenDiffBase64Cron,
 }: {
   open: boolean;
   onClose: () => void;
@@ -270,6 +271,7 @@ export function StudyDockDrawer({
   onOpenSeriesComplexLog: () => void;
   onOpenCssGridKeycodeSec: () => void;
   onOpenMotorWarrantyCycle: () => void;
+  onOpenDiffBase64Cron: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -371,6 +373,15 @@ export function StudyDockDrawer({
       icon: Wrench,
       color: "text-amber-500",
       onClick: onOpenMotorWarrantyCycle,
+    },
+    {
+      id: "diff-base64-cron",
+      cat: "tech",
+      title: "So Sánh Line Diff, Base64 UTF-8 & Đọc Lịch Cron",
+      desc: "Đối chiếu khác biệt từng dòng code/văn bản, mã hóa Base64 chuẩn tiếng Việt & tính 5 mốc Cron.",
+      icon: Braces,
+      color: "text-cyan-500",
+      onClick: onOpenDiffBase64Cron,
     },
     {
       id: "series-complex-log",

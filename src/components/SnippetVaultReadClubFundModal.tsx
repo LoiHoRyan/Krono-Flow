@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { X, Bookmark, Headphones, Wallet, Plus, Trash2, Copy, Search } from "lucide-react";
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 import { safeJsonParse, safeSetItem } from "@/lib/utils";
 
 const SNIPPET_KEY = "kronoflow-personal-snippets-v1";
@@ -261,7 +261,11 @@ export function SnippetVaultReadClubFundModal({
                       </button>
                       <button
                         type="button"
-                        onClick={() => persistSnippets(snippets.filter((x) => x.id !== s.id))}
+                        onClick={async () => {
+                          const ok = await kfConfirm(`Xóa mẫu "${s.label}" khỏi kho snippet?`, "Xóa snippet");
+                          if (!ok) return;
+                          persistSnippets(snippets.filter((x) => x.id !== s.id));
+                        }}
                         className="p-1 text-[var(--text-muted)] hover:text-rose-500"
                         title="Xóa"
                       >
@@ -429,7 +433,11 @@ export function SnippetVaultReadClubFundModal({
                           </span>
                           <button
                             type="button"
-                            onClick={() => persistFund(entries.filter((x) => x.id !== e.id))}
+                            onClick={async () => {
+                              const ok = await kfConfirm(`Xóa khoản "${e.title}" khỏi sổ quỹ?`, "Xóa giao dịch quỹ");
+                              if (!ok) return;
+                              persistFund(entries.filter((x) => x.id !== e.id));
+                            }}
                             className="text-[var(--text-muted)] hover:text-rose-500"
                             title="Xóa"
                           >

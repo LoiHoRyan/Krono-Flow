@@ -810,6 +810,7 @@ export function MediaPlayerWidget({
           <button
             type="button"
             onClick={stopAllPlayback}
+            aria-label="Dừng phát tất cả"
             title="Dừng phát tất cả"
             className="rounded-full p-1 text-[var(--text-muted)] hover:bg-rose-500/15 hover:text-rose-500"
           >

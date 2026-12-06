@@ -2,7 +2,7 @@
 
 import { getLocalDateIso } from "@/lib/utils";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -1260,11 +1260,15 @@ export function GpaMultiYearBoard({
                   {meta.components.length > 1 && (
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={async () => {
+                        const ok = await kfConfirm(`Xóa cột điểm "${c.label || "thành phần"}"?`, "Xóa cột điểm");
+                        if (!ok) return;
                         updateCourseMeta(activeGrade, {
                           components: meta.components.filter((x) => x.id !== c.id),
-                        })
-                      }
+                        });
+                      }}
+                      aria-label="Xóa cột điểm"
+                      title="Xóa cột điểm"
                       className="text-[var(--text-muted)] hover:text-rose-500"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

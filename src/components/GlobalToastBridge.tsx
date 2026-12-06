@@ -49,6 +49,8 @@ export function GlobalToastBridge() {
           <button
             type="button"
             onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
+            aria-label="Đóng thông báo"
+            title="Đóng thông báo"
             className="rounded p-0.5 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
           >
             <X className="h-3.5 w-3.5" />

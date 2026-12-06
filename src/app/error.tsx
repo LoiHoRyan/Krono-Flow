@@ -26,6 +26,14 @@ const KEEP_USER_DATA_PREFIXES = [
   "kronoflow-parking-lot",
   "kronoflow-savings-52w",
   "kronoflow-warranty-docs",
+  "kronoflow-cal-notes",
+  "kronoflow-custom-quotes",
+  "kronoflow-assignments-v1",
+  "kronoflow-admin-deadlines-v1",
+  "kronoflow-backlog-v1",
+  "kronoflow-custom-countdowns-v1",
+  "kronoflow-absence-guard-v1",
+  "kronoflow-cmd-snippets-v1",
 ];
 
 export default function GlobalError({

@@ -184,7 +184,8 @@ export function StickyNotesOverlay({
           <button
             type="button"
             onClick={onClose}
-            title="Thu gọn giấy nhớ"
+            aria-label="Thu gọn giấy nhớ"
+            title="Thu gọn giấy nhớ (Esc)"
             className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
           >
             <X className="h-3.5 w-3.5" />

@@ -102,6 +102,7 @@ export function EyeCareToggle() {
             <button
               type="button"
               onClick={() => setAlertOpen(false)}
+              aria-label="Đóng"
               title="Đóng"
               className="rounded-lg p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >

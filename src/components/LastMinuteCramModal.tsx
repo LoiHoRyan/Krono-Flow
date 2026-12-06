@@ -131,6 +131,8 @@ export function LastMinuteCramModal({
             <button
               type="button"
               onClick={() => setQuery("")}
+              aria-label="Xóa từ khóa tìm kiếm"
+              title="Xóa từ khóa tìm kiếm"
               className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               <X className="h-3.5 w-3.5" />
