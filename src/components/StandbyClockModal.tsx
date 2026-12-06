@@ -171,7 +171,6 @@ export function StandbyClockModal({
           type="button"
           onClick={onClose}
           aria-label="Đóng"
-          title="Đóng (Esc)"
           className="rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/15 hover:text-white"
           title="Thoát đồng hồ chờ (Esc)"
         >

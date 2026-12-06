@@ -1,5 +1,7 @@
 "use client";
 
+import { safeSetItem } from "@/lib/utils";
+
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock, History, RotateCcw, Trophy, X, XCircle } from "lucide-react";
 
@@ -102,7 +104,7 @@ export function FlashcardQuizModal({
     setHistory((prev) => {
       const next = [entry, ...prev].slice(0, 5);
       try {
-        localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(next));
+        safeSetItem(QUIZ_HISTORY_KEY, JSON.stringify(next));
       } catch {
         // ignore
       }

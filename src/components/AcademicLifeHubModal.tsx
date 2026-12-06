@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso } from "@/lib/utils";
+import { getLocalDateIso, safeSetItem } from "@/lib/utils";
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
 
@@ -144,7 +144,7 @@ export function AcademicLifeHubModal({
   const saveAdmin = (next: AdminDeadline[]) => {
     setAdminItems(next);
     try {
-      localStorage.setItem(ADMIN_KEY, JSON.stringify(next));
+      safeSetItem(ADMIN_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }
@@ -327,7 +327,7 @@ export function AcademicLifeHubModal({
                   const v = Math.max(0, Number(e.target.value));
                   setMonthlyIncome(v);
                   try {
-                    localStorage.setItem(INCOME_KEY, String(v));
+                    safeSetItem(INCOME_KEY, String(v));
                   } catch {
                     // ignore
                   }

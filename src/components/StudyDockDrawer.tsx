@@ -175,6 +175,7 @@ export function StudyDockDrawer({
   onOpenMatrixTruthCramer,
   onOpenRentPowerTrip,
   onOpenUuidSlugUrl,
+  onOpenPhysicsCircuitZscore,
 }: {
   open: boolean;
   onClose: () => void;
@@ -278,6 +279,7 @@ export function StudyDockDrawer({
   onOpenMatrixTruthCramer: () => void;
   onOpenRentPowerTrip: () => void;
   onOpenUuidSlugUrl: () => void;
+  onOpenPhysicsCircuitZscore: () => void;
 }) {
   const [pinned, setPinned] = useState<string[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -415,6 +417,15 @@ export function StudyDockDrawer({
       icon: Lock,
       color: "text-violet-500",
       onClick: onOpenUuidSlugUrl,
+    },
+    {
+      id: "physics-circuit-zscore",
+      cat: "exam",
+      title: "Mạch Điện Ohm, Đổi Đơn Vị Lý–Hóa & Z-Score",
+      desc: "Giải nhanh U/I/R/P & điện trở nối tiếp–song song, đổi đơn vị khoa học và tra xác suất chuẩn Z.",
+      icon: FlaskConical,
+      color: "text-sky-500",
+      onClick: onOpenPhysicsCircuitZscore,
     },
     {
       id: "series-complex-log",

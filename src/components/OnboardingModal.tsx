@@ -130,9 +130,8 @@ export function OnboardingModal({
             type="button"
             onClick={skipAll}
             aria-label="Đóng"
-            title="Đóng (Esc)"
             className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
-            title="Bỏ qua"
+            title="Bỏ qua (Esc)"
           >
             <X className="h-4 w-4" />
           </button>

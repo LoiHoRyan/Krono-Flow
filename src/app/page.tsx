@@ -171,6 +171,7 @@ import { DiffBase64CronModal } from "@/components/DiffBase64CronModal";
 import { MatrixTruthCramerModal } from "@/components/MatrixTruthCramerModal";
 import { RentPowerTripModal } from "@/components/RentPowerTripModal";
 import { UuidSlugUrlModal } from "@/components/UuidSlugUrlModal";
+import { PhysicsCircuitZscoreModal } from "@/components/PhysicsCircuitZscoreModal";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
@@ -570,6 +571,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [matrixTruthCramerOpen, setMatrixTruthCramerOpen] = useState(false);
   const [rentPowerTripOpen, setRentPowerTripOpen] = useState(false);
   const [uuidSlugUrlOpen, setUuidSlugUrlOpen] = useState(false);
+  const [physicsCircuitZscoreOpen, setPhysicsCircuitZscoreOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -915,6 +917,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setMatrixTruthCramerOpen(false);
         setRentPowerTripOpen(false);
         setUuidSlugUrlOpen(false);
+        setPhysicsCircuitZscoreOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1222,6 +1225,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         onOpenMatrixTruthCramer={() => setMatrixTruthCramerOpen(true)}
         onOpenRentPowerTrip={() => setRentPowerTripOpen(true)}
         onOpenUuidSlugUrl={() => setUuidSlugUrlOpen(true)}
+        onOpenPhysicsCircuitZscore={() => setPhysicsCircuitZscoreOpen(true)}
       />
       <RubricQaWorldModal
         open={rubricQaOpen}
@@ -1485,6 +1489,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       <UuidSlugUrlModal
         open={uuidSlugUrlOpen}
         onClose={() => setUuidSlugUrlOpen(false)}
+      />
+      <PhysicsCircuitZscoreModal
+        open={physicsCircuitZscoreOpen}
+        onClose={() => setPhysicsCircuitZscoreOpen(false)}
       />
       <LogbookScorecardTimezoneModal
         open={logbookScoreOpen}

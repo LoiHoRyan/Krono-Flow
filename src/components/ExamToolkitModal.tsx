@@ -1,8 +1,8 @@
 "use client";
 
-import { getLocalDateIso } from "@/lib/utils";
+import { getLocalDateIso, safeSetItem } from "@/lib/utils";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
 import { useEffect, useState } from "react";
 import {
@@ -167,7 +167,7 @@ export function ExamToolkitModal({
 
   const saveJson = (key: string, data: unknown) => {
     try {
-      localStorage.setItem(key, JSON.stringify(data));
+      safeSetItem(key, JSON.stringify(data));
     } catch {
       // ignore
     }
@@ -456,11 +456,15 @@ export function ExamToolkitModal({
                           </span>
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={async () => {
+                              const ok = await kfConfirm(`Xóa bộ bài tập "${ps.title}"?`, "Xóa bộ bài tập");
+                              if (!ok) return;
                               const next = problemSets.filter((x) => x.id !== ps.id);
                               setProblemSets(next);
                               saveJson(PROB_KEY, next);
                             }}
+                            aria-label="Xóa bộ bài tập"
+                            title="Xóa bộ bài tập"
                             className="text-[var(--text-muted)] hover:text-rose-500"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -586,11 +590,15 @@ export function ExamToolkitModal({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
+                        const ok = await kfConfirm(`Xóa bảng so sánh "${activeCmp.title}"?`, "Xóa bảng so sánh");
+                        if (!ok) return;
                         const next = comparisons.filter((x) => x.id !== activeCmp.id);
                         setComparisons(next);
                         saveJson(COMP_KEY, next);
                       }}
+                      aria-label="Xóa bảng so sánh"
+                      title="Xóa bảng so sánh"
                       className="text-[var(--text-muted)] hover:text-rose-500"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

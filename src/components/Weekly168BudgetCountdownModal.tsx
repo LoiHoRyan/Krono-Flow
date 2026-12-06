@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 import { getLocalDateIso, safeJsonParse, safeSetItem } from "@/lib/utils";
 
 type TabId = "audit168" | "budget" | "countdown";
@@ -458,8 +458,13 @@ export function Weekly168BudgetCountdownModal({
                         </div>
                         <button
                           type="button"
-                          onClick={() => removeEvent(ev.id)}
+                          onClick={async () => {
+                            const ok = await kfConfirm(`Xóa mốc đếm ngược "${ev.title}"?`, "Xóa mốc đếm ngược");
+                            if (!ok) return;
+                            removeEvent(ev.id);
+                          }}
                           aria-label={`Xóa mốc ${ev.title}`}
+                          title="Xóa mốc"
                           className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-500/10 hover:text-rose-500"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

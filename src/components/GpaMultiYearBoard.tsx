@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso } from "@/lib/utils";
+import { getLocalDateIso, safeSetItem } from "@/lib/utils";
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
 
@@ -256,7 +256,7 @@ export function GpaMultiYearBoard({
   const persistMeta = (next: Record<string, CourseGpaMeta>) => {
     setMetaMap(next);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      safeSetItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }
@@ -531,7 +531,7 @@ export function GpaMultiYearBoard({
               const v = e.target.value as GpaScaleMode;
               setScaleMode(v);
               try {
-                localStorage.setItem(SCALE_KEY, v);
+                safeSetItem(SCALE_KEY, v);
               } catch {
                 // ignore
               }
