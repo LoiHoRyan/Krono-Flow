@@ -1,0 +1,168 @@
+using System.Diagnostics;
+using System.Text.Json;
+
+namespace KronoFlow.Cli;
+
+internal static class Program
+{
+    public static int Main(string[] args)
+    {
+        if (args.Contains("--self-test"))
+        {
+            return RunSelfTest();
+        }
+
+        if (args.Length < 2)
+        {
+            PrintUsage();
+            return 2;
+        }
+
+        string command = args[0].ToLowerInvariant();
+        string inputPath = args[1];
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"Error: file not found '{inputPath}'.");
+            return 1;
+        }
+
+        BackupDocument? doc;
+        try
+        {
+            string raw = File.ReadAllText(inputPath);
+            doc = JsonSerializer.Deserialize<BackupDocument>(raw);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error parsing backup JSON: {ex.Message}");
+            return 1;
+        }
+
+        if (doc is null)
+        {
+            Console.Error.WriteLine("Error: empty JSON document.");
+            return 1;
+        }
+
+        return command switch
+        {
+            "audit" => HandleAudit(doc),
+            "gpa" => HandleGpa(doc, args.Skip(2).ToArray()),
+            "ics" => HandleIcs(doc, args.Skip(2).ToArray()),
+            _ => UnknownCommand(command),
+        };
+    }
+
+    private static int HandleAudit(BackupDocument doc)
+    {
+        var report = BackupAuditService.Validate(doc);
+        Console.WriteLine($"User: {doc.User?.Name ?? "Unknown"} | Records: {report.TotalRecords}");
+        Console.WriteLine($"Timetable conflicts: {report.TimetableConflicts}");
+        Console.WriteLine($"Errors: {report.Errors.Count} | Warnings: {report.Warnings.Count}");
+
+        foreach (var err in report.Errors)
+            Console.WriteLine($"  [ERR]  {err}");
+        foreach (var warn in report.Warnings)
+            Console.WriteLine($"  [WARN] {warn}");
+
+        return report.IsHealthy ? 0 : 1;
+    }
+
+    private static int HandleGpa(BackupDocument doc, string[] extraArgs)
+    {
+        var summary = GpaSimulator.Compute(doc.Grades);
+        Console.WriteLine($"Total Credits: {summary.TotalCredits}");
+        Console.WriteLine($"Cumulative GPA: {summary.Gpa10:F2}/10 · {summary.Gpa4:F2}/4.0 ({summary.Standing})");
+
+        foreach (var sem in doc.Grades.GroupBy(g => g.Semester).OrderBy(g => g.Key))
+        {
+            var s = GpaSimulator.Compute(sem);
+            Console.WriteLine($"  - {sem.Key}: {s.TotalCredits} credits | {s.Gpa10:F2}/10 | {s.Gpa4:F2}/4.0");
+        }
+
+        if (extraArgs.Length >= 2 &&
+            double.TryParse(extraArgs[0], out double targetGpa4) &&
+            int.TryParse(extraArgs[1], out int remainingCredits))
+        {
+            double? required = GpaSimulator.RequiredGpa4ForTarget(
+                summary.Gpa4,
+                summary.TotalCredits,
+                remainingCredits,
+                targetGpa4
+            );
+            if (required.HasValue)
+            {
+                string feasible = required.Value <= 4.0 ? "Achievable" : "Exceeds 4.0";
+                Console.WriteLine($"Required GPA over next {remainingCredits} credits for {targetGpa4:F2}: {required.Value:F2} ({feasible})");
+            }
+        }
+        return 0;
+    }
+
+    private static int HandleIcs(BackupDocument doc, string[] extraArgs)
+    {
+        string ics = BackupAuditService.ExportIcsCalendar(doc.Slots);
+        if (extraArgs.Length >= 1)
+        {
+            File.WriteAllText(extraArgs[0], ics);
+            Console.WriteLine($"Exported {doc.Slots.Count} timetable slots to {extraArgs[0]}");
+        }
+        else
+        {
+            Console.Write(ics);
+        }
+        return 0;
+    }
+
+    private static int UnknownCommand(string cmd)
+    {
+        Console.Error.WriteLine($"Unknown command '{cmd}'.");
+        PrintUsage();
+        return 2;
+    }
+
+    private static void PrintUsage()
+    {
+        Console.WriteLine("KronoFlow.Cli — Backup Auditor, GPA Simulator & ICS Exporter");
+        Console.WriteLine("Usage:");
+        Console.WriteLine("  KronoFlow.Cli audit <backup.json>");
+        Console.WriteLine("  KronoFlow.Cli gpa <backup.json> [targetGpa4 remainingCredits]");
+        Console.WriteLine("  KronoFlow.Cli ics <backup.json> [output.ics]");
+        Console.WriteLine("  KronoFlow.Cli --self-test");
+    }
+
+    private static int RunSelfTest()
+    {
+        var sample = new BackupDocument
+        {
+            User = new UserProfileDto { Name = "Tester", DailyGoalMinutes = 120 },
+            Subjects = [new SubjectDto { Id = "sub-1", Name = "Algorithms", TargetHours = 30 }],
+            Grades =
+            [
+                new GradeDto { CourseName = "DSA", Credits = 4, Score10 = 9.0, Semester = "HK1" },
+                new GradeDto { CourseName = "OS", Credits = 3, Score10 = 8.0, Semester = "HK1" },
+            ],
+            Slots =
+            [
+                new ScheduleSlotDto { Id = "sl-1", DayOfWeek = 1, StartTime = "08:00", EndTime = "10:00", Title = "DSA", Location = "A101" },
+                new ScheduleSlotDto { Id = "sl-2", DayOfWeek = 1, StartTime = "09:30", EndTime = "11:00", Title = "OS", Location = "B202" },
+            ],
+            Flashcards = [new FlashcardDto { Id = "fc-1", Front = "LIFO?", Back = "Stack", Mastery = 4 }],
+        };
+
+        var audit = BackupAuditService.Validate(sample);
+        Trace.Assert(audit.IsHealthy);
+        Trace.Assert(audit.TimetableConflicts == 1);
+
+        var gpa = GpaSimulator.Compute(sample.Grades);
+        Trace.Assert(gpa.TotalCredits == 7);
+        Trace.Assert(Math.Abs(gpa.Gpa4 - 3.79) < 0.02);
+
+        string ics = BackupAuditService.ExportIcsCalendar(sample.Slots, new DateOnly(2026, 12, 7));
+        Trace.Assert(ics.Contains("BEGIN:VCALENDAR") && ics.Contains("SUMMARY:DSA"));
+
+        Console.WriteLine("KronoFlow.Cli self-test passed.");
+        return 0;
+    }
+}

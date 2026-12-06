@@ -1,0 +1,32 @@
+# KronoFlow Companion Tools
+
+Standalone CLI utilities and database scripts that complement the Next.js web application without affecting Vercel serverless builds.
+
+## Python (`tools/python/`)
+- `kronoflow_analytics.py` — Parses a `kronoflow-backup-*.json` export to compute study streaks, peak focus hours, GPA summaries, overdue tasks, and Markdown/CSV reports.
+  ```bash
+  python tools/python/kronoflow_analytics.py kronoflow-backup.json --csv subjects.csv
+  python tools/python/kronoflow_analytics.py --self-test
+  ```
+- `sm2_scheduler.py` — SM-2 spaced repetition simulator and CSV/TSV flashcard deck converter.
+  ```bash
+  python tools/python/sm2_scheduler.py --self-test
+  ```
+
+## C++20 (`tools/cpp/`)
+- `study_scheduler.hpp`, `study_scheduler.cpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, and 0/1 knapsack Pomodoro sprint packer.
+  ```bash
+  cmake -S tools/cpp -B tools/cpp/build
+  cmake --build tools/cpp/build
+  ```
+
+## C# / .NET (`tools/csharp/KronoFlow.Cli/`)
+- `KronoFlow.Cli` — Cross-platform .NET CLI to audit backup JSON integrity, simulate target GPA requirements, and export `.ics` timetables.
+  ```bash
+  dotnet run --project tools/csharp/KronoFlow.Cli -- --self-test
+  dotnet run --project tools/csharp/KronoFlow.Cli -- audit kronoflow-backup.json
+  ```
+
+## SQL & Shell (`db/sql/`, `scripts/`)
+- `db/sql/analytics_views.sql` — PostgreSQL reporting views and gaps-and-islands streak queries matching `src/db/schema.ts`.
+- `scripts/verify-deploy.sh` — Pre-deploy verification script for Vercel / CI.
