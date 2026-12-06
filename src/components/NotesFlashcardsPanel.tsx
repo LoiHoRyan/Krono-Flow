@@ -1400,7 +1400,7 @@ ${note.content}`, count: 5 }),
             </div>
             <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1.5 text-[11px]">
               <div className="flex flex-wrap gap-1">
-                <button type="button" onClick={() = aria-label="Đóng" title="Đóng (Esc)"> insertMdSnippet(" **in đậm** ")} className="rounded px-1.5 py-0.5 font-bold hover:bg-[var(--bg-elevated)]">B</button>
+                <button type="button" onClick={() => insertMdSnippet(" **in đậm** ")} className="rounded px-1.5 py-0.5 font-bold hover:bg-[var(--bg-elevated)]">B</button>
                 <button type="button" onClick={() => insertMdSnippet(" *nghiêng* ")} className="rounded px-1.5 py-0.5 italic hover:bg-[var(--bg-elevated)]">I</button>
                 <button type="button" onClick={() => insertMdSnippet(" `code` ")} className="rounded px-1.5 py-0.5 font-mono hover:bg-[var(--bg-elevated)]">&lt;/&gt;</button>
                 <button type="button" onClick={() => insertMdSnippet("\n## Tiêu đề mục\n")} className="rounded px-1.5 py-0.5 hover:bg-[var(--bg-elevated)]">H2</button>
