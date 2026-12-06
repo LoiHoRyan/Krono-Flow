@@ -402,7 +402,7 @@ export function DashboardBento({
   const completedSessions = sessions.filter((s) => s.status === "completed");
   const totalMinutes = completedSessions.reduce((a, b) => a + b.actualMinutes, 0);
   const completedTodos = todos.filter((t) => t.isCompleted).length;
-  const masteredCards = flashcards.filter((c) => c.mastery >= 4).length;
+  const masteredCards = flashcards.filter((c) => c.mastery >= 3).length;
   const levelInfo = computeLevelInfo(totalMinutes, completedTodos, masteredCards);
 
   const dayMap = new Map<string, number>();
@@ -506,7 +506,9 @@ export function DashboardBento({
   const quotes = [...customQuotes, ...(lang === "vi" ? QUOTES_VI : QUOTES_EN)];
 
   // Kỳ thi gần nhất cho Spotlight Countdown (Ngày : Giờ : Phút : Giây)
-  const upcomingExam = exams.find((e) => new Date(e.examDate).getTime() > nowMs);
+  const upcomingExam = [...exams]
+    .filter((e) => new Date(e.examDate).getTime() > nowMs)
+    .sort((a, b) => new Date(a.examDate).getTime() - new Date(b.examDate).getTime())[0];
   const spotlightDiff = upcomingExam
     ? Math.max(0, Math.floor((new Date(upcomingExam.examDate).getTime() - nowMs) / 1000))
     : 0;

@@ -56,156 +56,147 @@ import {
 import {cn, formatDuration, normalizeVi, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { playUiTick } from "@/lib/ui-sounds";
 import { applyThemeToDocument, computeLevelInfo, WALLPAPERS } from "@/lib/themes";
+import dynamic from "next/dynamic";
 import { LanguageProvider, LanguageToggle, useLang } from "@/lib/i18n";
 import { AuthScreen } from "@/components/AuthScreen";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
-import { QuickScratchpad } from "@/components/QuickScratchpad";
-import { QuickCaptureModal } from "@/components/QuickCaptureModal";
-import { ShortcutsModal } from "@/components/ShortcutsModal";
-import { AiCopilotDrawer } from "@/components/AiCopilotDrawer";
-import { WeeklyReviewModal } from "@/components/WeeklyReviewModal";
-import { OnboardingModal } from "@/components/OnboardingModal";
-import { CheatSheetModal } from "@/components/CheatSheetModal";
-import { LastMinuteCramModal } from "@/components/LastMinuteCramModal";
-import { StandbyClockModal } from "@/components/StandbyClockModal";
-import { MediaPlayerWidget } from "@/components/MediaPlayerWidget";
-import { StudyAllocatorModal } from "@/components/StudyAllocatorModal";
-import { ExamToolkitModal } from "@/components/ExamToolkitModal";
 import { EyeCareToggle } from "@/components/EyeCareToggle";
-import { StudyWhiteboardModal } from "@/components/StudyWhiteboardModal";
-import { GlobalSpotlightModal } from "@/components/GlobalSpotlightModal";
-import { StudentUtilitiesModal } from "@/components/StudentUtilitiesModal";
-import { StudyDockDrawer } from "@/components/StudyDockDrawer";
-import { StickyNotesOverlay } from "@/components/StickyNotesOverlay";
-import { ProStudySuiteModal } from "@/components/ProStudySuiteModal";
-import { TechFinanceLabModal } from "@/components/TechFinanceLabModal";
-import { ExamPacerMeetingModal } from "@/components/ExamPacerMeetingModal";
-import { QuickPortalAndDailyModal } from "@/components/QuickPortalAndDailyModal";
-import { MindReadVocabModal } from "@/components/MindReadVocabModal";
-import { LifeBalancePinModal } from "@/components/LifeBalancePinModal";
-import { WrappedDiffRotationModal } from "@/components/WrappedDiffRotationModal";
-import { AcademicLifeHubModal } from "@/components/AcademicLifeHubModal";
-import { RubricQaWorldModal } from "@/components/RubricQaWorldModal";
-import { CramTimeBlockReportModal } from "@/components/CramTimeBlockReportModal";
 import { GlobalToastBridge } from "@/components/GlobalToastBridge";
 import { GlobalDialogBridge } from "@/components/GlobalDialogBridge";
-import { MicroBreakExamMilestonesModal } from "@/components/MicroBreakExamMilestonesModal";
-import { PresentationPassGuardModal } from "@/components/PresentationPassGuardModal";
-import { DeadlineRadarExamSimModal } from "@/components/DeadlineRadarExamSimModal";
-import { GroupCpaSnippetModal } from "@/components/GroupCpaSnippetModal";
-import { PaceBulkDecisionModal } from "@/components/PaceBulkDecisionModal";
-import { EveningCountdownTableModal } from "@/components/EveningCountdownTableModal";
-import { TeamSlotReadinessUnitModal } from "@/components/TeamSlotReadinessUnitModal";
-import { FreeGapFeynmanHydrationModal } from "@/components/FreeGapFeynmanHydrationModal";
-import { SavingsPassSubmitModal } from "@/components/SavingsPassSubmitModal";
-import { SprintEssaySettlementModal } from "@/components/SprintEssaySettlementModal";
-import { EnergyCurvePackingModal } from "@/components/EnergyCurvePackingModal";
-import { SpacedDailyShortcutModal } from "@/components/SpacedDailyShortcutModal";
-import { PartTimeExamTextModal } from "@/components/PartTimeExamTextModal";
-import { InstallmentEmailLangModal } from "@/components/InstallmentEmailLangModal";
-import { StarPeerUrlCleanerModal } from "@/components/StarPeerUrlCleanerModal";
-import { BacklogStatsPitchModal } from "@/components/BacklogStatsPitchModal";
-import { RaciPaperPrintModal } from "@/components/RaciPaperPrintModal";
-import { LogbookScorecardTimezoneModal } from "@/components/LogbookScorecardTimezoneModal";
-import { ScholarshipPaletteSleepModal } from "@/components/ScholarshipPaletteSleepModal";
-import { CreditAttendanceScaleModal } from "@/components/CreditAttendanceScaleModal";
-import { FileNamerVideoSpeedModal } from "@/components/FileNamerVideoSpeedModal";
-import { CitationOutlineBudgetModal } from "@/components/CitationOutlineBudgetModal";
-import { QuizPacerSlideDensityModal } from "@/components/QuizPacerSlideDensityModal";
-import { OutlineLangCvModal } from "@/components/OutlineLangCvModal";
-import { StudyBalanceHabitMathModal } from "@/components/StudyBalanceHabitMathModal";
-import { InternSprintWordLimitModal } from "@/components/InternSprintWordLimitModal";
-import { DrlExamSevenDayMsgModal } from "@/components/DrlExamSevenDayMsgModal";
-import { ExamRoomLabErrorFormulaModal } from "@/components/ExamRoomLabErrorFormulaModal";
-import { DevEnvMediaRegexModal } from "@/components/DevEnvMediaRegexModal";
-import { BaseColorPassTechModal } from "@/components/BaseColorPassTechModal";
-import { WpmCaffeineBreakModal } from "@/components/WpmCaffeineBreakModal";
-import { FinalExamTargetChainModal } from "@/components/FinalExamTargetChainModal";
-import { ListDedupeTocDifficultyModal } from "@/components/ListDedupeTocDifficultyModal";
-import { TuitionInternEmailBioModal } from "@/components/TuitionInternEmailBioModal";
-import { JsonBase64UuidSlugModal } from "@/components/JsonBase64UuidSlugModal";
-import { MarkdownTableUnixLogicModal } from "@/components/MarkdownTableUnixLogicModal";
-import { ReadmeDormCreditLoadModal } from "@/components/ReadmeDormCreditLoadModal";
-import { GitCommitStopwatchDiscountModal } from "@/components/GitCommitStopwatchDiscountModal";
-import { DiffPxRemCombinatoricsModal } from "@/components/DiffPxRemCombinatoricsModal";
-import { CronMathDateFormatModal } from "@/components/CronMathDateFormatModal";
-import { CornellDateDiffAspectModal } from "@/components/CornellDateDiffAspectModal";
-import { SnippetVaultReadClubFundModal } from "@/components/SnippetVaultReadClubFundModal";
-import { IeltsHotkeysPercentModal } from "@/components/IeltsHotkeysPercentModal";
-import { StatsMatrixUnitScienceModal } from "@/components/StatsMatrixUnitScienceModal";
-import { BmiSavingsPassphraseModal } from "@/components/BmiSavingsPassphraseModal";
-import { TextCaseFuelInstallmentModal } from "@/components/TextCaseFuelInstallmentModal";
-import { CurrencyTdeeGeometryModal } from "@/components/CurrencyTdeeGeometryModal";
-import { SqlCrudGcdRomanModal } from "@/components/SqlCrudGcdRomanModal";
-import { CsvJsonZscoreMicSplitModal } from "@/components/CsvJsonZscoreMicSplitModal";
-import { HttpUrlChmodModal } from "@/components/HttpUrlChmodModal";
-import { JwtSubnetMockModal } from "@/components/JwtSubnetMockModal";
-import { WcagGitignoreSeoModal } from "@/components/WcagGitignoreSeoModal";
-import { CurlEnvBitwiseModal } from "@/components/CurlEnvBitwiseModal";
-import { JsonTsXmlSymbolsModal } from "@/components/JsonTsXmlSymbolsModal";
-import { EvnSalaryUnitModal } from "@/components/EvnSalaryUnitModal";
-import { ProbAlgebraCalcModal } from "@/components/ProbAlgebraCalcModal";
-import { Weekly168BudgetCountdownModal } from "@/components/Weekly168BudgetCountdownModal";
-import { AiTokenYamlHashModal } from "@/components/AiTokenYamlHashModal";
-import { SqlDialectJoinNormModal } from "@/components/SqlDialectJoinNormModal";
-import { VndWordsWorkdaysAgeModal } from "@/components/VndWordsWorkdaysAgeModal";
-import { BigOHashEssayModal } from "@/components/BigOHashEssayModal";
-import { CssFlexShadowTailwindModal } from "@/components/CssFlexShadowTailwindModal";
-import { CompoundPaceRecipeModal } from "@/components/CompoundPaceRecipeModal";
-import { MolarVectorConstModal } from "@/components/MolarVectorConstModal";
-import { GitPortsDockerModal } from "@/components/GitPortsDockerModal";
-import { SizeDownloadLoanModal } from "@/components/SizeDownloadLoanModal";
-import { MermaidLatexPitchModal } from "@/components/MermaidLatexPitchModal";
-import { SvgWaveClipEncodeModal } from "@/components/SvgWaveClipEncodeModal";
-import { UnitPriceVatSavings52Modal } from "@/components/UnitPriceVatSavings52Modal";
-import { FinanceNpvBepMarginModal } from "@/components/FinanceNpvBepMarginModal";
-import { SemverLicenseChangelogModal } from "@/components/SemverLicenseChangelogModal";
-import { WattPickerSleepCycleModal } from "@/components/WattPickerSleepCycleModal";
-import { RegressionCiSampleSizeModal } from "@/components/RegressionCiSampleSizeModal";
-import { TreeRegexShadesModal } from "@/components/TreeRegexShadesModal";
-import { MacroRoomSplitTimezoneModal } from "@/components/MacroRoomSplitTimezoneModal";
-import { SeriesComplexLogModal } from "@/components/SeriesComplexLogModal";
-import { CssGridKeycodeSecModal } from "@/components/CssGridKeycodeSecModal";
-import { MotorWarrantyCycleModal } from "@/components/MotorWarrantyCycleModal";
-import { DiffBase64CronModal } from "@/components/DiffBase64CronModal";
-import { MatrixTruthCramerModal } from "@/components/MatrixTruthCramerModal";
-import { RentPowerTripModal } from "@/components/RentPowerTripModal";
-import { UuidSlugUrlModal } from "@/components/UuidSlugUrlModal";
-import { PhysicsCircuitZscoreModal } from "@/components/PhysicsCircuitZscoreModal";
+import { MediaPlayerWidget } from "@/components/MediaPlayerWidget";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
-import { PomodoroTimer, SessionLogItem } from "@/components/PomodoroTimer";
-import { SubjectTodoPanel, SubjectRecord, TodoItem } from "@/components/SubjectTodoPanel";
-import { RoadmapPanel, RoadmapRecord } from "@/components/RoadmapPanel";
-import { AnalyticsPanel } from "@/components/AnalyticsPanel";
-import {
-  NotesFlashcardsPanel,
-  NoteRecord,
-  FlashcardRecord,
-  MistakeRecord,
-} from "@/components/NotesFlashcardsPanel";
-import {
-  ScheduleGpaPanel,
-  ScheduleSlotRecord,
-  GradeRecord,
-} from "@/components/ScheduleGpaPanel";
-import {
-  HabitsVaultPanel,
-  HabitRecord,
-  ResourceRecord,
-  ReflectionRecord,
-  BookRecord,
-} from "@/components/HabitsVaultPanel";
-import {
-  GoalsTimeblockPanel,
-  GoalRecord,
-  TimeBlockRecord,
-} from "@/components/GoalsTimeblockPanel";
-import { ExpensesPanel, ExpenseRecord } from "@/components/ExpensesPanel";
-import {
-  ExtendedUserProfile,
-  StudioSettingsPanel,
-} from "@/components/StudioSettingsPanel";
+import type { SessionLogItem } from "@/components/PomodoroTimer";
+import type { SubjectRecord, TodoItem } from "@/components/SubjectTodoPanel";
+import type { RoadmapRecord } from "@/components/RoadmapPanel";
+import type { NoteRecord, FlashcardRecord, MistakeRecord } from "@/components/NotesFlashcardsPanel";
+import type { ScheduleSlotRecord, GradeRecord } from "@/components/ScheduleGpaPanel";
+import type { HabitRecord, ResourceRecord, ReflectionRecord, BookRecord } from "@/components/HabitsVaultPanel";
+import type { GoalRecord, TimeBlockRecord } from "@/components/GoalsTimeblockPanel";
+import type { ExpenseRecord } from "@/components/ExpensesPanel";
+import type { ExtendedUserProfile } from "@/components/StudioSettingsPanel";
+
+const PomodoroTimer = dynamic(() => import("@/components/PomodoroTimer").then((m) => m.PomodoroTimer), { ssr: false });
+const SubjectTodoPanel = dynamic(() => import("@/components/SubjectTodoPanel").then((m) => m.SubjectTodoPanel), { ssr: false });
+const RoadmapPanel = dynamic(() => import("@/components/RoadmapPanel").then((m) => m.RoadmapPanel), { ssr: false });
+const AnalyticsPanel = dynamic(() => import("@/components/AnalyticsPanel").then((m) => m.AnalyticsPanel), { ssr: false });
+const NotesFlashcardsPanel = dynamic(() => import("@/components/NotesFlashcardsPanel").then((m) => m.NotesFlashcardsPanel), { ssr: false });
+const ScheduleGpaPanel = dynamic(() => import("@/components/ScheduleGpaPanel").then((m) => m.ScheduleGpaPanel), { ssr: false });
+const HabitsVaultPanel = dynamic(() => import("@/components/HabitsVaultPanel").then((m) => m.HabitsVaultPanel), { ssr: false });
+const GoalsTimeblockPanel = dynamic(() => import("@/components/GoalsTimeblockPanel").then((m) => m.GoalsTimeblockPanel), { ssr: false });
+const ExpensesPanel = dynamic(() => import("@/components/ExpensesPanel").then((m) => m.ExpensesPanel), { ssr: false });
+const StudioSettingsPanel = dynamic(() => import("@/components/StudioSettingsPanel").then((m) => m.StudioSettingsPanel), { ssr: false });
+
+const QuickScratchpad = dynamic(() => import("@/components/QuickScratchpad").then((m) => m.QuickScratchpad), { ssr: false });
+const QuickCaptureModal = dynamic(() => import("@/components/QuickCaptureModal").then((m) => m.QuickCaptureModal), { ssr: false });
+const ShortcutsModal = dynamic(() => import("@/components/ShortcutsModal").then((m) => m.ShortcutsModal), { ssr: false });
+const AiCopilotDrawer = dynamic(() => import("@/components/AiCopilotDrawer").then((m) => m.AiCopilotDrawer), { ssr: false });
+const WeeklyReviewModal = dynamic(() => import("@/components/WeeklyReviewModal").then((m) => m.WeeklyReviewModal), { ssr: false });
+const OnboardingModal = dynamic(() => import("@/components/OnboardingModal").then((m) => m.OnboardingModal), { ssr: false });
+const CheatSheetModal = dynamic(() => import("@/components/CheatSheetModal").then((m) => m.CheatSheetModal), { ssr: false });
+const LastMinuteCramModal = dynamic(() => import("@/components/LastMinuteCramModal").then((m) => m.LastMinuteCramModal), { ssr: false });
+const StandbyClockModal = dynamic(() => import("@/components/StandbyClockModal").then((m) => m.StandbyClockModal), { ssr: false });
+const StudyAllocatorModal = dynamic(() => import("@/components/StudyAllocatorModal").then((m) => m.StudyAllocatorModal), { ssr: false });
+const ExamToolkitModal = dynamic(() => import("@/components/ExamToolkitModal").then((m) => m.ExamToolkitModal), { ssr: false });
+const StudyWhiteboardModal = dynamic(() => import("@/components/StudyWhiteboardModal").then((m) => m.StudyWhiteboardModal), { ssr: false });
+const GlobalSpotlightModal = dynamic(() => import("@/components/GlobalSpotlightModal").then((m) => m.GlobalSpotlightModal), { ssr: false });
+const StudentUtilitiesModal = dynamic(() => import("@/components/StudentUtilitiesModal").then((m) => m.StudentUtilitiesModal), { ssr: false });
+const StudyDockDrawer = dynamic(() => import("@/components/StudyDockDrawer").then((m) => m.StudyDockDrawer), { ssr: false });
+const StickyNotesOverlay = dynamic(() => import("@/components/StickyNotesOverlay").then((m) => m.StickyNotesOverlay), { ssr: false });
+const ProStudySuiteModal = dynamic(() => import("@/components/ProStudySuiteModal").then((m) => m.ProStudySuiteModal), { ssr: false });
+const TechFinanceLabModal = dynamic(() => import("@/components/TechFinanceLabModal").then((m) => m.TechFinanceLabModal), { ssr: false });
+const ExamPacerMeetingModal = dynamic(() => import("@/components/ExamPacerMeetingModal").then((m) => m.ExamPacerMeetingModal), { ssr: false });
+const QuickPortalAndDailyModal = dynamic(() => import("@/components/QuickPortalAndDailyModal").then((m) => m.QuickPortalAndDailyModal), { ssr: false });
+const MindReadVocabModal = dynamic(() => import("@/components/MindReadVocabModal").then((m) => m.MindReadVocabModal), { ssr: false });
+const LifeBalancePinModal = dynamic(() => import("@/components/LifeBalancePinModal").then((m) => m.LifeBalancePinModal), { ssr: false });
+const WrappedDiffRotationModal = dynamic(() => import("@/components/WrappedDiffRotationModal").then((m) => m.WrappedDiffRotationModal), { ssr: false });
+const AcademicLifeHubModal = dynamic(() => import("@/components/AcademicLifeHubModal").then((m) => m.AcademicLifeHubModal), { ssr: false });
+const RubricQaWorldModal = dynamic(() => import("@/components/RubricQaWorldModal").then((m) => m.RubricQaWorldModal), { ssr: false });
+const CramTimeBlockReportModal = dynamic(() => import("@/components/CramTimeBlockReportModal").then((m) => m.CramTimeBlockReportModal), { ssr: false });
+const MicroBreakExamMilestonesModal = dynamic(() => import("@/components/MicroBreakExamMilestonesModal").then((m) => m.MicroBreakExamMilestonesModal), { ssr: false });
+const PresentationPassGuardModal = dynamic(() => import("@/components/PresentationPassGuardModal").then((m) => m.PresentationPassGuardModal), { ssr: false });
+const DeadlineRadarExamSimModal = dynamic(() => import("@/components/DeadlineRadarExamSimModal").then((m) => m.DeadlineRadarExamSimModal), { ssr: false });
+const GroupCpaSnippetModal = dynamic(() => import("@/components/GroupCpaSnippetModal").then((m) => m.GroupCpaSnippetModal), { ssr: false });
+const PaceBulkDecisionModal = dynamic(() => import("@/components/PaceBulkDecisionModal").then((m) => m.PaceBulkDecisionModal), { ssr: false });
+const EveningCountdownTableModal = dynamic(() => import("@/components/EveningCountdownTableModal").then((m) => m.EveningCountdownTableModal), { ssr: false });
+const TeamSlotReadinessUnitModal = dynamic(() => import("@/components/TeamSlotReadinessUnitModal").then((m) => m.TeamSlotReadinessUnitModal), { ssr: false });
+const FreeGapFeynmanHydrationModal = dynamic(() => import("@/components/FreeGapFeynmanHydrationModal").then((m) => m.FreeGapFeynmanHydrationModal), { ssr: false });
+const SavingsPassSubmitModal = dynamic(() => import("@/components/SavingsPassSubmitModal").then((m) => m.SavingsPassSubmitModal), { ssr: false });
+const SprintEssaySettlementModal = dynamic(() => import("@/components/SprintEssaySettlementModal").then((m) => m.SprintEssaySettlementModal), { ssr: false });
+const EnergyCurvePackingModal = dynamic(() => import("@/components/EnergyCurvePackingModal").then((m) => m.EnergyCurvePackingModal), { ssr: false });
+const SpacedDailyShortcutModal = dynamic(() => import("@/components/SpacedDailyShortcutModal").then((m) => m.SpacedDailyShortcutModal), { ssr: false });
+const PartTimeExamTextModal = dynamic(() => import("@/components/PartTimeExamTextModal").then((m) => m.PartTimeExamTextModal), { ssr: false });
+const InstallmentEmailLangModal = dynamic(() => import("@/components/InstallmentEmailLangModal").then((m) => m.InstallmentEmailLangModal), { ssr: false });
+const StarPeerUrlCleanerModal = dynamic(() => import("@/components/StarPeerUrlCleanerModal").then((m) => m.StarPeerUrlCleanerModal), { ssr: false });
+const BacklogStatsPitchModal = dynamic(() => import("@/components/BacklogStatsPitchModal").then((m) => m.BacklogStatsPitchModal), { ssr: false });
+const RaciPaperPrintModal = dynamic(() => import("@/components/RaciPaperPrintModal").then((m) => m.RaciPaperPrintModal), { ssr: false });
+const LogbookScorecardTimezoneModal = dynamic(() => import("@/components/LogbookScorecardTimezoneModal").then((m) => m.LogbookScorecardTimezoneModal), { ssr: false });
+const ScholarshipPaletteSleepModal = dynamic(() => import("@/components/ScholarshipPaletteSleepModal").then((m) => m.ScholarshipPaletteSleepModal), { ssr: false });
+const CreditAttendanceScaleModal = dynamic(() => import("@/components/CreditAttendanceScaleModal").then((m) => m.CreditAttendanceScaleModal), { ssr: false });
+const FileNamerVideoSpeedModal = dynamic(() => import("@/components/FileNamerVideoSpeedModal").then((m) => m.FileNamerVideoSpeedModal), { ssr: false });
+const CitationOutlineBudgetModal = dynamic(() => import("@/components/CitationOutlineBudgetModal").then((m) => m.CitationOutlineBudgetModal), { ssr: false });
+const QuizPacerSlideDensityModal = dynamic(() => import("@/components/QuizPacerSlideDensityModal").then((m) => m.QuizPacerSlideDensityModal), { ssr: false });
+const OutlineLangCvModal = dynamic(() => import("@/components/OutlineLangCvModal").then((m) => m.OutlineLangCvModal), { ssr: false });
+const StudyBalanceHabitMathModal = dynamic(() => import("@/components/StudyBalanceHabitMathModal").then((m) => m.StudyBalanceHabitMathModal), { ssr: false });
+const InternSprintWordLimitModal = dynamic(() => import("@/components/InternSprintWordLimitModal").then((m) => m.InternSprintWordLimitModal), { ssr: false });
+const DrlExamSevenDayMsgModal = dynamic(() => import("@/components/DrlExamSevenDayMsgModal").then((m) => m.DrlExamSevenDayMsgModal), { ssr: false });
+const ExamRoomLabErrorFormulaModal = dynamic(() => import("@/components/ExamRoomLabErrorFormulaModal").then((m) => m.ExamRoomLabErrorFormulaModal), { ssr: false });
+const DevEnvMediaRegexModal = dynamic(() => import("@/components/DevEnvMediaRegexModal").then((m) => m.DevEnvMediaRegexModal), { ssr: false });
+const BaseColorPassTechModal = dynamic(() => import("@/components/BaseColorPassTechModal").then((m) => m.BaseColorPassTechModal), { ssr: false });
+const WpmCaffeineBreakModal = dynamic(() => import("@/components/WpmCaffeineBreakModal").then((m) => m.WpmCaffeineBreakModal), { ssr: false });
+const FinalExamTargetChainModal = dynamic(() => import("@/components/FinalExamTargetChainModal").then((m) => m.FinalExamTargetChainModal), { ssr: false });
+const ListDedupeTocDifficultyModal = dynamic(() => import("@/components/ListDedupeTocDifficultyModal").then((m) => m.ListDedupeTocDifficultyModal), { ssr: false });
+const TuitionInternEmailBioModal = dynamic(() => import("@/components/TuitionInternEmailBioModal").then((m) => m.TuitionInternEmailBioModal), { ssr: false });
+const JsonBase64UuidSlugModal = dynamic(() => import("@/components/JsonBase64UuidSlugModal").then((m) => m.JsonBase64UuidSlugModal), { ssr: false });
+const MarkdownTableUnixLogicModal = dynamic(() => import("@/components/MarkdownTableUnixLogicModal").then((m) => m.MarkdownTableUnixLogicModal), { ssr: false });
+const ReadmeDormCreditLoadModal = dynamic(() => import("@/components/ReadmeDormCreditLoadModal").then((m) => m.ReadmeDormCreditLoadModal), { ssr: false });
+const GitCommitStopwatchDiscountModal = dynamic(() => import("@/components/GitCommitStopwatchDiscountModal").then((m) => m.GitCommitStopwatchDiscountModal), { ssr: false });
+const DiffPxRemCombinatoricsModal = dynamic(() => import("@/components/DiffPxRemCombinatoricsModal").then((m) => m.DiffPxRemCombinatoricsModal), { ssr: false });
+const CronMathDateFormatModal = dynamic(() => import("@/components/CronMathDateFormatModal").then((m) => m.CronMathDateFormatModal), { ssr: false });
+const CornellDateDiffAspectModal = dynamic(() => import("@/components/CornellDateDiffAspectModal").then((m) => m.CornellDateDiffAspectModal), { ssr: false });
+const SnippetVaultReadClubFundModal = dynamic(() => import("@/components/SnippetVaultReadClubFundModal").then((m) => m.SnippetVaultReadClubFundModal), { ssr: false });
+const IeltsHotkeysPercentModal = dynamic(() => import("@/components/IeltsHotkeysPercentModal").then((m) => m.IeltsHotkeysPercentModal), { ssr: false });
+const StatsMatrixUnitScienceModal = dynamic(() => import("@/components/StatsMatrixUnitScienceModal").then((m) => m.StatsMatrixUnitScienceModal), { ssr: false });
+const BmiSavingsPassphraseModal = dynamic(() => import("@/components/BmiSavingsPassphraseModal").then((m) => m.BmiSavingsPassphraseModal), { ssr: false });
+const TextCaseFuelInstallmentModal = dynamic(() => import("@/components/TextCaseFuelInstallmentModal").then((m) => m.TextCaseFuelInstallmentModal), { ssr: false });
+const CurrencyTdeeGeometryModal = dynamic(() => import("@/components/CurrencyTdeeGeometryModal").then((m) => m.CurrencyTdeeGeometryModal), { ssr: false });
+const SqlCrudGcdRomanModal = dynamic(() => import("@/components/SqlCrudGcdRomanModal").then((m) => m.SqlCrudGcdRomanModal), { ssr: false });
+const CsvJsonZscoreMicSplitModal = dynamic(() => import("@/components/CsvJsonZscoreMicSplitModal").then((m) => m.CsvJsonZscoreMicSplitModal), { ssr: false });
+const HttpUrlChmodModal = dynamic(() => import("@/components/HttpUrlChmodModal").then((m) => m.HttpUrlChmodModal), { ssr: false });
+const JwtSubnetMockModal = dynamic(() => import("@/components/JwtSubnetMockModal").then((m) => m.JwtSubnetMockModal), { ssr: false });
+const WcagGitignoreSeoModal = dynamic(() => import("@/components/WcagGitignoreSeoModal").then((m) => m.WcagGitignoreSeoModal), { ssr: false });
+const CurlEnvBitwiseModal = dynamic(() => import("@/components/CurlEnvBitwiseModal").then((m) => m.CurlEnvBitwiseModal), { ssr: false });
+const JsonTsXmlSymbolsModal = dynamic(() => import("@/components/JsonTsXmlSymbolsModal").then((m) => m.JsonTsXmlSymbolsModal), { ssr: false });
+const EvnSalaryUnitModal = dynamic(() => import("@/components/EvnSalaryUnitModal").then((m) => m.EvnSalaryUnitModal), { ssr: false });
+const ProbAlgebraCalcModal = dynamic(() => import("@/components/ProbAlgebraCalcModal").then((m) => m.ProbAlgebraCalcModal), { ssr: false });
+const Weekly168BudgetCountdownModal = dynamic(() => import("@/components/Weekly168BudgetCountdownModal").then((m) => m.Weekly168BudgetCountdownModal), { ssr: false });
+const AiTokenYamlHashModal = dynamic(() => import("@/components/AiTokenYamlHashModal").then((m) => m.AiTokenYamlHashModal), { ssr: false });
+const SqlDialectJoinNormModal = dynamic(() => import("@/components/SqlDialectJoinNormModal").then((m) => m.SqlDialectJoinNormModal), { ssr: false });
+const VndWordsWorkdaysAgeModal = dynamic(() => import("@/components/VndWordsWorkdaysAgeModal").then((m) => m.VndWordsWorkdaysAgeModal), { ssr: false });
+const BigOHashEssayModal = dynamic(() => import("@/components/BigOHashEssayModal").then((m) => m.BigOHashEssayModal), { ssr: false });
+const CssFlexShadowTailwindModal = dynamic(() => import("@/components/CssFlexShadowTailwindModal").then((m) => m.CssFlexShadowTailwindModal), { ssr: false });
+const CompoundPaceRecipeModal = dynamic(() => import("@/components/CompoundPaceRecipeModal").then((m) => m.CompoundPaceRecipeModal), { ssr: false });
+const MolarVectorConstModal = dynamic(() => import("@/components/MolarVectorConstModal").then((m) => m.MolarVectorConstModal), { ssr: false });
+const GitPortsDockerModal = dynamic(() => import("@/components/GitPortsDockerModal").then((m) => m.GitPortsDockerModal), { ssr: false });
+const SizeDownloadLoanModal = dynamic(() => import("@/components/SizeDownloadLoanModal").then((m) => m.SizeDownloadLoanModal), { ssr: false });
+const MermaidLatexPitchModal = dynamic(() => import("@/components/MermaidLatexPitchModal").then((m) => m.MermaidLatexPitchModal), { ssr: false });
+const SvgWaveClipEncodeModal = dynamic(() => import("@/components/SvgWaveClipEncodeModal").then((m) => m.SvgWaveClipEncodeModal), { ssr: false });
+const UnitPriceVatSavings52Modal = dynamic(() => import("@/components/UnitPriceVatSavings52Modal").then((m) => m.UnitPriceVatSavings52Modal), { ssr: false });
+const FinanceNpvBepMarginModal = dynamic(() => import("@/components/FinanceNpvBepMarginModal").then((m) => m.FinanceNpvBepMarginModal), { ssr: false });
+const SemverLicenseChangelogModal = dynamic(() => import("@/components/SemverLicenseChangelogModal").then((m) => m.SemverLicenseChangelogModal), { ssr: false });
+const WattPickerSleepCycleModal = dynamic(() => import("@/components/WattPickerSleepCycleModal").then((m) => m.WattPickerSleepCycleModal), { ssr: false });
+const RegressionCiSampleSizeModal = dynamic(() => import("@/components/RegressionCiSampleSizeModal").then((m) => m.RegressionCiSampleSizeModal), { ssr: false });
+const TreeRegexShadesModal = dynamic(() => import("@/components/TreeRegexShadesModal").then((m) => m.TreeRegexShadesModal), { ssr: false });
+const MacroRoomSplitTimezoneModal = dynamic(() => import("@/components/MacroRoomSplitTimezoneModal").then((m) => m.MacroRoomSplitTimezoneModal), { ssr: false });
+const SeriesComplexLogModal = dynamic(() => import("@/components/SeriesComplexLogModal").then((m) => m.SeriesComplexLogModal), { ssr: false });
+const CssGridKeycodeSecModal = dynamic(() => import("@/components/CssGridKeycodeSecModal").then((m) => m.CssGridKeycodeSecModal), { ssr: false });
+const MotorWarrantyCycleModal = dynamic(() => import("@/components/MotorWarrantyCycleModal").then((m) => m.MotorWarrantyCycleModal), { ssr: false });
+const DiffBase64CronModal = dynamic(() => import("@/components/DiffBase64CronModal").then((m) => m.DiffBase64CronModal), { ssr: false });
+const MatrixTruthCramerModal = dynamic(() => import("@/components/MatrixTruthCramerModal").then((m) => m.MatrixTruthCramerModal), { ssr: false });
+const RentPowerTripModal = dynamic(() => import("@/components/RentPowerTripModal").then((m) => m.RentPowerTripModal), { ssr: false });
+const UuidSlugUrlModal = dynamic(() => import("@/components/UuidSlugUrlModal").then((m) => m.UuidSlugUrlModal), { ssr: false });
+const PhysicsCircuitZscoreModal = dynamic(() => import("@/components/PhysicsCircuitZscoreModal").then((m) => m.PhysicsCircuitZscoreModal), { ssr: false });
+const CodePolyglotModal = dynamic(() => import("@/components/CodePolyglotModal").then((m) => m.CodePolyglotModal), { ssr: false });
 
 type TabId =
   | "dashboard"
@@ -344,7 +335,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setTabRaw(mappedParam);
         return;
       }
-      const saved = localStorage.getItem("kronoflow-last-tab-v1") as TabId | null;
+      const saved = (localStorage.getItem("kronoflow-last-tab-v1") || localStorage.getItem("kronoflow-last-tab")) as TabId | null;
       if (saved && NAV_DEF.some((n) => n.id === saved)) {
         setTabRaw(saved);
       }
@@ -404,10 +395,6 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   );
 
   useEffect(() => {
-    const savedTab = localStorage.getItem("kronoflow-last-tab") as TabId | null;
-    if (savedTab && NAV_DEF.some((n) => n.id === savedTab)) {
-      setTabRaw(savedTab);
-    }
     if (localStorage.getItem("kronoflow-high-contrast") === "on") {
       document.documentElement.classList.add("high-contrast");
     }
@@ -572,6 +559,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [rentPowerTripOpen, setRentPowerTripOpen] = useState(false);
   const [uuidSlugUrlOpen, setUuidSlugUrlOpen] = useState(false);
   const [physicsCircuitZscoreOpen, setPhysicsCircuitZscoreOpen] = useState(false);
+  const [codePolyglotOpen, setCodePolyglotOpen] = useState(false);
   const [crispBorder, setCrispBorder] = useState(false);
 
   useEffect(() => {
@@ -693,13 +681,13 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setBedtimeWarning(null);
       }
     };
-    checkBed();
-    const bedId = setInterval(checkBed, 60000);
-    return () => clearInterval(bedId);
     const savedGlass = Number(localStorage.getItem("kronoflow-glass-opacity") || "96");
     if (!isNaN(savedGlass)) {
       document.documentElement.style.setProperty("--glass-opacity", String(savedGlass / 100));
     }
+    checkBed();
+    const bedId = setInterval(checkBed, 60000);
+    return () => clearInterval(bedId);
   }, []);
 
   useEffect(() => {
@@ -739,6 +727,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     const next = warmLevel === 0 ? 20 : warmLevel === 20 ? 40 : 0;
     setWarmLevel(next);
     safeSetItem("kronoflow-warm-filter", String(next));
+    window.dispatchEvent(new Event("kronoflow-warm-change"));
   };
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
@@ -918,6 +907,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         setRentPowerTripOpen(false);
         setUuidSlugUrlOpen(false);
         setPhysicsCircuitZscoreOpen(false);
+        setCodePolyglotOpen(false);
         setRubricQaOpen(false);
         setAcademicHubOpen(false);
         setWrappedDiffOpen(false);
@@ -1042,7 +1032,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
 
   const todayIso = getLocalDateIso();
   const todayFocusedMins = props.sessions
-    .filter((s) => s.status === "completed" && s.startedAt.slice(0, 10) === todayIso)
+    .filter((s) => s.status === "completed" && getLocalDateIso(new Date(s.startedAt)) === todayIso)
     .reduce((a, b) => a + b.actualMinutes, 0);
   const headerGoalPct = Math.min(
     100,
@@ -1065,46 +1055,52 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     <div className="relative min-h-screen lg:flex" style={bgStyle}>
       <TopFocusBar />
       <ConfettiBurst triggerKey={confettiKey} />
-      <QuickScratchpad open={padOpen} onClose={() => setPadOpen(false)} onRefresh={props.onRefresh} />
-      <ShortcutsModal
-        open={helpOpen}
-        onClose={() => setHelpOpen(false)}
-        onTrigger={(act) => {
-          if (act === "spotlight") setSpotlightOpen(true);
-          else if (act === "dock") setDockOpen(true);
-          else if (act === "standby") setStandbyOpen(true);
-          else if (act === "media") setMediaOpen((v) => !v);
-          else if (act === "ai") setAiOpen(true);
-          else if (act === "quick") setQuickOpen(true);
-          else if (act === "pad") setPadOpen((v) => !v);
-          else if (act === "toolbar") toggleToolbarCollapsed();
-          else if (act === "zen") {
-            setToolbarCollapsed((v) => {
-              const next = !v;
-              setSidebarMode(next ? "hidden" : "full");
-              return next;
-            });
-          } else if (act === "sidebar") {
-            setSidebarMode((m) => (m === "full" ? "compact" : m === "compact" ? "hidden" : "full"));
-          } else if (act === "prevtab") setTab(prevTabRef.current);
-          else if (act === "privacy") setPrivacyMode((v) => !v);
-          else if (act === "cmd") setCmdOpen(true);
-        }}
-      />
-      <AiCopilotDrawer
-        open={aiOpen}
-        onClose={() => setAiOpen(false)}
-        onNotify={notify}
-        onRefresh={props.onRefresh}
-      />
-      <WeeklyReviewModal
-        open={reviewOpen}
-        onClose={() => setReviewOpen(false)}
-        sessions={props.sessions}
-        todos={props.todos}
-        onRefresh={props.onRefresh}
-        onNotify={notify}
-      />
+      {padOpen && <QuickScratchpad open={padOpen} onClose={() => setPadOpen(false)} onRefresh={props.onRefresh} />}
+      {helpOpen && (
+        <ShortcutsModal
+          open={helpOpen}
+          onClose={() => setHelpOpen(false)}
+          onTrigger={(act) => {
+            if (act === "spotlight") setSpotlightOpen(true);
+            else if (act === "dock") setDockOpen(true);
+            else if (act === "standby") setStandbyOpen(true);
+            else if (act === "media") setMediaOpen((v) => !v);
+            else if (act === "ai") setAiOpen(true);
+            else if (act === "quick") setQuickOpen(true);
+            else if (act === "pad") setPadOpen((v) => !v);
+            else if (act === "toolbar") toggleToolbarCollapsed();
+            else if (act === "zen") {
+              setToolbarCollapsed((v) => {
+                const next = !v;
+                setSidebarMode(next ? "hidden" : "full");
+                return next;
+              });
+            } else if (act === "sidebar") {
+              setSidebarMode((m) => (m === "full" ? "compact" : m === "compact" ? "hidden" : "full"));
+            } else if (act === "prevtab") setTab(prevTabRef.current);
+            else if (act === "privacy") setPrivacyMode((v) => !v);
+            else if (act === "cmd") setCmdOpen(true);
+          }}
+        />
+      )}
+      {aiOpen && (
+        <AiCopilotDrawer
+          open={aiOpen}
+          onClose={() => setAiOpen(false)}
+          onNotify={notify}
+          onRefresh={props.onRefresh}
+        />
+      )}
+      {reviewOpen && (
+        <WeeklyReviewModal
+          open={reviewOpen}
+          onClose={() => setReviewOpen(false)}
+          sessions={props.sessions}
+          todos={props.todos}
+          onRefresh={props.onRefresh}
+          onNotify={notify}
+        />
+      )}
       {warmLevel > 0 && (
         <div
           aria-hidden="true"
@@ -1115,552 +1111,364 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
           }}
         />
       )}
-      <CheatSheetModal open={cheatOpen} onClose={() => setCheatOpen(false)} />
-      <StandbyClockModal open={standbyOpen} onClose={() => setStandbyOpen(false)} exams={props.exams} />
-      <StudyAllocatorModal open={allocatorOpen} onClose={() => setAllocatorOpen(false)} subjects={props.subjects} />
-      <ExamToolkitModal open={toolkitOpen} onClose={() => setToolkitOpen(false)} subjects={props.subjects} notes={props.notes} mistakes={props.mistakes} exams={props.exams} />
-      <StudyWhiteboardModal open={whiteboardOpen} onClose={() => setWhiteboardOpen(false)} />
-      <GlobalSpotlightModal open={spotlightOpen} onClose={() => setSpotlightOpen(false)} subjects={props.subjects} todos={props.todos} notes={props.notes} flashcards={props.flashcards} exams={props.exams} grades={props.grades} roadmaps={props.roadmaps} goals={props.goals} habits={props.habits} onJumpTab={(t) => setTab(t)} />
-      <StudentUtilitiesModal open={utilsOpen} onClose={() => setUtilsOpen(false)} subjects={props.subjects} />
-      <StudyDockDrawer
-        open={dockOpen}
-        onClose={() => setDockOpen(false)}
-        onOpenSpotlight={() => setSpotlightOpen(true)}
-        onOpenWhiteboard={() => setWhiteboardOpen(true)}
-        onOpenAllocator={() => setAllocatorOpen(true)}
-        onOpenToolkit={() => setToolkitOpen(true)}
-        onOpenUtils={() => setUtilsOpen(true)}
-        onOpenProSuite={() => setProSuiteOpen(true)}
-        onToggleSticky={() => setStickyOpen((v) => !v)}
-        onOpenStandby={() => setStandbyOpen(true)}
-        onToggleMedia={() => setMediaOpen((v) => !v)}
-        onOpenTechLab={() => setTechLabOpen(true)}
-        onOpenPacer={() => setPacerOpen(true)}
-        onOpenPortals={() => setPortalsOpen(true)}
-        onOpenMindRead={() => setMindReadOpen(true)}
-        onOpenLifePin={() => setLifePinOpen(true)}
-        onOpenWrappedDiff={() => setWrappedDiffOpen(true)}
-        onOpenAcademicHub={() => setAcademicHubOpen(true)}
-        onOpenRubricQa={() => setRubricQaOpen(true)}
-        onOpenCramReport={() => setCramReportOpen(true)}
-        onOpenMicroBreak={() => setMicroBreakOpen(true)}
-        onOpenRehearsalGuard={() => setRehearsalGuardOpen(true)}
-        onOpenDeadlineSim={() => setDeadlineSimOpen(true)}
-        onOpenGroupCpa={() => setGroupCpaOpen(true)}
-        onOpenPaceBulk={() => setPaceBulkOpen(true)}
-        onOpenEveningTable={() => setEveningTableOpen(true)}
-        onOpenTeamSlot={() => setTeamSlotOpen(true)}
-        onOpenFreeGap={() => setFreeGapOpen(true)}
-        onOpenSavingsPass={() => setSavingsPassOpen(true)}
-        onOpenSprintEssay={() => setSprintEssayOpen(true)}
-        onOpenEnergyCurve={() => setEnergyCurveOpen(true)}
-        onOpenSpacedDaily={() => setSpacedDailyOpen(true)}
-        onOpenPartTimeText={() => setPartTimeTextOpen(true)}
-        onOpenInstallmentEmail={() => setInstallmentEmailOpen(true)}
-        onOpenStarPeer={() => setStarPeerOpen(true)}
-        onOpenBacklogStats={() => setBacklogStatsOpen(true)}
-        onOpenRaciPaper={() => setRaciPaperOpen(true)}
-        onOpenLogbookScore={() => setLogbookScoreOpen(true)}
-        onOpenScholarshipPalette={() => setScholarPaletteOpen(true)}
-        onOpenCreditAttendance={() => setCreditAttendanceOpen(true)}
-        onOpenFileNamer={() => setFileNamerOpen(true)}
-        onOpenCitationBudget={() => setCitationBudgetOpen(true)}
-        onOpenQuizPacer={() => setQuizPacerOpen(true)}
-        onOpenOutlineLangCv={() => setOutlineLangCvOpen(true)}
-        onOpenStudyBalance={() => setStudyBalanceOpen(true)}
-        onOpenInternSprint={() => setInternSprintOpen(true)}
-        onOpenDrlSevenDay={() => setDrlSevenDayOpen(true)}
-        onOpenExamRoomLab={() => setExamRoomLabOpen(true)}
-        onOpenDevEnvRegex={() => setDevEnvRegexOpen(true)}
-        onOpenBaseColorPass={() => setBaseColorPassOpen(true)}
-        onOpenWpmCaffeine={() => setWpmCaffeineOpen(true)}
-        onOpenFinalTarget={() => setFinalTargetOpen(true)}
-        onOpenListToc={() => setListTocOpen(true)}
-        onOpenTuitionEmail={() => setTuitionEmailOpen(true)}
-        onOpenJsonCodec={() => setJsonCodecOpen(true)}
-        onOpenMdTableUnix={() => setMdTableUnixOpen(true)}
-        onOpenReadmeDorm={() => setReadmeDormOpen(true)}
-        onOpenGitStopwatch={() => setGitStopwatchOpen(true)}
-        onOpenDiffPxRem={() => setDiffPxRemOpen(true)}
-        onOpenCronMath={() => setCronMathOpen(true)}
-        onOpenCornellAspect={() => setCornellAspectOpen(true)}
-        onOpenSnippetFund={() => setSnippetFundOpen(true)}
-        onOpenIeltsPercent={() => setIeltsPercentOpen(true)}
-        onOpenStatsMatrix={() => setStatsMatrixOpen(true)}
-        onOpenBmiPassphrase={() => setBmiPassphraseOpen(true)}
-        onOpenTextCaseFuel={() => setTextCaseFuelOpen(true)}
-        onOpenCurrencyTdee={() => setCurrencyTdeeOpen(true)}
-        onOpenSqlGcd={() => setSqlGcdOpen(true)}
-        onOpenCsvJsonZscore={() => setCsvJsonZscoreOpen(true)}
-        onOpenHttpUrlChmod={() => setHttpUrlChmodOpen(true)}
-        onOpenJwtSubnetMock={() => setJwtSubnetMockOpen(true)}
-        onOpenWcagGitignoreSeo={() => setWcagGitignoreSeoOpen(true)}
-        onOpenCurlEnvBitwise={() => setCurlEnvBitwiseOpen(true)}
-        onOpenJsonTsXmlSymbols={() => setJsonTsXmlSymbolsOpen(true)}
-        onOpenEvnSalaryUnit={() => setEvnSalaryUnitOpen(true)}
-        onOpenProbAlgebraCalc={() => setProbAlgebraCalcOpen(true)}
-        onOpenWeekly168Budget={() => setWeekly168BudgetOpen(true)}
-        onOpenAiTokenYamlHash={() => setAiTokenYamlHashOpen(true)}
-        onOpenSqlDialectJoinNorm={() => setSqlDialectJoinNormOpen(true)}
-        onOpenVndWordsWorkdays={() => setVndWordsWorkdaysOpen(true)}
-        onOpenBigOHashEssay={() => setBigOHashEssayOpen(true)}
-        onOpenCssFlexShadowTailwind={() => setCssFlexShadowTailwindOpen(true)}
-        onOpenCompoundPaceRecipe={() => setCompoundPaceRecipeOpen(true)}
-        onOpenMolarVectorConst={() => setMolarVectorConstOpen(true)}
-        onOpenGitPortsDocker={() => setGitPortsDockerOpen(true)}
-        onOpenSizeDownloadLoan={() => setSizeDownloadLoanOpen(true)}
-        onOpenMermaidLatexPitch={() => setMermaidLatexPitchOpen(true)}
-        onOpenSvgWaveClipEncode={() => setSvgWaveClipEncodeOpen(true)}
-        onOpenUnitPriceVatSavings52={() => setUnitPriceVat52Open(true)}
-        onOpenFinanceNpvBepMargin={() => setFinanceNpvBepOpen(true)}
-        onOpenSemverLicenseChangelog={() => setSemverLicenseChangelogOpen(true)}
-        onOpenWattPickerSleep90={() => setWattPickerSleep90Open(true)}
-        onOpenRegressionCiSampleSize={() => setRegressionCiSampleOpen(true)}
-        onOpenTreeRegexShades={() => setTreeRegexShadesOpen(true)}
-        onOpenMacroRoomSplitTz={() => setMacroRoomSplitTzOpen(true)}
-        onOpenSeriesComplexLog={() => setSeriesComplexLogOpen(true)}
-        onOpenCssGridKeycodeSec={() => setCssGridKeycodeSecOpen(true)}
-        onOpenMotorWarrantyCycle={() => setMotorWarrantyCycleOpen(true)}
-        onOpenDiffBase64Cron={() => setDiffBase64CronOpen(true)}
-        onOpenMatrixTruthCramer={() => setMatrixTruthCramerOpen(true)}
-        onOpenRentPowerTrip={() => setRentPowerTripOpen(true)}
-        onOpenUuidSlugUrl={() => setUuidSlugUrlOpen(true)}
-        onOpenPhysicsCircuitZscore={() => setPhysicsCircuitZscoreOpen(true)}
-      />
-      <RubricQaWorldModal
-        open={rubricQaOpen}
-        onClose={() => setRubricQaOpen(false)}
-        exams={props.exams}
-        subjects={props.subjects}
-      />
-      <ScholarshipPaletteSleepModal
-        open={scholarPaletteOpen}
-        onClose={() => setScholarPaletteOpen(false)}
-      />
-      <CreditAttendanceScaleModal
-        open={creditAttendanceOpen}
-        onClose={() => setCreditAttendanceOpen(false)}
-        grades={props.grades}
-      />
-      <FileNamerVideoSpeedModal
-        open={fileNamerOpen}
-        onClose={() => setFileNamerOpen(false)}
-      />
-      <CitationOutlineBudgetModal
-        open={citationBudgetOpen}
-        onClose={() => setCitationBudgetOpen(false)}
-      />
-      <QuizPacerSlideDensityModal
-        open={quizPacerOpen}
-        onClose={() => setQuizPacerOpen(false)}
-      />
-      <OutlineLangCvModal
-        open={outlineLangCvOpen}
-        onClose={() => setOutlineLangCvOpen(false)}
-      />
-      <StudyBalanceHabitMathModal
-        open={studyBalanceOpen}
-        onClose={() => setStudyBalanceOpen(false)}
-      />
-      <InternSprintWordLimitModal
-        open={internSprintOpen}
-        onClose={() => setInternSprintOpen(false)}
-      />
-      <DrlExamSevenDayMsgModal
-        open={drlSevenDayOpen}
-        onClose={() => setDrlSevenDayOpen(false)}
-      />
-      <ExamRoomLabErrorFormulaModal
-        open={examRoomLabOpen}
-        onClose={() => setExamRoomLabOpen(false)}
-      />
-      <DevEnvMediaRegexModal
-        open={devEnvRegexOpen}
-        onClose={() => setDevEnvRegexOpen(false)}
-      />
-      <BaseColorPassTechModal
-        open={baseColorPassOpen}
-        onClose={() => setBaseColorPassOpen(false)}
-      />
-      <WpmCaffeineBreakModal
-        open={wpmCaffeineOpen}
-        onClose={() => setWpmCaffeineOpen(false)}
-      />
-      <FinalExamTargetChainModal
-        open={finalTargetOpen}
-        onClose={() => setFinalTargetOpen(false)}
-      />
-      <ListDedupeTocDifficultyModal
-        open={listTocOpen}
-        onClose={() => setListTocOpen(false)}
-      />
-      <TuitionInternEmailBioModal
-        open={tuitionEmailOpen}
-        onClose={() => setTuitionEmailOpen(false)}
-      />
-      <JsonBase64UuidSlugModal
-        open={jsonCodecOpen}
-        onClose={() => setJsonCodecOpen(false)}
-      />
-      <MarkdownTableUnixLogicModal
-        open={mdTableUnixOpen}
-        onClose={() => setMdTableUnixOpen(false)}
-      />
-      <ReadmeDormCreditLoadModal
-        open={readmeDormOpen}
-        onClose={() => setReadmeDormOpen(false)}
-      />
-      <GitCommitStopwatchDiscountModal
-        open={gitStopwatchOpen}
-        onClose={() => setGitStopwatchOpen(false)}
-      />
-      <DiffPxRemCombinatoricsModal
-        open={diffPxRemOpen}
-        onClose={() => setDiffPxRemOpen(false)}
-      />
-      <CronMathDateFormatModal
-        open={cronMathOpen}
-        onClose={() => setCronMathOpen(false)}
-      />
-      <CornellDateDiffAspectModal
-        open={cornellAspectOpen}
-        onClose={() => setCornellAspectOpen(false)}
-      />
-      <SnippetVaultReadClubFundModal
-        open={snippetFundOpen}
-        onClose={() => setSnippetFundOpen(false)}
-      />
-      <IeltsHotkeysPercentModal
-        open={ieltsPercentOpen}
-        onClose={() => setIeltsPercentOpen(false)}
-      />
-      <StatsMatrixUnitScienceModal
-        open={statsMatrixOpen}
-        onClose={() => setStatsMatrixOpen(false)}
-      />
-      <BmiSavingsPassphraseModal
-        open={bmiPassphraseOpen}
-        onClose={() => setBmiPassphraseOpen(false)}
-      />
-      <TextCaseFuelInstallmentModal
-        open={textCaseFuelOpen}
-        onClose={() => setTextCaseFuelOpen(false)}
-      />
-      <CurrencyTdeeGeometryModal
-        open={currencyTdeeOpen}
-        onClose={() => setCurrencyTdeeOpen(false)}
-      />
-      <SqlCrudGcdRomanModal
-        open={sqlGcdOpen}
-        onClose={() => setSqlGcdOpen(false)}
-      />
-      <CsvJsonZscoreMicSplitModal
-        open={csvJsonZscoreOpen}
-        onClose={() => setCsvJsonZscoreOpen(false)}
-      />
-      <HttpUrlChmodModal
-        open={httpUrlChmodOpen}
-        onClose={() => setHttpUrlChmodOpen(false)}
-      />
-      <JwtSubnetMockModal
-        open={jwtSubnetMockOpen}
-        onClose={() => setJwtSubnetMockOpen(false)}
-      />
-      <WcagGitignoreSeoModal
-        open={wcagGitignoreSeoOpen}
-        onClose={() => setWcagGitignoreSeoOpen(false)}
-      />
-      <CurlEnvBitwiseModal
-        open={curlEnvBitwiseOpen}
-        onClose={() => setCurlEnvBitwiseOpen(false)}
-      />
-      <JsonTsXmlSymbolsModal
-        open={jsonTsXmlSymbolsOpen}
-        onClose={() => setJsonTsXmlSymbolsOpen(false)}
-      />
-      <EvnSalaryUnitModal
-        open={evnSalaryUnitOpen}
-        onClose={() => setEvnSalaryUnitOpen(false)}
-      />
-      <ProbAlgebraCalcModal
-        open={probAlgebraCalcOpen}
-        onClose={() => setProbAlgebraCalcOpen(false)}
-      />
-      <Weekly168BudgetCountdownModal
-        open={weekly168BudgetOpen}
-        onClose={() => setWeekly168BudgetOpen(false)}
-      />
-      <AiTokenYamlHashModal
-        open={aiTokenYamlHashOpen}
-        onClose={() => setAiTokenYamlHashOpen(false)}
-      />
-      <SqlDialectJoinNormModal
-        open={sqlDialectJoinNormOpen}
-        onClose={() => setSqlDialectJoinNormOpen(false)}
-      />
-      <VndWordsWorkdaysAgeModal
-        open={vndWordsWorkdaysOpen}
-        onClose={() => setVndWordsWorkdaysOpen(false)}
-      />
-      <BigOHashEssayModal
-        open={bigOHashEssayOpen}
-        onClose={() => setBigOHashEssayOpen(false)}
-      />
-      <CssFlexShadowTailwindModal
-        open={cssFlexShadowTailwindOpen}
-        onClose={() => setCssFlexShadowTailwindOpen(false)}
-      />
-      <CompoundPaceRecipeModal
-        open={compoundPaceRecipeOpen}
-        onClose={() => setCompoundPaceRecipeOpen(false)}
-      />
-      <MolarVectorConstModal
-        open={molarVectorConstOpen}
-        onClose={() => setMolarVectorConstOpen(false)}
-      />
-      <GitPortsDockerModal
-        open={gitPortsDockerOpen}
-        onClose={() => setGitPortsDockerOpen(false)}
-      />
-      <SizeDownloadLoanModal
-        open={sizeDownloadLoanOpen}
-        onClose={() => setSizeDownloadLoanOpen(false)}
-      />
-      <MermaidLatexPitchModal
-        open={mermaidLatexPitchOpen}
-        onClose={() => setMermaidLatexPitchOpen(false)}
-      />
-      <SvgWaveClipEncodeModal
-        open={svgWaveClipEncodeOpen}
-        onClose={() => setSvgWaveClipEncodeOpen(false)}
-      />
-      <UnitPriceVatSavings52Modal
-        open={unitPriceVat52Open}
-        onClose={() => setUnitPriceVat52Open(false)}
-      />
-      <FinanceNpvBepMarginModal
-        open={financeNpvBepOpen}
-        onClose={() => setFinanceNpvBepOpen(false)}
-      />
-      <SemverLicenseChangelogModal
-        open={semverLicenseChangelogOpen}
-        onClose={() => setSemverLicenseChangelogOpen(false)}
-      />
-      <WattPickerSleepCycleModal
-        open={wattPickerSleep90Open}
-        onClose={() => setWattPickerSleep90Open(false)}
-      />
-      <RegressionCiSampleSizeModal
-        open={regressionCiSampleOpen}
-        onClose={() => setRegressionCiSampleOpen(false)}
-      />
-      <TreeRegexShadesModal
-        open={treeRegexShadesOpen}
-        onClose={() => setTreeRegexShadesOpen(false)}
-      />
-      <MacroRoomSplitTimezoneModal
-        open={macroRoomSplitTzOpen}
-        onClose={() => setMacroRoomSplitTzOpen(false)}
-      />
-      <SeriesComplexLogModal
-        open={seriesComplexLogOpen}
-        onClose={() => setSeriesComplexLogOpen(false)}
-      />
-      <CssGridKeycodeSecModal
-        open={cssGridKeycodeSecOpen}
-        onClose={() => setCssGridKeycodeSecOpen(false)}
-      />
-      <MotorWarrantyCycleModal
-        open={motorWarrantyCycleOpen}
-        onClose={() => setMotorWarrantyCycleOpen(false)}
-      />
-      <DiffBase64CronModal
-        open={diffBase64CronOpen}
-        onClose={() => setDiffBase64CronOpen(false)}
-      />
-      <MatrixTruthCramerModal
-        open={matrixTruthCramerOpen}
-        onClose={() => setMatrixTruthCramerOpen(false)}
-      />
-      <RentPowerTripModal
-        open={rentPowerTripOpen}
-        onClose={() => setRentPowerTripOpen(false)}
-      />
-      <UuidSlugUrlModal
-        open={uuidSlugUrlOpen}
-        onClose={() => setUuidSlugUrlOpen(false)}
-      />
-      <PhysicsCircuitZscoreModal
-        open={physicsCircuitZscoreOpen}
-        onClose={() => setPhysicsCircuitZscoreOpen(false)}
-      />
-      <LogbookScorecardTimezoneModal
-        open={logbookScoreOpen}
-        onClose={() => setLogbookScoreOpen(false)}
-        sessions={props.sessions}
-        todos={props.todos}
-        habits={props.habits}
-        flashcards={props.flashcards}
-      />
-      <RaciPaperPrintModal
-        open={raciPaperOpen}
-        onClose={() => setRaciPaperOpen(false)}
-        onRefresh={props.onRefresh}
-      />
-      <BacklogStatsPitchModal
-        open={backlogStatsOpen}
-        onClose={() => setBacklogStatsOpen(false)}
-      />
-      <StarPeerUrlCleanerModal
-        open={starPeerOpen}
-        onClose={() => setStarPeerOpen(false)}
-      />
-      <InstallmentEmailLangModal
-        open={installmentEmailOpen}
-        onClose={() => setInstallmentEmailOpen(false)}
-        userName={props.user?.name ?? "KronoFlow"}
-      />
-      <PartTimeExamTextModal
-        open={partTimeTextOpen}
-        onClose={() => setPartTimeTextOpen(false)}
-      />
-      <SpacedDailyShortcutModal
-        open={spacedDailyOpen}
-        onClose={() => setSpacedDailyOpen(false)}
-      />
-      <EnergyCurvePackingModal
-        open={energyCurveOpen}
-        onClose={() => setEnergyCurveOpen(false)}
-      />
-      <SprintEssaySettlementModal
-        open={sprintEssayOpen}
-        onClose={() => setSprintEssayOpen(false)}
-      />
-      <SavingsPassSubmitModal
-        open={savingsPassOpen}
-        onClose={() => setSavingsPassOpen(false)}
-      />
-      <FreeGapFeynmanHydrationModal
-        open={freeGapOpen}
-        onClose={() => setFreeGapOpen(false)}
-        slots={props.slots}
-        onRefresh={props.onRefresh}
-      />
-      <TeamSlotReadinessUnitModal
-        open={teamSlotOpen}
-        onClose={() => setTeamSlotOpen(false)}
-      />
-      <EveningCountdownTableModal
-        open={eveningTableOpen}
-        onClose={() => setEveningTableOpen(false)}
-      />
-      <PaceBulkDecisionModal
-        open={paceBulkOpen}
-        onClose={() => setPaceBulkOpen(false)}
-        subjects={props.subjects}
-        onRefresh={props.onRefresh}
-      />
-      <GroupCpaSnippetModal
-        open={groupCpaOpen}
-        onClose={() => setGroupCpaOpen(false)}
-      />
-      <DeadlineRadarExamSimModal
-        open={deadlineSimOpen}
-        onClose={() => setDeadlineSimOpen(false)}
-        subjects={props.subjects}
-        todos={props.todos}
-        exams={props.exams}
-        goals={props.goals}
-      />
-      <PresentationPassGuardModal
-        open={rehearsalGuardOpen}
-        onClose={() => setRehearsalGuardOpen(false)}
-        onRefresh={props.onRefresh}
-      />
-      <MicroBreakExamMilestonesModal
-        open={microBreakOpen}
-        onClose={() => setMicroBreakOpen(false)}
-        exams={props.exams}
-        notes={props.notes}
-      />
-      <CramTimeBlockReportModal
-        open={cramReportOpen}
-        onClose={() => setCramReportOpen(false)}
-        userName={props.user?.name ?? "KronoFlow"}
-        subjects={props.subjects}
-        flashcards={props.flashcards}
-        mistakes={props.mistakes}
-        sessions={props.sessions}
-        todos={props.todos}
-        grades={props.grades}
-      />
+      {cheatOpen && <CheatSheetModal open={cheatOpen} onClose={() => setCheatOpen(false)} />}
+      {standbyOpen && <StandbyClockModal open={standbyOpen} onClose={() => setStandbyOpen(false)} exams={props.exams} />}
+      {allocatorOpen && <StudyAllocatorModal open={allocatorOpen} onClose={() => setAllocatorOpen(false)} subjects={props.subjects} />}
+      {toolkitOpen && <ExamToolkitModal open={toolkitOpen} onClose={() => setToolkitOpen(false)} subjects={props.subjects} notes={props.notes} mistakes={props.mistakes} exams={props.exams} />}
+      {whiteboardOpen && <StudyWhiteboardModal open={whiteboardOpen} onClose={() => setWhiteboardOpen(false)} />}
+      {spotlightOpen && <GlobalSpotlightModal open={spotlightOpen} onClose={() => setSpotlightOpen(false)} subjects={props.subjects} todos={props.todos} notes={props.notes} flashcards={props.flashcards} exams={props.exams} grades={props.grades} roadmaps={props.roadmaps} goals={props.goals} habits={props.habits} onJumpTab={(t) => setTab(t)} />}
+      {utilsOpen && <StudentUtilitiesModal open={utilsOpen} onClose={() => setUtilsOpen(false)} subjects={props.subjects} />}
+      {dockOpen && (
+        <StudyDockDrawer
+          open={dockOpen}
+          onClose={() => setDockOpen(false)}
+          onOpenSpotlight={() => setSpotlightOpen(true)}
+          onOpenWhiteboard={() => setWhiteboardOpen(true)}
+          onOpenAllocator={() => setAllocatorOpen(true)}
+          onOpenToolkit={() => setToolkitOpen(true)}
+          onOpenUtils={() => setUtilsOpen(true)}
+          onOpenProSuite={() => setProSuiteOpen(true)}
+          onToggleSticky={() => setStickyOpen((v) => !v)}
+          onOpenStandby={() => setStandbyOpen(true)}
+          onToggleMedia={() => setMediaOpen((v) => !v)}
+          onOpenTechLab={() => setTechLabOpen(true)}
+          onOpenPacer={() => setPacerOpen(true)}
+          onOpenPortals={() => setPortalsOpen(true)}
+          onOpenMindRead={() => setMindReadOpen(true)}
+          onOpenLifePin={() => setLifePinOpen(true)}
+          onOpenWrappedDiff={() => setWrappedDiffOpen(true)}
+          onOpenAcademicHub={() => setAcademicHubOpen(true)}
+          onOpenRubricQa={() => setRubricQaOpen(true)}
+          onOpenCramReport={() => setCramReportOpen(true)}
+          onOpenMicroBreak={() => setMicroBreakOpen(true)}
+          onOpenRehearsalGuard={() => setRehearsalGuardOpen(true)}
+          onOpenDeadlineSim={() => setDeadlineSimOpen(true)}
+          onOpenGroupCpa={() => setGroupCpaOpen(true)}
+          onOpenPaceBulk={() => setPaceBulkOpen(true)}
+          onOpenEveningTable={() => setEveningTableOpen(true)}
+          onOpenTeamSlot={() => setTeamSlotOpen(true)}
+          onOpenFreeGap={() => setFreeGapOpen(true)}
+          onOpenSavingsPass={() => setSavingsPassOpen(true)}
+          onOpenSprintEssay={() => setSprintEssayOpen(true)}
+          onOpenEnergyCurve={() => setEnergyCurveOpen(true)}
+          onOpenSpacedDaily={() => setSpacedDailyOpen(true)}
+          onOpenPartTimeText={() => setPartTimeTextOpen(true)}
+          onOpenInstallmentEmail={() => setInstallmentEmailOpen(true)}
+          onOpenStarPeer={() => setStarPeerOpen(true)}
+          onOpenBacklogStats={() => setBacklogStatsOpen(true)}
+          onOpenRaciPaper={() => setRaciPaperOpen(true)}
+          onOpenLogbookScore={() => setLogbookScoreOpen(true)}
+          onOpenScholarshipPalette={() => setScholarPaletteOpen(true)}
+          onOpenCreditAttendance={() => setCreditAttendanceOpen(true)}
+          onOpenFileNamer={() => setFileNamerOpen(true)}
+          onOpenCitationBudget={() => setCitationBudgetOpen(true)}
+          onOpenQuizPacer={() => setQuizPacerOpen(true)}
+          onOpenOutlineLangCv={() => setOutlineLangCvOpen(true)}
+          onOpenStudyBalance={() => setStudyBalanceOpen(true)}
+          onOpenInternSprint={() => setInternSprintOpen(true)}
+          onOpenDrlSevenDay={() => setDrlSevenDayOpen(true)}
+          onOpenExamRoomLab={() => setExamRoomLabOpen(true)}
+          onOpenDevEnvRegex={() => setDevEnvRegexOpen(true)}
+          onOpenBaseColorPass={() => setBaseColorPassOpen(true)}
+          onOpenWpmCaffeine={() => setWpmCaffeineOpen(true)}
+          onOpenFinalTarget={() => setFinalTargetOpen(true)}
+          onOpenListToc={() => setListTocOpen(true)}
+          onOpenTuitionEmail={() => setTuitionEmailOpen(true)}
+          onOpenJsonCodec={() => setJsonCodecOpen(true)}
+          onOpenMdTableUnix={() => setMdTableUnixOpen(true)}
+          onOpenReadmeDorm={() => setReadmeDormOpen(true)}
+          onOpenGitStopwatch={() => setGitStopwatchOpen(true)}
+          onOpenDiffPxRem={() => setDiffPxRemOpen(true)}
+          onOpenCronMath={() => setCronMathOpen(true)}
+          onOpenCornellAspect={() => setCornellAspectOpen(true)}
+          onOpenSnippetFund={() => setSnippetFundOpen(true)}
+          onOpenIeltsPercent={() => setIeltsPercentOpen(true)}
+          onOpenStatsMatrix={() => setStatsMatrixOpen(true)}
+          onOpenBmiPassphrase={() => setBmiPassphraseOpen(true)}
+          onOpenTextCaseFuel={() => setTextCaseFuelOpen(true)}
+          onOpenCurrencyTdee={() => setCurrencyTdeeOpen(true)}
+          onOpenSqlGcd={() => setSqlGcdOpen(true)}
+          onOpenCsvJsonZscore={() => setCsvJsonZscoreOpen(true)}
+          onOpenHttpUrlChmod={() => setHttpUrlChmodOpen(true)}
+          onOpenJwtSubnetMock={() => setJwtSubnetMockOpen(true)}
+          onOpenWcagGitignoreSeo={() => setWcagGitignoreSeoOpen(true)}
+          onOpenCurlEnvBitwise={() => setCurlEnvBitwiseOpen(true)}
+          onOpenJsonTsXmlSymbols={() => setJsonTsXmlSymbolsOpen(true)}
+          onOpenEvnSalaryUnit={() => setEvnSalaryUnitOpen(true)}
+          onOpenProbAlgebraCalc={() => setProbAlgebraCalcOpen(true)}
+          onOpenWeekly168Budget={() => setWeekly168BudgetOpen(true)}
+          onOpenAiTokenYamlHash={() => setAiTokenYamlHashOpen(true)}
+          onOpenSqlDialectJoinNorm={() => setSqlDialectJoinNormOpen(true)}
+          onOpenVndWordsWorkdays={() => setVndWordsWorkdaysOpen(true)}
+          onOpenBigOHashEssay={() => setBigOHashEssayOpen(true)}
+          onOpenCssFlexShadowTailwind={() => setCssFlexShadowTailwindOpen(true)}
+          onOpenCompoundPaceRecipe={() => setCompoundPaceRecipeOpen(true)}
+          onOpenMolarVectorConst={() => setMolarVectorConstOpen(true)}
+          onOpenGitPortsDocker={() => setGitPortsDockerOpen(true)}
+          onOpenSizeDownloadLoan={() => setSizeDownloadLoanOpen(true)}
+          onOpenMermaidLatexPitch={() => setMermaidLatexPitchOpen(true)}
+          onOpenSvgWaveClipEncode={() => setSvgWaveClipEncodeOpen(true)}
+          onOpenUnitPriceVatSavings52={() => setUnitPriceVat52Open(true)}
+          onOpenFinanceNpvBepMargin={() => setFinanceNpvBepOpen(true)}
+          onOpenSemverLicenseChangelog={() => setSemverLicenseChangelogOpen(true)}
+          onOpenWattPickerSleep90={() => setWattPickerSleep90Open(true)}
+          onOpenRegressionCiSampleSize={() => setRegressionCiSampleOpen(true)}
+          onOpenTreeRegexShades={() => setTreeRegexShadesOpen(true)}
+          onOpenMacroRoomSplitTz={() => setMacroRoomSplitTzOpen(true)}
+          onOpenSeriesComplexLog={() => setSeriesComplexLogOpen(true)}
+          onOpenCssGridKeycodeSec={() => setCssGridKeycodeSecOpen(true)}
+          onOpenMotorWarrantyCycle={() => setMotorWarrantyCycleOpen(true)}
+          onOpenDiffBase64Cron={() => setDiffBase64CronOpen(true)}
+          onOpenMatrixTruthCramer={() => setMatrixTruthCramerOpen(true)}
+          onOpenRentPowerTrip={() => setRentPowerTripOpen(true)}
+          onOpenUuidSlugUrl={() => setUuidSlugUrlOpen(true)}
+          onOpenPhysicsCircuitZscore={() => setPhysicsCircuitZscoreOpen(true)}
+          onOpenCodePolyglot={() => setCodePolyglotOpen(true)}
+        />
+      )}
+      {rubricQaOpen && (
+        <RubricQaWorldModal
+          open={rubricQaOpen}
+          onClose={() => setRubricQaOpen(false)}
+          exams={props.exams}
+          subjects={props.subjects}
+        />
+      )}
+      {scholarPaletteOpen && <ScholarshipPaletteSleepModal open={scholarPaletteOpen} onClose={() => setScholarPaletteOpen(false)} />}
+      {creditAttendanceOpen && <CreditAttendanceScaleModal open={creditAttendanceOpen} onClose={() => setCreditAttendanceOpen(false)} grades={props.grades} />}
+      {fileNamerOpen && <FileNamerVideoSpeedModal open={fileNamerOpen} onClose={() => setFileNamerOpen(false)} />}
+      {citationBudgetOpen && <CitationOutlineBudgetModal open={citationBudgetOpen} onClose={() => setCitationBudgetOpen(false)} />}
+      {quizPacerOpen && <QuizPacerSlideDensityModal open={quizPacerOpen} onClose={() => setQuizPacerOpen(false)} />}
+      {outlineLangCvOpen && <OutlineLangCvModal open={outlineLangCvOpen} onClose={() => setOutlineLangCvOpen(false)} />}
+      {studyBalanceOpen && <StudyBalanceHabitMathModal open={studyBalanceOpen} onClose={() => setStudyBalanceOpen(false)} />}
+      {internSprintOpen && <InternSprintWordLimitModal open={internSprintOpen} onClose={() => setInternSprintOpen(false)} />}
+      {drlSevenDayOpen && <DrlExamSevenDayMsgModal open={drlSevenDayOpen} onClose={() => setDrlSevenDayOpen(false)} />}
+      {examRoomLabOpen && <ExamRoomLabErrorFormulaModal open={examRoomLabOpen} onClose={() => setExamRoomLabOpen(false)} />}
+      {devEnvRegexOpen && <DevEnvMediaRegexModal open={devEnvRegexOpen} onClose={() => setDevEnvRegexOpen(false)} />}
+      {baseColorPassOpen && <BaseColorPassTechModal open={baseColorPassOpen} onClose={() => setBaseColorPassOpen(false)} />}
+      {wpmCaffeineOpen && <WpmCaffeineBreakModal open={wpmCaffeineOpen} onClose={() => setWpmCaffeineOpen(false)} />}
+      {finalTargetOpen && <FinalExamTargetChainModal open={finalTargetOpen} onClose={() => setFinalTargetOpen(false)} />}
+      {listTocOpen && <ListDedupeTocDifficultyModal open={listTocOpen} onClose={() => setListTocOpen(false)} />}
+      {tuitionEmailOpen && <TuitionInternEmailBioModal open={tuitionEmailOpen} onClose={() => setTuitionEmailOpen(false)} />}
+      {jsonCodecOpen && <JsonBase64UuidSlugModal open={jsonCodecOpen} onClose={() => setJsonCodecOpen(false)} />}
+      {mdTableUnixOpen && <MarkdownTableUnixLogicModal open={mdTableUnixOpen} onClose={() => setMdTableUnixOpen(false)} />}
+      {readmeDormOpen && <ReadmeDormCreditLoadModal open={readmeDormOpen} onClose={() => setReadmeDormOpen(false)} />}
+      {gitStopwatchOpen && <GitCommitStopwatchDiscountModal open={gitStopwatchOpen} onClose={() => setGitStopwatchOpen(false)} />}
+      {diffPxRemOpen && <DiffPxRemCombinatoricsModal open={diffPxRemOpen} onClose={() => setDiffPxRemOpen(false)} />}
+      {cronMathOpen && <CronMathDateFormatModal open={cronMathOpen} onClose={() => setCronMathOpen(false)} />}
+      {cornellAspectOpen && <CornellDateDiffAspectModal open={cornellAspectOpen} onClose={() => setCornellAspectOpen(false)} />}
+      {snippetFundOpen && <SnippetVaultReadClubFundModal open={snippetFundOpen} onClose={() => setSnippetFundOpen(false)} />}
+      {ieltsPercentOpen && <IeltsHotkeysPercentModal open={ieltsPercentOpen} onClose={() => setIeltsPercentOpen(false)} />}
+      {statsMatrixOpen && <StatsMatrixUnitScienceModal open={statsMatrixOpen} onClose={() => setStatsMatrixOpen(false)} />}
+      {bmiPassphraseOpen && <BmiSavingsPassphraseModal open={bmiPassphraseOpen} onClose={() => setBmiPassphraseOpen(false)} />}
+      {textCaseFuelOpen && <TextCaseFuelInstallmentModal open={textCaseFuelOpen} onClose={() => setTextCaseFuelOpen(false)} />}
+      {currencyTdeeOpen && <CurrencyTdeeGeometryModal open={currencyTdeeOpen} onClose={() => setCurrencyTdeeOpen(false)} />}
+      {sqlGcdOpen && <SqlCrudGcdRomanModal open={sqlGcdOpen} onClose={() => setSqlGcdOpen(false)} />}
+      {csvJsonZscoreOpen && <CsvJsonZscoreMicSplitModal open={csvJsonZscoreOpen} onClose={() => setCsvJsonZscoreOpen(false)} />}
+      {httpUrlChmodOpen && <HttpUrlChmodModal open={httpUrlChmodOpen} onClose={() => setHttpUrlChmodOpen(false)} />}
+      {jwtSubnetMockOpen && <JwtSubnetMockModal open={jwtSubnetMockOpen} onClose={() => setJwtSubnetMockOpen(false)} />}
+      {wcagGitignoreSeoOpen && <WcagGitignoreSeoModal open={wcagGitignoreSeoOpen} onClose={() => setWcagGitignoreSeoOpen(false)} />}
+      {curlEnvBitwiseOpen && <CurlEnvBitwiseModal open={curlEnvBitwiseOpen} onClose={() => setCurlEnvBitwiseOpen(false)} />}
+      {jsonTsXmlSymbolsOpen && <JsonTsXmlSymbolsModal open={jsonTsXmlSymbolsOpen} onClose={() => setJsonTsXmlSymbolsOpen(false)} />}
+      {evnSalaryUnitOpen && <EvnSalaryUnitModal open={evnSalaryUnitOpen} onClose={() => setEvnSalaryUnitOpen(false)} />}
+      {probAlgebraCalcOpen && <ProbAlgebraCalcModal open={probAlgebraCalcOpen} onClose={() => setProbAlgebraCalcOpen(false)} />}
+      {weekly168BudgetOpen && <Weekly168BudgetCountdownModal open={weekly168BudgetOpen} onClose={() => setWeekly168BudgetOpen(false)} />}
+      {aiTokenYamlHashOpen && <AiTokenYamlHashModal open={aiTokenYamlHashOpen} onClose={() => setAiTokenYamlHashOpen(false)} />}
+      {sqlDialectJoinNormOpen && <SqlDialectJoinNormModal open={sqlDialectJoinNormOpen} onClose={() => setSqlDialectJoinNormOpen(false)} />}
+      {vndWordsWorkdaysOpen && <VndWordsWorkdaysAgeModal open={vndWordsWorkdaysOpen} onClose={() => setVndWordsWorkdaysOpen(false)} />}
+      {bigOHashEssayOpen && <BigOHashEssayModal open={bigOHashEssayOpen} onClose={() => setBigOHashEssayOpen(false)} />}
+      {cssFlexShadowTailwindOpen && <CssFlexShadowTailwindModal open={cssFlexShadowTailwindOpen} onClose={() => setCssFlexShadowTailwindOpen(false)} />}
+      {compoundPaceRecipeOpen && <CompoundPaceRecipeModal open={compoundPaceRecipeOpen} onClose={() => setCompoundPaceRecipeOpen(false)} />}
+      {molarVectorConstOpen && <MolarVectorConstModal open={molarVectorConstOpen} onClose={() => setMolarVectorConstOpen(false)} />}
+      {gitPortsDockerOpen && <GitPortsDockerModal open={gitPortsDockerOpen} onClose={() => setGitPortsDockerOpen(false)} />}
+      {sizeDownloadLoanOpen && <SizeDownloadLoanModal open={sizeDownloadLoanOpen} onClose={() => setSizeDownloadLoanOpen(false)} />}
+      {mermaidLatexPitchOpen && <MermaidLatexPitchModal open={mermaidLatexPitchOpen} onClose={() => setMermaidLatexPitchOpen(false)} />}
+      {svgWaveClipEncodeOpen && <SvgWaveClipEncodeModal open={svgWaveClipEncodeOpen} onClose={() => setSvgWaveClipEncodeOpen(false)} />}
+      {unitPriceVat52Open && <UnitPriceVatSavings52Modal open={unitPriceVat52Open} onClose={() => setUnitPriceVat52Open(false)} />}
+      {financeNpvBepOpen && <FinanceNpvBepMarginModal open={financeNpvBepOpen} onClose={() => setFinanceNpvBepOpen(false)} />}
+      {semverLicenseChangelogOpen && <SemverLicenseChangelogModal open={semverLicenseChangelogOpen} onClose={() => setSemverLicenseChangelogOpen(false)} />}
+      {wattPickerSleep90Open && <WattPickerSleepCycleModal open={wattPickerSleep90Open} onClose={() => setWattPickerSleep90Open(false)} />}
+      {regressionCiSampleOpen && <RegressionCiSampleSizeModal open={regressionCiSampleOpen} onClose={() => setRegressionCiSampleOpen(false)} />}
+      {treeRegexShadesOpen && <TreeRegexShadesModal open={treeRegexShadesOpen} onClose={() => setTreeRegexShadesOpen(false)} />}
+      {macroRoomSplitTzOpen && <MacroRoomSplitTimezoneModal open={macroRoomSplitTzOpen} onClose={() => setMacroRoomSplitTzOpen(false)} />}
+      {seriesComplexLogOpen && <SeriesComplexLogModal open={seriesComplexLogOpen} onClose={() => setSeriesComplexLogOpen(false)} />}
+      {cssGridKeycodeSecOpen && <CssGridKeycodeSecModal open={cssGridKeycodeSecOpen} onClose={() => setCssGridKeycodeSecOpen(false)} />}
+      {motorWarrantyCycleOpen && <MotorWarrantyCycleModal open={motorWarrantyCycleOpen} onClose={() => setMotorWarrantyCycleOpen(false)} />}
+      {diffBase64CronOpen && <DiffBase64CronModal open={diffBase64CronOpen} onClose={() => setDiffBase64CronOpen(false)} />}
+      {matrixTruthCramerOpen && <MatrixTruthCramerModal open={matrixTruthCramerOpen} onClose={() => setMatrixTruthCramerOpen(false)} />}
+      {rentPowerTripOpen && <RentPowerTripModal open={rentPowerTripOpen} onClose={() => setRentPowerTripOpen(false)} />}
+      {uuidSlugUrlOpen && <UuidSlugUrlModal open={uuidSlugUrlOpen} onClose={() => setUuidSlugUrlOpen(false)} />}
+      {physicsCircuitZscoreOpen && <PhysicsCircuitZscoreModal open={physicsCircuitZscoreOpen} onClose={() => setPhysicsCircuitZscoreOpen(false)} />}
+      {codePolyglotOpen && <CodePolyglotModal open={codePolyglotOpen} onClose={() => setCodePolyglotOpen(false)} />}
+      {logbookScoreOpen && (
+        <LogbookScorecardTimezoneModal
+          open={logbookScoreOpen}
+          onClose={() => setLogbookScoreOpen(false)}
+          sessions={props.sessions}
+          todos={props.todos}
+          habits={props.habits}
+          flashcards={props.flashcards}
+        />
+      )}
+      {raciPaperOpen && (
+        <RaciPaperPrintModal
+          open={raciPaperOpen}
+          onClose={() => setRaciPaperOpen(false)}
+          onRefresh={props.onRefresh}
+        />
+      )}
+      {backlogStatsOpen && <BacklogStatsPitchModal open={backlogStatsOpen} onClose={() => setBacklogStatsOpen(false)} />}
+      {starPeerOpen && <StarPeerUrlCleanerModal open={starPeerOpen} onClose={() => setStarPeerOpen(false)} />}
+      {installmentEmailOpen && (
+        <InstallmentEmailLangModal
+          open={installmentEmailOpen}
+          onClose={() => setInstallmentEmailOpen(false)}
+          userName={props.user?.name ?? "KronoFlow"}
+        />
+      )}
+      {partTimeTextOpen && <PartTimeExamTextModal open={partTimeTextOpen} onClose={() => setPartTimeTextOpen(false)} />}
+      {spacedDailyOpen && <SpacedDailyShortcutModal open={spacedDailyOpen} onClose={() => setSpacedDailyOpen(false)} />}
+      {energyCurveOpen && <EnergyCurvePackingModal open={energyCurveOpen} onClose={() => setEnergyCurveOpen(false)} />}
+      {sprintEssayOpen && <SprintEssaySettlementModal open={sprintEssayOpen} onClose={() => setSprintEssayOpen(false)} />}
+      {savingsPassOpen && <SavingsPassSubmitModal open={savingsPassOpen} onClose={() => setSavingsPassOpen(false)} />}
+      {freeGapOpen && (
+        <FreeGapFeynmanHydrationModal
+          open={freeGapOpen}
+          onClose={() => setFreeGapOpen(false)}
+          slots={props.slots}
+          onRefresh={props.onRefresh}
+        />
+      )}
+      {teamSlotOpen && <TeamSlotReadinessUnitModal open={teamSlotOpen} onClose={() => setTeamSlotOpen(false)} />}
+      {eveningTableOpen && <EveningCountdownTableModal open={eveningTableOpen} onClose={() => setEveningTableOpen(false)} />}
+      {paceBulkOpen && (
+        <PaceBulkDecisionModal
+          open={paceBulkOpen}
+          onClose={() => setPaceBulkOpen(false)}
+          subjects={props.subjects}
+          onRefresh={props.onRefresh}
+        />
+      )}
+      {groupCpaOpen && <GroupCpaSnippetModal open={groupCpaOpen} onClose={() => setGroupCpaOpen(false)} />}
+      {deadlineSimOpen && (
+        <DeadlineRadarExamSimModal
+          open={deadlineSimOpen}
+          onClose={() => setDeadlineSimOpen(false)}
+          subjects={props.subjects}
+          todos={props.todos}
+          exams={props.exams}
+          goals={props.goals}
+        />
+      )}
+      {rehearsalGuardOpen && (
+        <PresentationPassGuardModal
+          open={rehearsalGuardOpen}
+          onClose={() => setRehearsalGuardOpen(false)}
+          onRefresh={props.onRefresh}
+        />
+      )}
+      {microBreakOpen && (
+        <MicroBreakExamMilestonesModal
+          open={microBreakOpen}
+          onClose={() => setMicroBreakOpen(false)}
+          exams={props.exams}
+          notes={props.notes}
+        />
+      )}
+      {cramReportOpen && (
+        <CramTimeBlockReportModal
+          open={cramReportOpen}
+          onClose={() => setCramReportOpen(false)}
+          userName={props.user?.name ?? "KronoFlow"}
+          subjects={props.subjects}
+          flashcards={props.flashcards}
+          mistakes={props.mistakes}
+          sessions={props.sessions}
+          todos={props.todos}
+          grades={props.grades}
+        />
+      )}
       <GlobalToastBridge />
       <GlobalDialogBridge />
-      <AcademicLifeHubModal
-        open={academicHubOpen}
-        onClose={() => setAcademicHubOpen(false)}
-        userName={props.user?.name ?? "KronoFlow"}
-        subjects={props.subjects}
-        sessions={props.sessions}
-        grades={props.grades}
-        expenses={props.expenses}
-      />
-      <WrappedDiffRotationModal
-        open={wrappedDiffOpen}
-        onClose={() => setWrappedDiffOpen(false)}
-        userName={props.user?.name ?? "KronoFlow"}
-        sessions={props.sessions}
-        subjects={props.subjects}
-        grades={props.grades}
-        todos={props.todos}
-        flashcardCount={props.flashcards.length}
-      />
-      <MindReadVocabModal open={mindReadOpen} onClose={() => setMindReadOpen(false)} onRefresh={props.onRefresh} />
-      <LifeBalancePinModal open={lifePinOpen} onClose={() => setLifePinOpen(false)} />
-      <QuickPortalAndDailyModal
-        open={portalsOpen}
-        onClose={() => setPortalsOpen(false)}
-        todos={props.todos}
-        notes={props.notes}
-        sessions={props.sessions}
-        exams={props.exams}
-      />
-      <TechFinanceLabModal open={techLabOpen} onClose={() => setTechLabOpen(false)} />
-      <ExamPacerMeetingModal open={pacerOpen} onClose={() => setPacerOpen(false)} />
-      <StickyNotesOverlay open={stickyOpen} onClose={() => setStickyOpen(false)} />
-      <ProStudySuiteModal
-        open={proSuiteOpen}
-        onClose={() => setProSuiteOpen(false)}
-        userName={props.user?.name ?? "KronoFlow"}
-        todos={props.todos}
-        grades={props.grades}
-        sessions={props.sessions}
-        flashcardCount={props.flashcards.length}
-      />
+      {academicHubOpen && (
+        <AcademicLifeHubModal
+          open={academicHubOpen}
+          onClose={() => setAcademicHubOpen(false)}
+          userName={props.user?.name ?? "KronoFlow"}
+          subjects={props.subjects}
+          sessions={props.sessions}
+          grades={props.grades}
+          expenses={props.expenses}
+        />
+      )}
+      {wrappedDiffOpen && (
+        <WrappedDiffRotationModal
+          open={wrappedDiffOpen}
+          onClose={() => setWrappedDiffOpen(false)}
+          userName={props.user?.name ?? "KronoFlow"}
+          sessions={props.sessions}
+          subjects={props.subjects}
+          grades={props.grades}
+          todos={props.todos}
+          flashcardCount={props.flashcards.length}
+        />
+      )}
+      {mindReadOpen && <MindReadVocabModal open={mindReadOpen} onClose={() => setMindReadOpen(false)} onRefresh={props.onRefresh} />}
+      {lifePinOpen && <LifeBalancePinModal open={lifePinOpen} onClose={() => setLifePinOpen(false)} />}
+      {portalsOpen && (
+        <QuickPortalAndDailyModal
+          open={portalsOpen}
+          onClose={() => setPortalsOpen(false)}
+          todos={props.todos}
+          notes={props.notes}
+          sessions={props.sessions}
+          exams={props.exams}
+        />
+      )}
+      {techLabOpen && <TechFinanceLabModal open={techLabOpen} onClose={() => setTechLabOpen(false)} />}
+      {pacerOpen && <ExamPacerMeetingModal open={pacerOpen} onClose={() => setPacerOpen(false)} />}
+      {stickyOpen && <StickyNotesOverlay open={stickyOpen} onClose={() => setStickyOpen(false)} />}
+      {proSuiteOpen && (
+        <ProStudySuiteModal
+          open={proSuiteOpen}
+          onClose={() => setProSuiteOpen(false)}
+          userName={props.user?.name ?? "KronoFlow"}
+          todos={props.todos}
+          grades={props.grades}
+          sessions={props.sessions}
+          flashcardCount={props.flashcards.length}
+        />
+      )}
       <MediaPlayerWidget open={mediaOpen} onToggleOpen={() => setMediaOpen((v) => !v)} />
-      <LastMinuteCramModal
-        open={cramOpen}
-        notes={props.notes}
-        mistakes={props.mistakes}
-        onClose={() => setCramOpen(false)}
-      />
-      <OnboardingModal
-        open={onboardingOpen}
-        onClose={() => setOnboardingOpen(false)}
-        onApplyTheme={(th) =>
-          props.onApplyLocalTheme(th, props.wallpaper, props.customAccent, props.fontStyle, props.borderRadius)
-        }
-        onRefresh={props.onRefresh}
-        onNotify={notify}
-      />
-      <QuickCaptureModal
-        open={quickOpen}
-        onClose={() => setQuickOpen(false)}
-        onSuccess={(m) => {
-          notify(m);
-          props.onRefresh();
-        }}
-      />
+      {cramOpen && (
+        <LastMinuteCramModal
+          open={cramOpen}
+          notes={props.notes}
+          mistakes={props.mistakes}
+          onClose={() => setCramOpen(false)}
+        />
+      )}
+      {onboardingOpen && (
+        <OnboardingModal
+          open={onboardingOpen}
+          onClose={() => setOnboardingOpen(false)}
+          onApplyTheme={(th) =>
+            props.onApplyLocalTheme(th, props.wallpaper, props.customAccent, props.fontStyle, props.borderRadius)
+          }
+          onRefresh={props.onRefresh}
+          onNotify={notify}
+        />
+      )}
+      {quickOpen && (
+        <QuickCaptureModal
+          open={quickOpen}
+          onClose={() => setQuickOpen(false)}
+          onSuccess={(m) => {
+            notify(m);
+            props.onRefresh();
+          }}
+        />
+      )}
       <div className={cn(
           "no-print fixed bottom-24 z-40 flex flex-col gap-2.5 lg:bottom-7",
           fabLeft ? "left-4 lg:left-7" : "right-4 lg:right-7"
@@ -2510,6 +2318,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                 { lbl: "> music", run: () => { setMediaOpen(true); setCmdOpen(false); } },
                 { lbl: "> focus", run: () => { setTab("focus"); setCmdOpen(false); } },
                 { lbl: "> dock", run: () => { setDockOpen(true); setCmdOpen(false); } },
+                { lbl: "> code", run: () => { setCodePolyglotOpen(true); setCmdOpen(false); } },
                 { lbl: "> ai", run: () => { setAiOpen(true); setCmdOpen(false); } },
                 { lbl: "> backup", run: () => { handleExportBackup(); setCmdOpen(false); } },
               ].map((ch) => (
@@ -2547,19 +2356,38 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                         setCmdOpen(false);
                         setCmdQuery("");
                         return;
+                      } else if (lower === "code" || lower === "cpp" || lower === "c#" || lower === "csharp" || lower === "python") {
+                        setCodePolyglotOpen(true);
+                        setCmdOpen(false);
+                        setCmdQuery("");
+                        return;
                       } else if (lower.startsWith("todo ") && cmd.slice(5).trim()) {
-                    await fetch("/api/todos", {
+                    const todoRes = await fetch("/api/todos", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ title: cmd.slice(5).trim(), priority: "medium" }),
                     });
-                    notify(`Đã thêm việc: ${cmd.slice(5).trim()}`);
-                    props.onRefresh();
+                    if (todoRes.ok) {
+                      notify(`Đã thêm việc: ${cmd.slice(5).trim()}`);
+                      props.onRefresh();
+                    } else {
+                      notify("Không thể thêm việc lúc này.");
+                    }
                   } else if (lower.startsWith("theme dark")) {
                     props.onApplyLocalTheme("nord-slate", props.wallpaper, props.customAccent, props.fontStyle, props.borderRadius);
+                    fetch("/api/user", {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ theme: "nord-slate" }),
+                    }).catch(() => {});
                     notify("Đã chuyển sang chủ đề Tối (Nord Slate)");
                   } else if (lower.startsWith("theme light")) {
                     props.onApplyLocalTheme("pure-white", props.wallpaper, props.customAccent, props.fontStyle, props.borderRadius);
+                    fetch("/api/user", {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ theme: "pure-white" }),
+                    }).catch(() => {});
                     notify("Đã chuyển sang chủ đề Sáng (Pure White)");
                   } else if (lower.startsWith("pomodoro") || lower.startsWith("focus")) {
                     setTab("focus");
@@ -2628,13 +2456,19 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               <button
                 type="button"
                 onClick={() => {
+                  const nextTheme = props.themeId === "pure-white" ? "nord-slate" : "pure-white";
                   props.onApplyLocalTheme(
-                    props.themeId === "pure-white" ? "nord-slate" : "pure-white",
+                    nextTheme,
                     props.wallpaper,
                     props.customAccent,
                     props.fontStyle,
                     props.borderRadius
                   );
+                  fetch("/api/user", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ theme: nextTheme }),
+                  }).catch(() => {});
                   setCmdOpen(false);
                 }}
                 className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -2955,25 +2789,23 @@ function AppShell() {
       const [hRes, uRes] = await Promise.all([fetch("/api/health"), fetch("/api/user")]);
       setDbStatus(hRes.ok ? "connected" : "disconnected");
 
-      if (uRes.status === 401) {
+      if (!uRes.ok) {
         setAuthState("guest");
         return;
       }
 
-      if (uRes.ok) {
-        const u: ExtendedUserProfile | null = (await uRes.json()).data;
-        if (!u) {
-          setAuthState("guest");
-          return;
-        }
-        setUser(u);
-        if (u?.theme) setThemeId(u.theme);
-        setCustomAccent(u?.customAccent ?? null);
-        if (u?.fontStyle) setFontStyle(u.fontStyle);
-        if (u?.borderRadius) setBorderRadius(u.borderRadius);
-        if (u?.wallpaper) setWallpaper(u.wallpaper);
-        setAuthState("authed");
+      const u: ExtendedUserProfile | null = (await uRes.json()).data;
+      if (!u) {
+        setAuthState("guest");
+        return;
       }
+      setUser(u);
+      if (u?.theme) setThemeId(u.theme);
+      setCustomAccent(u?.customAccent ?? null);
+      if (u?.fontStyle) setFontStyle(u.fontStyle);
+      if (u?.borderRadius) setBorderRadius(u.borderRadius);
+      if (u?.wallpaper) setWallpaper(u.wallpaper);
+      setAuthState("authed");
 
       const [
         sRes,
@@ -3041,8 +2873,25 @@ function AppShell() {
   }, [loadAll]);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     setUser(null);
+    setSubjects([]);
+    setTodos([]);
+    setRoadmaps([]);
+    setSessions([]);
+    setNotes([]);
+    setFlashcards([]);
+    setExams([]);
+    setSlots([]);
+    setGrades([]);
+    setGoals([]);
+    setTimeBlocks([]);
+    setHabits([]);
+    setResources([]);
+    setReflections([]);
+    setExpenses([]);
+    setBooks([]);
+    setMistakes([]);
     setAuthState("guest");
   };
 
