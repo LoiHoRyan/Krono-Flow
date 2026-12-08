@@ -195,6 +195,10 @@ export function ScheduleGpaPanel({
   const handleAddSlot = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!slotTitle.trim()) return;
+    if (endTime <= startTime) {
+      kfNotify("Giờ kết thúc phải sau giờ bắt đầu.", "warn");
+      return;
+    }
     try {
       const res = await fetch("/api/schedule", {
         method: "POST",
@@ -450,19 +454,7 @@ export function ScheduleGpaPanel({
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
           {DAYS.map((d) => {
             const daySlots = slots.filter((s) => s.dayOfWeek === d.id);
-            const semesterMap = new Map<string, { weighted4: number; credits: number }>();
-  for (const g of grades) {
-    const cur = semesterMap.get(g.semester) ?? { weighted4: 0, credits: 0 };
-    cur.weighted4 += toGpa4(g.score10).gpa4 * g.credits;
-    cur.credits += g.credits;
-    semesterMap.set(g.semester, cur);
-  }
-  const semesterTrend = Array.from(semesterMap.entries()).map(([sem, v]) => ({
-    sem,
-    gpa: v.credits > 0 ? +(v.weighted4 / v.credits).toFixed(2) : 0,
-  }));
-
-  return (
+            return (
               <div
                 key={d.id}
                 className={cn(

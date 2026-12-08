@@ -202,15 +202,21 @@ export function HabitsVaultPanel({
   const handleAddBook = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!bookTitle.trim()) return;
-    const res = await fetch("/api/books", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: bookTitle.trim(), totalPages: bookPages }),
-    });
-    if (res.ok) {
-      setBookTitle("");
-      onNotify("Đã thêm sách vào Kệ sách!");
-      onRefresh();
+    try {
+      const res = await fetch("/api/books", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: bookTitle.trim(), totalPages: bookPages }),
+      });
+      if (res.ok) {
+        setBookTitle("");
+        onNotify("Đã thêm sách vào Kệ sách!");
+        onRefresh();
+      } else {
+        kfNotify("Không thể thêm sách lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm sách.", "warn");
     }
   };
 
@@ -261,31 +267,43 @@ export function HabitsVaultPanel({
   const handleAddHabit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!habitTitle.trim()) return;
-    const res = await fetch("/api/habits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: habitTitle.trim(), color: habitColor }),
-    });
-    if (res.ok) {
-      setHabitTitle("");
-      onNotify("Đã thêm thói quen mới!");
-      onRefresh();
+    try {
+      const res = await fetch("/api/habits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: habitTitle.trim(), color: habitColor }),
+      });
+      if (res.ok) {
+        setHabitTitle("");
+        onNotify("Đã thêm thói quen mới!");
+        onRefresh();
+      } else {
+        kfNotify("Không thể thêm thói quen lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm thói quen.", "warn");
     }
   };
 
   const toggleHabitDate = async (habitId: string, logDate: string) => {
-    const res = await fetch("/api/habits/toggle", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ habitId, logDate }),
-    });
-    if (res.ok) {
-      const json = await res.json().catch(() => ({}));
-      if (json.checked) {
-        playUiTick("check");
-        onNotify("Tuyệt vời! Đã chấm hoàn thành thói quen.");
+    try {
+      const res = await fetch("/api/habits/toggle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ habitId, logDate }),
+      });
+      if (res.ok) {
+        const json = await res.json().catch(() => ({}));
+        if (json.checked) {
+          playUiTick("check");
+          onNotify("Tuyệt vời! Đã chấm hoàn thành thói quen.");
+        }
+        onRefresh();
+      } else {
+        kfNotify("Không thể cập nhật thói quen lúc này.", "warn");
       }
-      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật thói quen.", "warn");
     }
   };
 
@@ -307,23 +325,27 @@ export function HabitsVaultPanel({
   const handleAddResource = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resTitle.trim() || !resUrl.trim()) return;
-    const res = await fetch("/api/resources", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: resTitle.trim(),
-        url: resUrl.trim(),
-        category: resCat,
-        subjectId: resSub || null,
-      }),
-    });
-    if (res.ok) {
-      setResTitle("");
-      setResUrl("");
-      onNotify("Đã lưu tài liệu vào Kho lưu trữ!");
-      onRefresh();
-    } else {
-      onNotify("URL cần bắt đầu bằng https:// hoặc http://");
+    try {
+      const res = await fetch("/api/resources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: resTitle.trim(),
+          url: resUrl.trim(),
+          category: resCat,
+          subjectId: resSub || null,
+        }),
+      });
+      if (res.ok) {
+        setResTitle("");
+        setResUrl("");
+        onNotify("Đã lưu tài liệu vào Kho lưu trữ!");
+        onRefresh();
+      } else {
+        kfNotify("URL cần bắt đầu bằng https:// hoặc http://", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu tài liệu.", "warn");
     }
   };
 
@@ -345,19 +367,30 @@ export function HabitsVaultPanel({
   const handleSaveReflection = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!highlight.trim()) return;
-    const res = await fetch("/api/reflections", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        entryDate: todayKey,
-        mood,
-        highlight: highlight.trim(),
-        improvement: improvement.trim() || undefined,
-      }),
-    });
-    if (res.ok) {
-      onNotify("Đã lưu nhật ký phản tư hôm nay!");
-      onRefresh();
+    try {
+      const res = await fetch("/api/reflections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entryDate: todayKey,
+          mood,
+          highlight: highlight.trim(),
+          improvement: improvement.trim() || undefined,
+        }),
+      });
+      if (res.ok) {
+        try {
+          localStorage.removeItem("kronoflow-draft-reflection");
+        } catch {
+          // ignore
+        }
+        onNotify("Đã lưu nhật ký phản tư hôm nay!");
+        onRefresh();
+      } else {
+        kfNotify("Không thể lưu nhật ký phản tư lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu nhật ký phản tư.", "warn");
     }
   };
 

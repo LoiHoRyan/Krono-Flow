@@ -87,7 +87,11 @@ export function AiCopilotDrawer({
       if (res.ok) {
         const json = await res.json().catch(() => ({}));
         setQuizData(json.data?.questions ?? []);
+      } else {
+        kfNotify("Không thể tạo đề thi thử lúc này.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo đề thi thử.", "warn");
     } finally {
       setQuizLoading(false);
     }
@@ -98,7 +102,7 @@ export function AiCopilotDrawer({
     if (wrongs.length === 0) return;
     setSavingMistakes(true);
     try {
-      await Promise.all(
+      const results = await Promise.all(
         wrongs.map((w) =>
           fetch("/api/mistakes", {
             method: "POST",
@@ -111,8 +115,15 @@ export function AiCopilotDrawer({
           })
         )
       );
-      onNotify?.(`Đã lưu ${wrongs.length} câu sai vào Sổ Lỗi Sai!`);
-      onRefresh?.();
+      const savedCount = results.filter((r) => r.ok).length;
+      if (savedCount > 0) {
+        onNotify(`Đã lưu ${savedCount} câu sai vào Sổ Lỗi Sai!`);
+        onRefresh?.();
+      } else {
+        kfNotify("Không thể lưu câu sai vào Sổ Lỗi Sai.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu Sổ Lỗi Sai.", "warn");
     } finally {
       setSavingMistakes(false);
     }
@@ -200,14 +211,20 @@ export function AiCopilotDrawer({
 
   const handleSaveAsNote = async (content: string) => {
     const title = `AI Copilot · ${new Date().toLocaleDateString("vi-VN")}`;
-    const res = await fetch("/api/notes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, content }),
-    });
-    if (res.ok) {
-      onNotify(lang === "vi" ? "Đã lưu câu trả lời AI thành Ghi chú!" : "Saved AI reply as Note!");
-      onRefresh();
+    try {
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content }),
+      });
+      if (res.ok) {
+        onNotify(lang === "vi" ? "Đã lưu câu trả lời AI thành Ghi chú!" : "Saved AI reply as Note!");
+        onRefresh();
+      } else {
+        kfNotify(lang === "vi" ? "Không thể lưu ghi chú lúc này." : "Failed to save note.", "warn");
+      }
+    } catch {
+      kfNotify(lang === "vi" ? "Lỗi kết nối khi lưu ghi chú." : "Network error.", "warn");
     }
   };
 
@@ -229,7 +246,11 @@ export function AiCopilotDrawer({
           onNotify(`Đã lưu ${json.data.length} thẻ Flashcards vào PostgreSQL!`);
           onRefresh();
         }
+      } else {
+        kfNotify(json.error ?? "Không thể sinh bộ thẻ Flashcards lúc này.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi sinh bộ thẻ Flashcards.", "warn");
     } finally {
       setFcGenerating(false);
     }
@@ -239,17 +260,25 @@ export function AiCopilotDrawer({
     if (fcPreview.length === 0) return;
     setFcGenerating(true);
     try {
+      let savedCount = 0;
       for (const c of fcPreview) {
-        await fetch("/api/flashcards", {
+        const res = await fetch("/api/flashcards", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ front: c.front, back: c.back }),
         });
+        if (res.ok) savedCount += 1;
       }
-      onNotify(`Đã lưu ${fcPreview.length} thẻ Flashcards vào kho!`);
-      setFcPreview([]);
-      setFcTopic("");
-      onRefresh();
+      if (savedCount > 0) {
+        onNotify(`Đã lưu ${savedCount} thẻ Flashcards vào kho!`);
+        setFcPreview([]);
+        setFcTopic("");
+        onRefresh();
+      } else {
+        kfNotify("Không thể lưu thẻ Flashcards lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu thẻ Flashcards.", "warn");
     } finally {
       setFcGenerating(false);
     }
@@ -267,7 +296,13 @@ export function AiCopilotDrawer({
         body: JSON.stringify({ goal: rmGoal.trim() }),
       });
       const json = await res.json().catch(() => ({}));
-      if (res.ok && json.data) setRmPreview(json.data);
+      if (res.ok && json.data) {
+        setRmPreview(json.data);
+      } else {
+        kfNotify(json.error ?? "Không thể tạo lộ trình lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo lộ trình.", "warn");
     } finally {
       setRmGenerating(false);
     }
@@ -287,7 +322,11 @@ export function AiCopilotDrawer({
         setRmPreview(null);
         setRmGoal("");
         onRefresh();
+      } else {
+        kfNotify("Không thể lưu lộ trình vào máy chủ.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu lộ trình.", "warn");
     } finally {
       setRmGenerating(false);
     }
@@ -744,7 +783,7 @@ export function AiCopilotDrawer({
                     <button
                       type="button"
                       onClick={() => {
-                        navigator.clipboard.writeText(m.content).catch(() => {}); kfNotify("Đã sao chép nội dung AI!");
+                        navigator.clipboard?.writeText(m.content).catch(() => {});
                         onNotify("Đã sao chép câu trả lời!");
                       }}
                       className="inline-flex items-center gap-1 hover:text-[var(--accent)]"

@@ -104,32 +104,43 @@ export function GoalsTimeblockPanel({
     if (!planExamDate || topics.length === 0) return;
     setGeneratingPlan(true);
     try {
-      const start = new Date();
-      const end = new Date(planExamDate);
-      const totalDays = Math.max(1, Math.floor((end.getTime() - start.getTime()) / 86400000));
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const [ey, em, ed] = planExamDate.split("-").map(Number);
+      const end = new Date(ey ?? now.getFullYear(), (em ?? now.getMonth() + 1) - 1, ed ?? now.getDate());
+      const totalDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000));
       const [sh, sm] = planTime.split(":").map(Number);
-      const endHour = String(((sh ?? 19) + 1) % 24).padStart(2, "0");
-      const endMin = String(sm ?? 30).padStart(2, "0");
+      const startH = sh ?? 19;
+      const startM = sm ?? 30;
+      const endTimeStr = startH >= 23 ? "23:59" : `${String(startH + 1).padStart(2, "0")}:${String(startM).padStart(2, "0")}`;
 
+      let createdCount = 0;
       for (let i = 0; i < topics.length; i++) {
         const offset = Math.floor((i * totalDays) / topics.length);
         const target = new Date(start);
         target.setDate(start.getDate() + offset);
         const iso = getLocalDateIso(target);
-        await fetch("/api/timeblocks", {
+        const res = await fetch("/api/timeblocks", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             blockDate: iso,
             startTime: planTime,
-            endTime: `${endHour}:${endMin}`,
+            endTime: endTimeStr,
             title: `Ôn thi: ${topics[i]}`,
           }),
         });
+        if (res.ok) createdCount += 1;
       }
-      setPlanTopics("");
-      onNotify(`Đã tự động rải ${topics.length} buổi ôn thi vào Lịch!`);
-      onRefresh();
+      if (createdCount > 0) {
+        setPlanTopics("");
+        onNotify(`Đã tự động rải ${createdCount} buổi ôn thi vào Lịch!`);
+        onRefresh();
+      } else {
+        kfNotify("Không thể tạo kế hoạch ôn thi lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi rải lịch ôn thi.", "warn");
     } finally {
       setGeneratingPlan(false);
     }
@@ -138,20 +149,30 @@ export function GoalsTimeblockPanel({
   const handleAddBlock = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!blockTitle.trim()) return;
-    const res = await fetch("/api/timeblocks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        blockDate: selectedDate,
-        startTime,
-        endTime,
-        title: blockTitle.trim(),
-      }),
-    });
-    if (res.ok) {
-      setBlockTitle("");
-      onNotify(lang === "vi" ? "Đã thêm khung giờ tập trung!" : "Time block added!");
-      onRefresh();
+    if (endTime <= startTime) {
+      kfNotify("Giờ kết thúc phải sau giờ bắt đầu.", "warn");
+      return;
+    }
+    try {
+      const res = await fetch("/api/timeblocks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          blockDate: selectedDate,
+          startTime,
+          endTime,
+          title: blockTitle.trim(),
+        }),
+      });
+      if (res.ok) {
+        setBlockTitle("");
+        onNotify(lang === "vi" ? "Đã thêm khung giờ tập trung!" : "Time block added!");
+        onRefresh();
+      } else {
+        kfNotify("Không thể thêm khung giờ lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm khung giờ.", "warn");
     }
   };
 
@@ -190,32 +211,46 @@ export function GoalsTimeblockPanel({
   const handleAddGoal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!goalTitle.trim()) return;
-    const res = await fetch("/api/goals", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: goalTitle.trim(),
-        targetValue: goalTarget,
-        unit: goalUnit.trim() || "%",
-        deadline: goalDeadline || null,
-      }),
-    });
-    if (res.ok) {
-      setGoalTitle("");
-      setGoalDeadline("");
-      onNotify(lang === "vi" ? "Đã tạo mục tiêu mới!" : "Goal created!");
-      onRefresh();
+    try {
+      const res = await fetch("/api/goals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: goalTitle.trim(),
+          targetValue: goalTarget,
+          unit: goalUnit.trim() || "%",
+          deadline: goalDeadline || null,
+        }),
+      });
+      if (res.ok) {
+        setGoalTitle("");
+        setGoalDeadline("");
+        onNotify(lang === "vi" ? "Đã tạo mục tiêu mới!" : "Goal created!");
+        onRefresh();
+      } else {
+        kfNotify("Không thể tạo mục tiêu lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo mục tiêu.", "warn");
     }
   };
 
   const stepGoal = async (g: GoalRecord, delta: number) => {
     const nextVal = Math.max(0, Math.min(g.targetValue, g.currentValue + delta));
-    await fetch(`/api/goals/${g.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentValue: nextVal }),
-    });
-    onRefresh();
+    try {
+      const res = await fetch(`/api/goals/${g.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentValue: nextVal }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể cập nhật tiến độ mục tiêu.", "warn");
+        return;
+      }
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật mục tiêu.", "warn");
+    }
   };
 
   const deleteGoal = async (id: string) => {

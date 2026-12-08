@@ -107,7 +107,7 @@ export function StudioSettingsPanel({
     setCelebrationsOn(localStorage.getItem("kronoflow-celebrations") !== "off");
     setUiSoundsOn(isUiSoundsEnabled());
     setSoundStyle(getUiSoundStyle());
-    const savedGlass = Number(localStorage.getItem("kronoflow-glass-opacity") || "92");
+    const savedGlass = Number(localStorage.getItem("kronoflow-glass-opacity") || "96");
     if (!isNaN(savedGlass)) setGlassOpacity(savedGlass);
     const savedScale = localStorage.getItem("kronoflow-font-scale");
     if (savedScale === "95%" || savedScale === "100%" || savedScale === "108%") setFontScale(savedScale);
@@ -454,10 +454,14 @@ export function StudioSettingsPanel({
           <button
             type="button"
             onClick={() => {
-              if (avatarUrlInput.trim()) {
-                updateAvatar(avatarUrlInput.trim());
-                setAvatarUrlInput("");
+              const trimmed = avatarUrlInput.trim();
+              if (!trimmed) return;
+              if (!/^https?:\/\//i.test(trimmed)) {
+                kfNotify("URL ảnh đại diện phải bắt đầu bằng https:// hoặc http://.", "warn");
+                return;
               }
+              updateAvatar(trimmed);
+              setAvatarUrlInput("");
             }}
             className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
           >

@@ -117,11 +117,15 @@ export function PomodoroTimer({
         const json = await res.json().catch(() => ({}));
         const createdId = json?.data?.id;
         if (createdId) {
-          await fetch(`/api/sessions/${createdId}`, {
+          const patchRes = await fetch(`/api/sessions/${createdId}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ status: "completed", actualMinutes: mins }),
           });
+          if (!patchRes.ok) {
+            kfNotify("Không thể chốt thời lượng phiên Flowtime lên máy chủ.", "warn");
+            return;
+          }
         }
         setFlowRunning(false);
         setFlowSecs(0);
@@ -331,6 +335,7 @@ export function PomodoroTimer({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('[data-kf-dialog="true"], [role="dialog"]')) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.code === "Space") {
@@ -369,8 +374,9 @@ export function PomodoroTimer({
         )
       : null;
 
+  const todayIso = getLocalDateIso();
   const todayCompletedCount = sessions.filter(
-    (s) => s.status === "completed" && s.startedAt.slice(0, 10) === getLocalDateIso()
+    (s) => s.status === "completed" && getLocalDateIso(new Date(s.startedAt)) === todayIso
   ).length;
 
   const logOneWaterCup = () => {
@@ -382,9 +388,8 @@ export function PomodoroTimer({
     setTimeout(() => setWaterNudgeDone(false), 3000);
   };
 
-  const todayIso = getLocalDateIso();
   const todayFocusedMins = sessions
-    .filter((s) => s.status === "completed" && s.startedAt.slice(0, 10) === todayIso)
+    .filter((s) => s.status === "completed" && getLocalDateIso(new Date(s.startedAt)) === todayIso)
     .reduce((a, b) => a + b.actualMinutes, 0);
 
   const applyStudyScene = (scene: "night" | "cafe" | "sprint") => {
@@ -555,11 +560,15 @@ export function PomodoroTimer({
       if (createRes.ok) {
         const created = (await createRes.json().catch(() => ({}))).data;
         if (created?.id) {
-          await fetch(`/api/sessions/${created.id}`, {
+          const patchRes = await fetch(`/api/sessions/${created.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ status: "completed", actualMinutes: mins }),
           });
+          if (!patchRes.ok) {
+            kfNotify("Không thể chốt phiên bấm giờ lên máy chủ.", "warn");
+            return;
+          }
         }
         setSwSeconds(0);
         setSwSavedMsg(`Đã lưu ${mins} phút bấm giờ vào PostgreSQL!`);

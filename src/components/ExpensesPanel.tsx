@@ -139,13 +139,14 @@ export function ExpensesPanel({
 
   const [expenseQuery, setExpenseQuery] = useState("");
   const [selectedMonth, setSelectedMonth] = useState(() => getLocalDateIso().slice(0, 7));
+  const activeMonth = /^\d{4}-\d{2}$/.test(selectedMonth) ? selectedMonth : getLocalDateIso().slice(0, 7);
   const prevMonthPrefix = (() => {
-    const [y, m] = selectedMonth.split("-").map(Number);
+    const [y, m] = activeMonth.split("-").map(Number);
     const d = new Date((y ?? 2026), (m ?? 1) - 2, 1);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   })();
   const monthTotal = expenses
-    .filter((e) => e.spentDate.startsWith(selectedMonth))
+    .filter((e) => e.spentDate.startsWith(activeMonth))
     .reduce((a, b) => a + b.amount, 0);
   const prevMonthTotal = expenses
     .filter((e) => e.spentDate.startsWith(prevMonthPrefix))
@@ -181,19 +182,25 @@ export function ExpensesPanel({
               key={preset.title}
               type="button"
               onClick={async () => {
-                const res = await fetch("/api/expenses", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    title: preset.title,
-                    amount: preset.amount,
-                    category: preset.category,
-                    spentDate: getLocalDateIso(),
-                  }),
-                });
-                if (res.ok) {
-                  onNotify(`Đã ghi nhanh: ${preset.title} (${preset.amount.toLocaleString("vi-VN")} ₫)`);
-                  onRefresh();
+                try {
+                  const res = await fetch("/api/expenses", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      title: preset.title,
+                      amount: preset.amount,
+                      category: preset.category,
+                      spentDate: getLocalDateIso(),
+                    }),
+                  });
+                  if (res.ok) {
+                    onNotify(`Đã ghi nhanh: ${preset.title} (${preset.amount.toLocaleString("vi-VN")} ₫)`);
+                    onRefresh();
+                  } else {
+                    kfNotify("Không thể ghi nhanh khoản chi lúc này.", "warn");
+                  }
+                } catch {
+                  kfNotify("Lỗi kết nối khi ghi nhanh khoản chi.", "warn");
                 }
               }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
