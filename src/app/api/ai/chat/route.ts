@@ -15,6 +15,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { aiMessages, exams, mistakes, studySessions, subjects, todos } from "@/db/schema";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { requestGeminiText } from "@/lib/gemini";
 
 const sendSchema = z.object({
   message: z.string().trim().min(1).max(3000),
@@ -85,36 +86,17 @@ export async function POST(req: Request) {
     let mode: "gemini" | "local" = "local";
 
     if (apiKey) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const systemPrompt = `Bạn là KronoFlow AI Copilot — trợ lý học tập thông minh, súc tích, thân thiện. Trả lời bằng tiếng Việt (hoặc tiếng Anh nếu người dùng hỏi tiếng Anh), định dạng Markdown gọn gàng.
 
 Dữ liệu học tập hiện tại của người dùng:
 ${contextSummary}`;
-
-      const gRes = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: `${systemPrompt}
-
-Câu hỏi của người dùng:
-${userText}` }],
-            },
-          ],
-        }),
-      });
-
-      if (gRes.ok) {
-        const gJson = await gRes.json();
-        const text = gJson?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (typeof text === "string" && text.trim()) {
-          reply = text.trim();
-          mode = "gemini";
-        }
+      const text = await requestGeminiText(
+        apiKey,
+        `${systemPrompt}\n\nCâu hỏi của người dùng:\n${userText}`
+      );
+      if (text) {
+        reply = text;
+        mode = "gemini";
       }
     }
 

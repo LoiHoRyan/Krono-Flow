@@ -2,6 +2,7 @@ import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { requestGeminiText } from "@/lib/gemini";
 
 const reqSchema = z.object({
   concept: z.string().trim().min(2).max(200),
@@ -35,34 +36,22 @@ export async function POST(req: Request) {
     let feedback: FeynmanFeedback | null = null;
 
     if (apiKey) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const prompt = `Đánh giá lời giải thích theo Kỹ thuật Feynman cho khái niệm "${concept}".\nLời giải thích của học viên:\n"${explanation}"\nChỉ trả về JSON hợp lệ: {"clarityScore": 85, "strengths": ["..."], "gaps": ["..."], "analogy": "Một ví dụ đời thường dễ nhớ"}. Không bọc markdown.`;
-      const gRes = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-        }),
-      });
-      if (gRes.ok) {
-        const gJson = await gRes.json();
-        const raw: string = gJson?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-        const match = raw.match(/\{[\s\S]*\}/);
-        if (match) {
-          try {
-            const obj = JSON.parse(match[0]);
-            if (obj && typeof obj.clarityScore === "number") {
-              feedback = {
-                clarityScore: Math.max(0, Math.min(100, Math.round(obj.clarityScore))),
-                strengths: Array.isArray(obj.strengths) ? obj.strengths.map(String).slice(0, 4) : [],
-                gaps: Array.isArray(obj.gaps) ? obj.gaps.map(String).slice(0, 4) : [],
-                analogy: String(obj.analogy || ""),
-              };
-            }
-          } catch {
-            // fallback below
+      const raw = await requestGeminiText(apiKey, prompt);
+      const match = raw?.match(/\{[\s\S]*\}/);
+      if (match) {
+        try {
+          const obj = JSON.parse(match[0]);
+          if (obj && typeof obj.clarityScore === "number") {
+            feedback = {
+              clarityScore: Math.max(0, Math.min(100, Math.round(obj.clarityScore))),
+              strengths: Array.isArray(obj.strengths) ? obj.strengths.map(String).slice(0, 4) : [],
+              gaps: Array.isArray(obj.gaps) ? obj.gaps.map(String).slice(0, 4) : [],
+              analogy: String(obj.analogy || ""),
+            };
           }
+        } catch {
+          // fallback below
         }
       }
     }

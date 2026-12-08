@@ -2,6 +2,7 @@ import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { requestGeminiText } from "@/lib/gemini";
 
 const reqSchema = z.object({
   title: z.string().trim().min(2).max(240),
@@ -24,32 +25,20 @@ export async function POST(req: Request) {
     let subtasks: string[] = [];
 
     if (apiKey) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const prompt = `Chia nhỏ công việc học tập sau thành đúng 4 bước nhỏ cụ thể, dễ làm ngay (mỗi bước dưới 70 ký tự): "${title}". Chỉ trả về JSON mảng chuỗi ["Bước 1...", "Bước 2...", "Bước 3...", "Bước 4..."]. Không bọc markdown.`;
-      const gRes = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-        }),
-      });
-      if (gRes.ok) {
-        const gJson = await gRes.json();
-        const raw: string = gJson?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-        const match = raw.match(/\[[\s\S]*\]/);
-        if (match) {
-          try {
-            const arr = JSON.parse(match[0]);
-            if (Array.isArray(arr)) {
-              subtasks = arr
-                .filter((x) => typeof x === "string" && x.trim().length > 0)
-                .map((x) => String(x).trim().slice(0, 100))
-                .slice(0, 5);
-            }
-          } catch {
-            // fallback below
+      const raw = await requestGeminiText(apiKey, prompt);
+      const match = raw?.match(/\[[\s\S]*\]/);
+      if (match) {
+        try {
+          const arr = JSON.parse(match[0]);
+          if (Array.isArray(arr)) {
+            subtasks = arr
+              .filter((x) => typeof x === "string" && x.trim().length > 0)
+              .map((x) => String(x).trim().slice(0, 100))
+              .slice(0, 5);
           }
+        } catch {
+          // fallback below
         }
       }
     }

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { flashcards } from "@/db/schema";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { requestGeminiText } from "@/lib/gemini";
 
 const genSchema = z.object({
   topic: z.string().trim().min(2).max(2000),
@@ -33,34 +34,22 @@ export async function POST(req: Request) {
     let generated: CardPair[] = [];
 
     if (apiKey) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const prompt = `Tạo đúng ${count} thẻ Flashcard ôn tập ngắn gọn, chính xác về chủ đề hoặc văn bản sau:
 "${topic}"
 
 Chỉ trả về JSON hợp lệ dạng mảng: [{"front": "câu hỏi", "back": "đáp án ngắn gọn"}]. Không bọc markdown.`;
-      const gRes = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-        }),
-      });
-      if (gRes.ok) {
-        const gJson = await gRes.json();
-        const raw: string = gJson?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-        const match = raw.match(/\[[\s\S]*\]/);
-        if (match) {
-          try {
-            const arr = JSON.parse(match[0]);
-            if (Array.isArray(arr)) {
-              generated = arr
-                .filter((x) => x && typeof x.front === "string" && typeof x.back === "string")
-                .slice(0, count);
-            }
-          } catch {
-            // fallback below
+      const raw = await requestGeminiText(apiKey, prompt);
+      const match = raw?.match(/\[[\s\S]*\]/);
+      if (match) {
+        try {
+          const arr = JSON.parse(match[0]);
+          if (Array.isArray(arr)) {
+            generated = arr
+              .filter((x) => x && typeof x.front === "string" && typeof x.back === "string")
+              .slice(0, count);
           }
+        } catch {
+          // fallback below
         }
       }
     }

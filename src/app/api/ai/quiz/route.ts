@@ -2,6 +2,7 @@ import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { requestGeminiText } from "@/lib/gemini";
 
 const reqSchema = z.object({
   topic: z.string().trim().min(2).max(300),
@@ -33,38 +34,26 @@ export async function POST(req: Request) {
     let questions: QuizQuestion[] = [];
 
     if (apiKey) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const contextSnippet = noteContent ? `\n\nNội dung ghi chú tham khảo:\n${noteContent.slice(0, 2200)}` : "";
       const prompt = `Tạo ${count} câu hỏi trắc nghiệm 4 đáp án bằng tiếng Việt để ôn thi chủ đề: "${topic}".${contextSnippet}\nChỉ trả về JSON hợp lệ dạng mảng: [{"question": "...", "options": ["A...", "B...", "C...", "D..."], "correctIndex": 0, "explanation": "Giải thích ngắn gọn"}]. Không bọc markdown.`;
-      const gRes = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-        }),
-      });
-      if (gRes.ok) {
-        const gJson = await gRes.json();
-        const raw: string = gJson?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-        const match = raw.match(/\[[\s\S]*\]/);
-        if (match) {
-          try {
-            const arr = JSON.parse(match[0]);
-            if (Array.isArray(arr)) {
-              questions = arr
-                .filter((x) => x && typeof x.question === "string" && Array.isArray(x.options) && x.options.length >= 2)
-                .map((x) => ({
-                  question: String(x.question).slice(0, 300),
-                  options: (x.options as unknown[]).slice(0, 4).map((o) => String(o).slice(0, 180)),
-                  correctIndex: Math.max(0, Math.min(3, Number(x.correctIndex) || 0)),
-                  explanation: String(x.explanation || "Xem lại kiến thức trọng tâm trong tài liệu.").slice(0, 320),
-                }))
-                .slice(0, count);
-            }
-          } catch {
-            // fallback below
+      const raw = await requestGeminiText(apiKey, prompt);
+      const match = raw?.match(/\[[\s\S]*\]/);
+      if (match) {
+        try {
+          const arr = JSON.parse(match[0]);
+          if (Array.isArray(arr)) {
+            questions = arr
+              .filter((x) => x && typeof x.question === "string" && Array.isArray(x.options) && x.options.length >= 2)
+              .map((x) => ({
+                question: String(x.question).slice(0, 300),
+                options: (x.options as unknown[]).slice(0, 4).map((o) => String(o).slice(0, 180)),
+                correctIndex: Math.max(0, Math.min(3, Number(x.correctIndex) || 0)),
+                explanation: String(x.explanation || "Xem lại kiến thức trọng tâm trong tài liệu.").slice(0, 320),
+              }))
+              .slice(0, count);
           }
+        } catch {
+          // fallback below
         }
       }
     }

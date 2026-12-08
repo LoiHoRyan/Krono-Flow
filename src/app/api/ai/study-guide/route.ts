@@ -2,6 +2,7 @@ import { safeJson } from "@/lib/safe-json";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { requestGeminiText } from "@/lib/gemini";
 
 const reqSchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -30,32 +31,20 @@ export async function POST(req: Request) {
     let result: StudyGuideResult | null = null;
 
     if (apiKey) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
       const prompt = `Từ ghi chú "${title}" sau đây, hãy tạo đề cương ôn tập gồm 5 ý cốt lõi ngắn gọn và 3 câu hỏi tự luận trọng tâm dễ ra thi.\nNội dung:\n${content.slice(0, 3000)}\nChỉ trả về JSON hợp lệ: {"keyPoints": ["..."], "questions": ["..."]}. Không bọc markdown.`;
-      const gRes = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(12000),
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-        }),
-      });
-      if (gRes.ok) {
-        const gJson = await gRes.json();
-        const raw: string = gJson?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-        const match = raw.match(/\{[\s\S]*\}/);
-        if (match) {
-          try {
-            const obj = JSON.parse(match[0]);
-            if (obj && Array.isArray(obj.keyPoints) && Array.isArray(obj.questions)) {
-              result = {
-                keyPoints: obj.keyPoints.map(String).slice(0, 6),
-                questions: obj.questions.map(String).slice(0, 4),
-              };
-            }
-          } catch {
-            // fallback below
+      const raw = await requestGeminiText(apiKey, prompt);
+      const match = raw?.match(/\{[\s\S]*\}/);
+      if (match) {
+        try {
+          const obj = JSON.parse(match[0]);
+          if (obj && Array.isArray(obj.keyPoints) && Array.isArray(obj.questions)) {
+            result = {
+              keyPoints: obj.keyPoints.map(String).slice(0, 6),
+              questions: obj.questions.map(String).slice(0, 4),
+            };
           }
+        } catch {
+          // fallback below
         }
       }
     }
