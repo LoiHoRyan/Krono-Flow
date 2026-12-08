@@ -639,6 +639,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [showHints, setShowHints] = useState(true);
   const [wideLayout, setWideLayout] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [displayOpen, setDisplayOpen] = useState(false);
 
   const handleSafeLogout = async () => {
     const hasDraft = Boolean(localStorage.getItem("kronoflow-draft-note"));
@@ -816,6 +817,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       if (e.key === "Escape") {
         if (document.querySelector('[data-kf-dialog="true"]')) return;
         setCmdOpen(false);
+        setDisplayOpen(false);
         setPadOpen(false);
         setQuickOpen(false);
         setHelpOpen(false);
@@ -1870,7 +1872,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                 : "grid-rows-[1fr] translate-y-0 opacity-100"
             )}
           >
-            <div className="overflow-hidden">
+            <div className={toolbarCollapsed ? "overflow-hidden" : "overflow-visible"}>
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)]/70 pt-2.5">
                 {/* CỤM 1: HỌC NHANH */}
                 <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-1">
@@ -1890,6 +1892,15 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                   >
                     <Code2 className="h-3.5 w-3.5" />
                     <span>Công thức</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCodePolyglotOpen(true)}
+                    title="Polyglot Lab: C++ · C# · Python · TypeScript"
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
+                  >
+                    <Terminal className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">C++/C#/Py</span>
                   </button>
                   <button
                     type="button"
@@ -1925,7 +1936,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                   })()}
                 </div>
 
-                {/* CỤM 2: TIỆN ÍCH & PHÍM TẮT */}
+                {/* CỤM 2: TIỆN ÍCH & HIỂN THỊ GỌN */}
                 <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-1">
                   <button
                     type="button"
@@ -1970,66 +1981,93 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                       Ctrl+K
                     </kbd>
                   </button>
-                </div>
 
-                {/* CỤM 3: HIỂN THỊ & MÔI TRƯỜNG */}
-                <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-1">
-                  <button
-                    type="button"
-                    onClick={cycleFontScale}
-                    title={`Chỉnh cỡ chữ toàn trang (Hiện tại: ${fontScale})`}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
-                  >
-                    <span>Aa</span>
-                    <span className="font-mono text-[10px] text-[var(--accent)]">{fontScale}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={cycleUiDensity}
-                    title="Đổi độ thoáng giao diện (Gọn / Cân bằng / Thoáng)"
-                    className="rounded-lg px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
-                  >
-                    {uiDensity === "compact" ? "Gọn" : uiDensity === "spacious" ? "Thoáng" : "Cân bằng"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={toggleCrispBorder}
-                    title="Chuyển độ tương phản viền thẻ (Viền mảnh / Viền rõ)"
-                    className={cn(
-                      "rounded-lg px-2 py-1 text-[11px] font-medium transition",
-                      crispBorder
-                        ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setDisplayOpen((v) => !v)}
+                      title="Tùy chỉnh hiển thị nhanh (Cỡ chữ, Độ thoáng, Viền, Ánh sáng xanh, Riêng tư)"
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition",
+                        displayOpen || warmLevel > 0 || privacyMode || crispBorder || uiDensity !== "cozy" || fontScale !== "100%"
+                          ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
+                      )}
+                    >
+                      <Sliders className="h-3.5 w-3.5" />
+                      <span className="hidden md:inline">Hiển thị</span>
+                    </button>
+
+                    {displayOpen && (
+                      <>
+                        <div className="fixed inset-0 z-30" onClick={() => setDisplayOpen(false)} />
+                        <div className="animate-pop absolute right-0 top-full z-40 mt-2 w-60 space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs shadow-2xl">
+                          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
+                            <span className="font-semibold text-[var(--text-primary)]">Tùy chỉnh hiển thị</span>
+                            <button
+                              type="button"
+                              onClick={() => setDisplayOpen(false)}
+                              className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={cycleFontScale}
+                            className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 hover:bg-[var(--bg-elevated)]"
+                          >
+                            <span className="text-[var(--text-secondary)]">Cỡ chữ toàn trang</span>
+                            <span className="font-mono font-semibold text-[var(--accent)]">{fontScale}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={cycleUiDensity}
+                            className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 hover:bg-[var(--bg-elevated)]"
+                          >
+                            <span className="text-[var(--text-secondary)]">Độ thoáng thẻ</span>
+                            <span className="font-medium text-[var(--text-primary)]">
+                              {uiDensity === "compact" ? "Gọn" : uiDensity === "spacious" ? "Thoáng" : "Cân bằng"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={toggleCrispBorder}
+                            className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 hover:bg-[var(--bg-elevated)]"
+                          >
+                            <span className="text-[var(--text-secondary)]">Độ tương phản viền</span>
+                            <span className={crispBorder ? "font-semibold text-[var(--accent)]" : "text-[var(--text-primary)]"}>
+                              {crispBorder ? "Viền rõ" : "Viền mảnh"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={cycleWarm}
+                            className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 hover:bg-[var(--bg-elevated)]"
+                          >
+                            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                              <Sun className="h-3.5 w-3.5 text-amber-500" /> Lọc ánh sáng xanh
+                            </span>
+                            <span className="font-mono font-semibold text-amber-600 dark:text-amber-400">{warmLevel}%</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPrivacyMode((v) => !v)}
+                            className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 hover:bg-[var(--bg-elevated)]"
+                          >
+                            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                              {privacyMode ? <EyeOff className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Eye className="h-3.5 w-3.5" />}
+                              Chế độ riêng tư (P)
+                            </span>
+                            <span className={privacyMode ? "font-semibold text-[var(--accent)]" : "text-[var(--text-muted)]"}>
+                              {privacyMode ? "Bật" : "Tắt"}
+                            </span>
+                          </button>
+                        </div>
+                      </>
                     )}
-                  >
-                    {crispBorder ? "Viền rõ" : "Viền mảnh"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={cycleWarm}
-                    title={`Lọc ánh sáng xanh êm mắt (${warmLevel}%)`}
-                    className={cn(
-                      "rounded-lg p-1.5 text-xs transition",
-                      warmLevel > 0
-                        ? "bg-amber-500/15 text-amber-600"
-                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
-                    )}
-                  >
-                    <Sun className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPrivacyMode((v) => !v)}
-                    title="Chế độ riêng tư làm mờ điểm & tài chính (Phím P)"
-                    className={cn(
-                      "rounded-lg p-1.5 text-xs transition",
-                      privacyMode
-                        ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
-                    )}
-                  >
-                    {privacyMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                  </button>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => {
