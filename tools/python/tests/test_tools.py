@@ -1,0 +1,118 @@
+import sys
+import tempfile
+import unittest
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import kronoflow_analytics as ka  # noqa: E402
+import sm2_scheduler as sm2  # noqa: E402
+
+
+class AnalyticsTests(unittest.TestCase):
+    def test_parse_iso_date_respects_vn_timezone(self) -> None:
+        # 2026-12-08T18:30:00Z is 2026-12-09T01:30:00+07:00 in Vietnam
+        parsed = ka.parse_iso_date("2026-12-08T18:30:00Z")
+        self.assertEqual(parsed, date(2026, 12, 9))
+        self.assertEqual(ka.parse_iso_date("2026-12-08"), date(2026, 12, 8))
+        self.assertIsNone(ka.parse_iso_date("not-a-date"))
+
+    def test_score10_to_gpa4_thresholds(self) -> None:
+        cases = [
+            (9.4, (4.0, "A+")),
+            (8.6, (4.0, "A")),
+            (8.1, (3.5, "B+")),
+            (7.3, (3.0, "B")),
+            (6.5, (2.5, "C+")),
+            (5.7, (2.0, "C")),
+            (5.1, (1.5, "D+")),
+            (4.2, (1.0, "D")),
+            (3.4, (0.0, "F")),
+        ]
+        for score, expected in cases:
+            self.assertEqual(ka.score10_to_gpa4(score), expected)
+
+    def test_compute_streaks_with_frozen_days(self) -> None:
+        active = {date(2026, 12, 8), date(2026, 12, 7), date(2026, 12, 5)}
+        frozen = {date(2026, 12, 6)}
+        current, longest = ka.compute_streaks(active, frozen, date(2026, 12, 8))
+        self.assertEqual(current, 4)
+        self.assertEqual(longest, 4)
+
+    def test_analyze_backup_report(self) -> None:
+        payload = {
+            "user": {"name": "Minh", "dailyGoalMinutes": 90, "frozenDates": '["2026-12-07"]'},
+            "subjects": [{"id": "s1", "name": "DSA", "targetHours": 20}],
+            "sessions": [
+                {
+                    "subjectId": "s1",
+                    "status": "completed",
+                    "actualMinutes": 50,
+                    "startedAt": "2026-12-08T02:00:00Z",
+                },
+                {
+                    "subjectId": "s1",
+                    "status": "aborted",
+                    "actualMinutes": 10,
+                    "startedAt": "2026-12-08T03:00:00Z",
+                },
+            ],
+            "todos": [
+                {"title": "Done", "isCompleted": True, "dueDate": "2026-12-06T12:00:00Z"},
+                {"title": "Late", "isCompleted": False, "dueDate": "2026-12-05T12:00:00Z"},
+            ],
+            "flashcards": [
+                {"front": "Q1", "back": "A1", "mastery": 4, "nextReviewAt": "2026-12-10T00:00:00Z"},
+                {"front": "Q2", "back": "A2", "mastery": 1, "nextReviewAt": "2026-12-07T00:00:00Z"},
+            ],
+            "grades": [
+                {"courseName": "DSA", "credits": 4, "score10": 8.7, "semester": "HK1"},
+            ],
+        }
+        report = ka.analyze_backup(payload, today=date(2026, 12, 8))
+        self.assertEqual(report.total_focus_minutes, 50)
+        self.assertEqual(report.completed_sessions, 1)
+        self.assertEqual(report.aborted_sessions, 1)
+        self.assertEqual(report.overdue_todos, 1)
+        self.assertEqual(report.mastered_flashcards, 1)
+        self.assertEqual(report.overall_gpa4, 4.0)
+
+
+class Sm2SchedulerTests(unittest.TestCase):
+    def test_sm2_progression_and_lapse(self) -> None:
+        now = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+        c = sm2.CardState(front="CAP", back="Consistency, Availability, Partition tolerance")
+        c = sm2.sm2_review(c, 5, now)
+        self.assertEqual(c.interval_days, 1)
+        self.assertEqual(c.repetitions, 1)
+        c = sm2.sm2_review(c, 4, now)
+        self.assertEqual(c.interval_days, 6)
+        self.assertEqual(c.repetitions, 2)
+        c = sm2.sm2_review(c, 5, now)
+        self.assertGreater(c.interval_days, 6)
+        lapsed = sm2.sm2_review(c, 1, now)
+        self.assertEqual(lapsed.repetitions, 0)
+        self.assertEqual(lapsed.interval_days, 1)
+
+    def test_kronoflow_bucket_schedule(self) -> None:
+        now = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+        m1, dt1 = sm2.kronoflow_review(2, remembered=True, now=now)
+        self.assertEqual(m1, 3)
+        self.assertEqual((dt1 - now).days, 7)
+        m0, dt0 = sm2.kronoflow_review(0, remembered=False, now=now)
+        self.assertEqual(m0, 0)
+        self.assertEqual((dt0 - now).days, 0)
+
+    def test_load_delimited_deck_tsv(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "deck.tsv"
+            p.write_text("front\tback\tmastery\nBFS\tQueue\t2\nDFS\tStack\t9\n", encoding="utf-8")
+            cards = sm2.load_delimited_deck(p)
+            self.assertEqual(len(cards), 2)
+            self.assertEqual(cards[0].mastery, 2)
+            self.assertEqual(cards[1].mastery, 5)
+
+
+if __name__ == "__main__":
+    unittest.main()

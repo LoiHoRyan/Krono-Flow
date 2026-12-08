@@ -1,0 +1,101 @@
+using System.Diagnostics;
+using KronoFlow.Cli;
+
+static void AssertTrue(bool condition, string message)
+{
+    if (!condition)
+        throw new InvalidOperationException($"Assertion failed: {message}");
+}
+
+static void TestGpaConversionsAndTarget()
+{
+    AssertTrue(GpaSimulator.Convert10To4(9.2) == (4.0, "A+"), "9.2 should be A+");
+    AssertTrue(GpaSimulator.Convert10To4(8.5) == (4.0, "A"), "8.5 should be A");
+    AssertTrue(GpaSimulator.Convert10To4(8.0) == (3.5, "B+"), "8.0 should be B+");
+    AssertTrue(GpaSimulator.Convert10To4(7.2) == (3.0, "B"), "7.2 should be B");
+    AssertTrue(GpaSimulator.Convert10To4(3.9) == (0.0, "F"), "3.9 should be F");
+
+    var summary = GpaSimulator.Compute([
+        new GradeDto { CourseName = "Algorithms", Credits = 4, Score10 = 9.0, Semester = "HK1" },
+        new GradeDto { CourseName = "Databases", Credits = 3, Score10 = 7.5, Semester = "HK1" },
+        new GradeDto { CourseName = "IgnoredInvalid", Credits = 0, Score10 = 2.0, Semester = "HK1" },
+    ]);
+
+    AssertTrue(summary.TotalCredits == 7, "Total credits should ignore zero-credit entry");
+    AssertTrue(summary.Gpa10 == 8.36, $"Unexpected GPA10: {summary.Gpa10}");
+    AssertTrue(summary.Gpa4 == 3.57, $"Unexpected GPA4: {summary.Gpa4}");
+
+    double? needed = GpaSimulator.RequiredGpa4ForTarget(3.30, 80, 40, 3.50);
+    AssertTrue(needed == 3.90, $"Expected required GPA4 3.90, got {needed}");
+    AssertTrue(GpaSimulator.RequiredGpa4ForTarget(3.5, 120, 0, 3.6) is null, "0 remaining credits must return null");
+}
+
+static void TestBackupAuditValidationAndConflicts()
+{
+    var healthyDoc = new BackupDocument
+    {
+        Subjects = [new SubjectDto { Id = "sub-1", Name = "OS", TargetHours = 30 }],
+        Sessions = [new SessionDto { Id = "s1", SubjectId = "sub-1", ActualMinutes = 50, Status = "completed" }],
+        Flashcards = [new FlashcardDto { Id = "f1", Front = "Mutex", Back = "Mutual exclusion", Mastery = 4 }],
+        Exams = [new ExamDto { Id = "e1", Title = "OS Final", ExamDate = "2026-12-20T09:00:00Z" }],
+        Grades = [new GradeDto { Id = "g1", CourseName = "OS", Credits = 3, Score10 = 8.8 }],
+        Slots =
+        [
+            new ScheduleSlotDto { Id = "sl1", DayOfWeek = 1, StartTime = "08:00", EndTime = "09:30", Title = "OS" },
+            new ScheduleSlotDto { Id = "sl2", DayOfWeek = 1, StartTime = "09:30", EndTime = "11:00", Title = "CN" },
+        ],
+    };
+
+    var okReport = BackupAuditService.Validate(healthyDoc);
+    AssertTrue(okReport.IsHealthy, "Healthy backup should pass validation");
+    AssertTrue(okReport.TimetableConflicts == 0, "Adjacent slots should not conflict");
+
+    var brokenDoc = new BackupDocument
+    {
+        Subjects = [new SubjectDto { Id = "sub-1", Name = "   ", TargetHours = 0 }],
+        Sessions = [new SessionDto { Id = "s1", SubjectId = "missing", ActualMinutes = -5 }],
+        Flashcards = [new FlashcardDto { Id = "f1", Front = "Q", Back = "", Mastery = 7 }],
+        Exams = [new ExamDto { Id = "e1", Title = "BadDate", ExamDate = "invalid-date" }],
+        Grades = [new GradeDto { Id = "g1", CourseName = "Bad", Credits = 0, Score10 = 11.5 }],
+        Slots =
+        [
+            new ScheduleSlotDto { Id = "sl1", DayOfWeek = 3, StartTime = "08:00", EndTime = "10:00", Title = "A" },
+            new ScheduleSlotDto { Id = "sl2", DayOfWeek = 3, StartTime = "09:15", EndTime = "11:00", Title = "B" },
+        ],
+    };
+
+    var badReport = BackupAuditService.Validate(brokenDoc);
+    AssertTrue(!badReport.IsHealthy, "Broken document must have validation errors");
+    AssertTrue(badReport.Errors.Count >= 6, $"Expected >= 6 errors, got {badReport.Errors.Count}");
+    AssertTrue(badReport.TimetableConflicts == 1, $"Expected 1 conflict, got {badReport.TimetableConflicts}");
+}
+
+static void TestIcsExportEscaping()
+{
+    var ics = BackupAuditService.ExportIcsCalendar(
+        [
+            new ScheduleSlotDto
+            {
+                Id = "slot-9",
+                DayOfWeek = 2,
+                StartTime = "13:30",
+                EndTime = "15:15",
+                Title = "Math; Linear, Algebra",
+                Location = "Room A1, Floor 2",
+            },
+        ],
+        new DateOnly(2026, 12, 8)
+    );
+
+    AssertTrue(ics.Contains("BEGIN:VCALENDAR", StringComparison.Ordinal), "Missing calendar header");
+    AssertTrue(ics.Contains("RRULE:FREQ=WEEKLY;BYDAY=TU", StringComparison.Ordinal), "Day 2 should map to TU");
+    AssertTrue(ics.Contains("SUMMARY:Math\\; Linear\\, Algebra", StringComparison.Ordinal), "ICS title escaping failed");
+    AssertTrue(ics.Contains("LOCATION:Room A1\\, Floor 2", StringComparison.Ordinal), "ICS location escaping failed");
+}
+
+TestGpaConversionsAndTarget();
+TestBackupAuditValidationAndConflicts();
+TestIcsExportEscaping();
+
+Console.WriteLine("KronoFlow.Cli.Tests passed (3 suites).");
+Debug.Assert(true);

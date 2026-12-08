@@ -11,6 +11,7 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
 - `sm2_scheduler.py` — SM-2 spaced repetition simulator and CSV/TSV flashcard deck converter.
   ```bash
   python tools/python/sm2_scheduler.py --self-test
+  python -m unittest discover -s tools/python/tests -v
   ```
 
 ## C++20 (`tools/cpp/`)
@@ -18,12 +19,14 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   ```bash
   cmake -S tools/cpp -B tools/cpp/build
   cmake --build tools/cpp/build
+  ctest --test-dir tools/cpp/build --output-on-failure
   ```
 
 ## C# / .NET (`tools/csharp/KronoFlow.Cli/`)
 - `KronoFlow.Cli` — Cross-platform .NET CLI to audit backup JSON integrity, simulate target GPA requirements, and export `.ics` timetables.
   ```bash
   dotnet run --project tools/csharp/KronoFlow.Cli -- --self-test
+  dotnet run --project tools/csharp/KronoFlow.Cli.Tests
   dotnet run --project tools/csharp/KronoFlow.Cli -- audit kronoflow-backup.json
   ```
 

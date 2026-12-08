@@ -11,14 +11,26 @@ add_executable(kronoflow_scheduler
 
 target_compile_definitions(kronoflow_scheduler PRIVATE KRONOFLOW_CLI_MAIN=1)
 
-add_executable(kronoflow_stats
+add_executable(pomodoro_stats
     pomodoro_stats.cpp
+)
+
+add_executable(test_scheduler
+    tests/test_scheduler.cpp
+    study_scheduler.cpp
 )
 
 if(MSVC)
     target_compile_options(kronoflow_scheduler PRIVATE /W4)
-    target_compile_options(kronoflow_stats PRIVATE /W4)
+    target_compile_options(pomodoro_stats PRIVATE /W4)
+    target_compile_options(test_scheduler PRIVATE /W4)
 else()
     target_compile_options(kronoflow_scheduler PRIVATE -Wall -Wextra -Wpedantic)
-    target_compile_options(kronoflow_stats PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(test_scheduler PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+enable_testing()
+add_test(NAME scheduler_unit_tests COMMAND test_scheduler)
+add_test(NAME scheduler_cli_self_test COMMAND kronoflow_scheduler --self-test)
+add_test(NAME pomodoro_stats_self_test COMMAND pomodoro_stats --self-test)
