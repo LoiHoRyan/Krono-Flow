@@ -352,26 +352,42 @@ export function NotesFlashcardsPanel({
       const res = await fetch("/api/ai/flashcards", {
         method: "POST",
         headers,
-        body: JSON.stringify({ text: `${note.title}
-
-${note.content}`, count: 5 }),
+        body: JSON.stringify({
+          topic: `${note.title}\n\n${note.content}`.trim().slice(0, 2000),
+          count: 5,
+        }),
       });
       if (res.ok) {
         const json = await res.json().catch(() => ({}));
         const cards: { front: string; back: string }[] = json.data ?? [];
-        await Promise.all(
-          cards.slice(0, 5).map((c) =>
-            fetch("/api/flashcards", {
+        if (cards.length === 0) {
+          kfNotify("AI chưa trích được thẻ Flashcard nào từ ghi chú này.", "warn");
+          return;
+        }
+        const saved = await Promise.all(
+          cards.slice(0, 5).map(async (c) => {
+            const fcRes = await fetch("/api/flashcards", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ front: c.front, back: c.back, subjectId: note.subjectId ?? null }),
-            })
-          )
+            });
+            return fcRes.ok;
+          })
         );
-        playUiTick("check");
-        onRefresh();
-        kfNotify(`Đã tạo tự động ${Math.min(5, cards.length)} thẻ Flashcards AI từ ghi chú này!`);
+        const okCount = saved.filter(Boolean).length;
+        if (okCount > 0) {
+          playUiTick("check");
+          onRefresh();
+          kfNotify(`Đã tạo tự động ${okCount} thẻ Flashcards AI từ ghi chú này!`);
+        } else {
+          kfNotify("Không thể lưu các thẻ Flashcards AI.", "warn");
+        }
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể tạo Flashcards AI từ ghi chú.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo Flashcards AI.", "warn");
     } finally {
       setNoteAiFcBusy(false);
     }
@@ -475,25 +491,39 @@ ${note.content}`, count: 5 }),
       if (res.ok) {
         const json = await res.json().catch(() => ({}));
         setGuideData(json.data ?? null);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể tạo đề cương ôn tập từ ghi chú.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo đề cương ôn tập.", "warn");
     } finally {
       setGuideLoading(false);
     }
   };
 
   const handleNoteToFlashcard = async (note: NoteRecord) => {
-    await fetch("/api/flashcards", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        front: `Tóm tắt trọng tâm: ${note.title}`,
-        back: note.content.slice(0, 350),
-        subjectId: note.subjectId ?? null,
-      }),
-    });
-    playUiTick("check");
-    onRefresh();
-    kfNotify("Đã chuyển ghi chú thành 1 thẻ Flashcard mới!");
+    try {
+      const res = await fetch("/api/flashcards", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          front: `Tóm tắt trọng tâm: ${note.title}`,
+          back: note.content.slice(0, 350),
+          subjectId: note.subjectId ?? null,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể chuyển ghi chú thành Flashcard.", "warn");
+        return;
+      }
+      playUiTick("check");
+      onRefresh();
+      kfNotify("Đã chuyển ghi chú thành 1 thẻ Flashcard mới!");
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo Flashcard từ ghi chú.", "warn");
+    }
   };
 
   const allNoteTags = Array.from(
@@ -593,21 +623,33 @@ ${note.content}`, count: 5 }),
       })
       .filter((p) => p.front && p.back)
       .filter((p) => !flashcards.some((ex) => ex.front.trim().toLowerCase() === p.front.toLowerCase()));
-    if (pairs.length === 0) return;
+    if (pairs.length === 0) {
+      kfNotify("Không tìm thấy cặp mặt trước/mặt sau hợp lệ (hoặc thẻ đã tồn tại).", "warn");
+      return;
+    }
     setBulkImporting(true);
     try {
-      await Promise.all(
-        pairs.slice(0, 40).map((p) =>
-          fetch("/api/flashcards", {
+      const saved = await Promise.all(
+        pairs.slice(0, 40).map(async (p) => {
+          const res = await fetch("/api/flashcards", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ front: p.front, back: p.back, subjectId: cardSubject || null }),
-          })
-        )
+          });
+          return res.ok;
+        })
       );
-      setBulkText("");
-      setBulkOpen(false);
-      onRefresh();
+      const okCount = saved.filter(Boolean).length;
+      if (okCount > 0) {
+        setBulkText("");
+        setBulkOpen(false);
+        kfNotify(`Đã nhập ${okCount} thẻ Flashcard mới.`);
+        onRefresh();
+      } else {
+        kfNotify("Không thể nhập thẻ Flashcard.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi nhập hàng loạt Flashcards.", "warn");
     } finally {
       setBulkImporting(false);
     }
@@ -615,7 +657,10 @@ ${note.content}`, count: 5 }),
 
   const runFeynmanCheck = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!feynmanConcept.trim() || feynmanBody.trim().length < 10) return;
+    if (!feynmanConcept.trim() || feynmanBody.trim().length < 10) {
+      kfNotify("Nhập tên khái niệm và giải thích ít nhất 10 ký tự.", "warn");
+      return;
+    }
     setFeynmanLoading(true);
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -629,7 +674,12 @@ ${note.content}`, count: 5 }),
       if (res.ok) {
         const json = await res.json().catch(() => ({}));
         setFeynmanRes(json.data ?? null);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể chấm điểm Feynman lúc này.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi chấm điểm Feynman.", "warn");
     } finally {
       setFeynmanLoading(false);
     }
@@ -662,41 +712,64 @@ ${note.content}`, count: 5 }),
   const handleCreateNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!noteTitle.trim() || !noteContent.trim()) return;
-    const res = await fetch("/api/notes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: noteTitle.trim(),
-        content: noteContent.trim(),
-        subjectId: noteSubject || null,
-      }),
-    });
-    if (res.ok) {
-      setNoteTitle("");
-      setNoteContent("");
-      safeRemoveItem("kronoflow-draft-note");
-      onRefresh();
+    try {
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: noteTitle.trim(),
+          content: noteContent.trim(),
+          subjectId: noteSubject || null,
+        }),
+      });
+      if (res.ok) {
+        setNoteTitle("");
+        setNoteContent("");
+        safeRemoveItem("kronoflow-draft-note");
+        kfNotify("Đã lưu ghi chú mới.");
+        onRefresh();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể lưu ghi chú.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu ghi chú.", "warn");
     }
   };
 
   const togglePin = async (n: NoteRecord) => {
-    await fetch(`/api/notes/${n.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pinned: !n.pinned }),
-    });
-    onRefresh();
+    try {
+      const res = await fetch(`/api/notes/${n.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pinned: !n.pinned }),
+      });
+      if (res.ok) onRefresh();
+      else kfNotify("Không thể cập nhật trạng thái ghim.", "warn");
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật ghi chú.", "warn");
+    }
   };
 
   const saveNoteEdit = async (id: string) => {
     if (!editTitle.trim() || !editContent.trim()) return;
-    await fetch(`/api/notes/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: editTitle.trim(), content: editContent.trim() }),
-    });
-    setEditingNoteId(null);
-    onRefresh();
+    try {
+      const res = await fetch(`/api/notes/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: editTitle.trim(), content: editContent.trim() }),
+      });
+      if (res.ok) {
+        setEditingNoteId(null);
+        kfNotify("Đã cập nhật ghi chú.");
+        onRefresh();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể lưu chỉnh sửa ghi chú.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi sửa ghi chú.", "warn");
+    }
   };
 
   const exportNoteMd = (n: NoteRecord) => {
@@ -712,22 +785,30 @@ ${note.content}`, count: 5 }),
   const handleAddMistake = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mQuestion.trim() || !mReason.trim() || !mSolution.trim()) return;
-    const res = await fetch("/api/mistakes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        question: mQuestion.trim(),
-        reason: mReason.trim(),
-        solution: mSolution.trim(),
-        subjectId: mSubject || null,
-      }),
-    });
-    if (res.ok) {
-      setMQuestion("");
-      setMReason("");
-      setMSolution("");
-      safeRemoveItem("kronoflow-draft-mistake");
-      onRefresh();
+    try {
+      const res = await fetch("/api/mistakes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: mQuestion.trim(),
+          reason: mReason.trim(),
+          solution: mSolution.trim(),
+          subjectId: mSubject || null,
+        }),
+      });
+      if (res.ok) {
+        setMQuestion("");
+        setMReason("");
+        setMSolution("");
+        safeRemoveItem("kronoflow-draft-mistake");
+        kfNotify("Đã ghi nhận lỗi sai mới.");
+        onRefresh();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể lưu lỗi sai.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu lỗi sai.", "warn");
     }
   };
 

@@ -13,8 +13,21 @@ const patchTodoSchema = z.object({
   status: z.enum(["todo", "in_progress", "done"]).optional(),
   isUrgent: z.boolean().optional(),
   isCompleted: z.boolean().optional(),
-  dueDate: z.string().nullable().optional(),
+  dueDate: z
+    .string()
+    .trim()
+    .refine((s) => !Number.isNaN(Date.parse(s)), "Ngày hết hạn không hợp lệ")
+    .nullable()
+    .optional(),
 });
+
+function parseDueDateInput(value: string | null): Date | null {
+  if (!value) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return new Date(`${value}T12:00:00.000Z`);
+  }
+  return new Date(value);
+}
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +59,7 @@ export async function PATCH(
       updateObj.status = parsed.data.isCompleted ? "done" : "todo";
     }
     if (parsed.data.dueDate !== undefined) {
-      updateObj.dueDate = parsed.data.dueDate ? new Date(parsed.data.dueDate) : null;
+      updateObj.dueDate = parseDueDateInput(parsed.data.dueDate);
     }
 
     if (Object.keys(updateObj).length === 0) {

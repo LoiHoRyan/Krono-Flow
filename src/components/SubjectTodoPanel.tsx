@@ -202,23 +202,37 @@ export function SubjectTodoPanel({
     try {
       const offsets = [1, 3, 7, 14];
       const baseMs = Date.now();
-      await Promise.all(
-        offsets.map((d, idx) => {
+      const results = await Promise.all(
+        offsets.map(async (d, idx) => {
           const due = getLocalDateIso(new Date(baseMs + d * 86400000));
-          return fetch("/api/todos", {
+          const res = await fetch("/api/todos", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               title: `[Ôn Ebbinghaus #${idx + 1} · +${d} ngày] ${ebbTopic.trim()}`,
               priority: d <= 3 ? "high" : "medium",
-              dueDate: due,
+              dueDate: `${due}T12:00:00.000Z`,
             }),
           });
+          return res.ok;
         })
       );
-      setEbbTopic("");
-      playUiTick("check");
-      onRefresh();
+      const created = results.filter(Boolean).length;
+      if (created > 0) {
+        setEbbTopic("");
+        playUiTick("check");
+        kfNotify(
+          created === offsets.length
+            ? `Đã tạo lịch ôn Ebbinghaus (+1, +3, +7, +14 ngày) cho "${ebbTopic.trim()}".`
+            : `Đã tạo ${created}/${offsets.length} lịch ôn Ebbinghaus.`,
+          created === offsets.length ? "success" : "warn"
+        );
+        onRefresh();
+      } else {
+        kfNotify("Không thể tạo lịch ôn Ebbinghaus. Vui lòng thử lại.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo lịch ôn Ebbinghaus.", "warn");
     } finally {
       setEbbBusy(false);
     }
@@ -238,9 +252,13 @@ export function SubjectTodoPanel({
       if (res.ok) {
         const json = await res.json().catch(() => ({}));
         const subs: string[] = json.data?.subtasks ?? [];
-        await Promise.all(
-          subs.map((st) =>
-            fetch("/api/todos", {
+        if (subs.length === 0) {
+          kfNotify("AI chưa tách được bước nhỏ hơn cho công việc này.", "warn");
+          return;
+        }
+        const results = await Promise.all(
+          subs.map(async (st) => {
+            const subRes = await fetch("/api/todos", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -249,12 +267,24 @@ export function SubjectTodoPanel({
                 subjectId: todo.subjectId ?? undefined,
                 dueDate: todo.dueDate ?? undefined,
               }),
-            })
-          )
+            });
+            return subRes.ok;
+          })
         );
-        playUiTick("check");
-        onRefresh();
+        const created = results.filter(Boolean).length;
+        if (created > 0) {
+          playUiTick("check");
+          kfNotify(`Đã tách thành ${created} việc nhỏ!`);
+          onRefresh();
+        } else {
+          kfNotify("Không thể lưu các việc nhỏ mới tạo.", "warn");
+        }
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể dùng AI chia nhỏ công việc lúc này.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi chia nhỏ công việc bằng AI.", "warn");
     } finally {
       setBreakingId(null);
     }
@@ -324,18 +354,26 @@ export function SubjectTodoPanel({
     if (!subjectName.trim()) return;
     const dupSub = subjects.find((s) => normalizeVi(s.name) === normalizeVi(subjectName.trim()));
     if (dupSub && !(await kfConfirm(`Môn "${dupSub.name}" đã tồn tại. Bạn vẫn muốn tạo thêm?`))) return;
-    const res = await fetch("/api/subjects", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: subjectName.trim(),
-        color: subjectColor,
-        targetHours,
-      }),
-    });
-    if (res.ok) {
-      setSubjectName("");
-      onRefresh();
+    try {
+      const res = await fetch("/api/subjects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: subjectName.trim(),
+          color: subjectColor,
+          targetHours,
+        }),
+      });
+      if (res.ok) {
+        setSubjectName("");
+        kfNotify("Đã thêm môn học mới.");
+        onRefresh();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể thêm môn học.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm môn học.", "warn");
     }
   };
 
@@ -354,20 +392,27 @@ export function SubjectTodoPanel({
   const handleAddTodo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!todoTitle.trim()) return;
-    const res = await fetch("/api/todos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: todoTitle.trim(),
-        subjectId: todoSubjectId || null,
-        priority,
-        dueDate: todoDue ? new Date(todoDue).toISOString() : null,
-      }),
-    });
-    if (res.ok) {
-      setTodoTitle("");
-      setTodoDue("");
-      onRefresh();
+    try {
+      const res = await fetch("/api/todos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: todoTitle.trim(),
+          subjectId: todoSubjectId || null,
+          priority,
+          dueDate: todoDue ? `${todoDue}T12:00:00.000Z` : null,
+        }),
+      });
+      if (res.ok) {
+        setTodoTitle("");
+        setTodoDue("");
+        onRefresh();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể thêm công việc.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm công việc.", "warn");
     }
   };
 
@@ -425,12 +470,16 @@ export function SubjectTodoPanel({
     }
   };
 
+  const nowIso = getLocalDateIso();
+  const weekIso = getLocalDateIso(new Date(Date.now() + 7 * 86400000));
+  const getDueLocalIso = (due?: string | null) => (due ? getLocalDateIso(new Date(due)) : "");
+
   const overdueTodos = todos.filter(
-    (t) => !t.isCompleted && t.dueDate && new Date(t.dueDate).getTime() < new Date().setHours(0, 0, 0, 0)
+    (t) => !t.isCompleted && Boolean(t.dueDate && getDueLocalIso(t.dueDate) < nowIso)
   );
 
   const rolloverOverdue = async () => {
-    const todayIso = new Date().toISOString();
+    const todayIso = `${nowIso}T12:00:00.000Z`;
     let moved = 0;
     let failed = 0;
     for (const t of overdueTodos) {
@@ -461,32 +510,37 @@ export function SubjectTodoPanel({
 
   const deleteTodo = async (id: string) => {
     const target = todos.find((t) => t.id === id);
-    const res = await fetch(`/api/todos/${id}`, { method: "DELETE" });
-    if (res.ok) kfNotify("Đã xóa công việc.");
-    else kfNotify("Không thể xóa công việc lúc này.", "warn");
-    onRefresh();
-    if (target && onUndoableDelete) {
-      onUndoableDelete(`Đã xóa việc "${target.title}"`, async () => {
-        await fetch("/api/todos", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: target.title,
-            priority: target.priority,
-            subjectId: target.subjectId ?? undefined,
-            dueDate: target.dueDate ?? undefined,
-          }),
+    try {
+      const res = await fetch(`/api/todos/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        kfNotify("Không thể xóa công việc lúc này.", "warn");
+        return;
+      }
+      kfNotify("Đã xóa công việc.");
+      onRefresh();
+      if (target && onUndoableDelete) {
+        onUndoableDelete(`Đã xóa việc "${target.title}"`, async () => {
+          await fetch("/api/todos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: target.title,
+              priority: target.priority,
+              subjectId: target.subjectId ?? undefined,
+              dueDate: target.dueDate ?? undefined,
+            }),
+          });
+          onRefresh();
         });
-        onRefresh();
-      });
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa công việc.", "warn");
     }
   };
 
   const normalizedStatus = (t: TodoItem): "todo" | "in_progress" | "done" =>
     t.status ?? (t.isCompleted ? "done" : "todo");
 
-  const nowIso = getLocalDateIso();
-  const weekIso = getLocalDateIso(new Date(Date.now() + 7 * 86400000));
   const prioWeight: Record<TodoItem["priority"], number> = { high: 0, medium: 1, low: 2 };
   const filteredTodos = todos
     .filter((t) => {
@@ -495,11 +549,12 @@ export function SubjectTodoPanel({
       if (prioFilter !== "all" && t.priority !== prioFilter) return false;
       if (filter === "pending") return !t.isCompleted;
       if (filter === "done") return t.isCompleted;
-      if (filter === "today") return !t.isCompleted && t.dueDate?.slice(0, 10) === nowIso;
+      const dueLocal = getDueLocalIso(t.dueDate);
+      if (filter === "today") return !t.isCompleted && dueLocal === nowIso;
       if (filter === "week")
-        return !t.isCompleted && Boolean(t.dueDate && t.dueDate.slice(0, 10) >= nowIso && t.dueDate.slice(0, 10) <= weekIso);
+        return !t.isCompleted && Boolean(dueLocal && dueLocal >= nowIso && dueLocal <= weekIso);
       if (filter === "high") return !t.isCompleted && t.priority === "high";
-      if (filter === "overdue") return !t.isCompleted && Boolean(t.dueDate && t.dueDate.slice(0, 10) < nowIso);
+      if (filter === "overdue") return !t.isCompleted && Boolean(dueLocal && dueLocal < nowIso);
       return true;
     })
     .sort((a, b) => {

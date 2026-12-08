@@ -6,12 +6,25 @@ import { db } from "@/db";
 import { todos } from "@/db/schema";
 import { getAuthenticatedUser } from "@/lib/auth";
 
+const dueDateSchema = z
+  .string()
+  .trim()
+  .refine((s) => !Number.isNaN(Date.parse(s)), "Ngày hết hạn không hợp lệ");
+
+function parseDueDateInput(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return new Date(`${value}T12:00:00.000Z`);
+  }
+  return new Date(value);
+}
+
 const createTodoSchema = z.object({
   title: z.string().trim().min(1).max(160),
   subjectId: z.string().uuid().nullable().optional(),
   priority: z.enum(["low", "medium", "high"]).default("medium"),
   isUrgent: z.boolean().optional(),
-  dueDate: z.string().datetime().nullable().optional(),
+  dueDate: dueDateSchema.nullable().optional(),
 });
 
 export const dynamic = "force-dynamic";
@@ -47,7 +60,7 @@ export async function POST(req: Request) {
       priority: parsed.data.priority,
       isUrgent: parsed.data.isUrgent ?? false,
       status: "todo",
-      dueDate: parsed.data.dueDate ? new Date(parsed.data.dueDate) : null,
+      dueDate: parseDueDateInput(parsed.data.dueDate),
     })
     .returning();
 
