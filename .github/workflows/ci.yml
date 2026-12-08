@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web:
+    name: Next.js Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kronoflow
+          AUTH_SECRET: ci-build-placeholder-secret-32-chars
+
+  polyglot-tools:
+    name: Companion Tools (Python, C++, C#)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python self-tests
+        run: |
+          python tools/python/kronoflow_analytics.py --self-test
+          python tools/python/sm2_scheduler.py --self-test
+
+      - name: Build and test C++20 utilities
+        run: |
+          cmake -S tools/cpp -B /tmp/kf-cpp-build
+          cmake --build /tmp/kf-cpp-build
+          /tmp/kf-cpp-build/kronoflow_scheduler --self-test
+          /tmp/kf-cpp-build/pomodoro_stats --self-test
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Run .NET CLI self-test
+        run: dotnet run --project tools/csharp/KronoFlow.Cli -- --self-test
