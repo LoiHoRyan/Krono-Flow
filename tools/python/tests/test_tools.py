@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import kronoflow_analytics as ka  # noqa: E402
 import sm2_scheduler as sm2  # noqa: E402
+import grade_predictor as gp  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -112,6 +113,34 @@ class Sm2SchedulerTests(unittest.TestCase):
             self.assertEqual(len(cards), 2)
             self.assertEqual(cards[0].mastery, 2)
             self.assertEqual(cards[1].mastery, 5)
+
+
+class GradePredictorTests(unittest.TestCase):
+    def test_plan_achievable_and_unachievable(self) -> None:
+        plan = gp.plan_remaining_courses(
+            completed_credits=80,
+            current_gpa4=3.30,
+            remaining_courses=[("OS", 4), ("Networks", 4), ("Capstone", 8)],
+            target_gpa4=3.40,
+        )
+        self.assertTrue(plan.achievable)
+        self.assertGreaterEqual(plan.projected_final_gpa4, 3.40)
+
+        impossible = gp.plan_remaining_courses(
+            completed_credits=100,
+            current_gpa4=2.60,
+            remaining_courses=[("Thesis", 6)],
+            target_gpa4=3.80,
+        )
+        self.assertFalse(impossible.achievable)
+
+    def test_current_gpa_ignores_invalid_credits(self) -> None:
+        credits, gpa4 = gp.current_gpa_from_grades([
+            {"courseName": "DSA", "credits": 4, "score10": 9.0},
+            {"courseName": "Zero", "credits": 0, "score10": 1.0},
+        ])
+        self.assertEqual(credits, 4)
+        self.assertEqual(gpa4, 4.0)
 
 
 if __name__ == "__main__":
