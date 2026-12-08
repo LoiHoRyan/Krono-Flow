@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Braces, Check, Code2, Copy, Cpu, ShieldAlert, X } from "lucide-react";
+import { Braces, Check, Code2, Copy, Cpu, Download, ShieldAlert, Wand2, X } from "lucide-react";
 import { kfNotify } from "@/lib/notify";
 
 type MainTab = "codegen" | "patterns" | "pitfalls";
 type TargetLang = "cpp" | "csharp" | "python" | "ts";
 
-const SAMPLE_JSON = `{
+const JSON_PRESETS: Record<string, { label: string; root: string; json: string }> = {
+  student: {
+    label: "Hồ sơ SV",
+    root: "StudentProfile",
+    json: `{
   "studentId": 2026001,
   "fullName": "Ho Phuc Loi",
   "gpa": 3.82,
@@ -18,7 +22,35 @@ const SAMPLE_JSON = `{
     "graduationYear": 2027,
     "scholarship": null
   }
-}`;
+}`,
+  },
+  exam: {
+    label: "Lịch thi",
+    root: "ExamPlan",
+    json: `{
+  "examId": "ex-dsa-2026",
+  "courseTitle": "Data Structures & Algorithms",
+  "examDate": "2026-12-22T08:00:00Z",
+  "credits": 4,
+  "confidenceLevel": 3,
+  "topics": ["Dijkstra", "Segment Tree", "Dynamic Programming"]
+}`,
+  },
+  sm2: {
+    label: "Thẻ SM-2",
+    root: "FlashcardState",
+    json: `{
+  "cardId": "fc-cap-01",
+  "front": "CAP Theorem states?",
+  "mastery": 3,
+  "easeFactor": 2.5,
+  "intervalDays": 7,
+  "isDueToday": false
+}`,
+  },
+};
+
+const SAMPLE_JSON = JSON_PRESETS.student!.json;
 
 function toPascal(raw: string): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9]+/g, " ").trim();
@@ -326,6 +358,36 @@ export function CodePolyglotModal({
   const pyMs = (totalOps / 5e6) * 1000;
   const memMb64 = (Math.max(1, nElements) * 8) / (1024 * 1024);
 
+  const formatJsonInput = () => {
+    try {
+      const formatted = JSON.stringify(JSON.parse(jsonInput), null, 2);
+      setJsonInput(formatted);
+      kfNotify("Đã định dạng chuẩn JSON!");
+    } catch {
+      kfNotify("JSON hiện tại chưa hợp lệ để định dạng.", "warn");
+    }
+  };
+
+  const downloadGeneratedCode = () => {
+    if (!modelOut.ok) return;
+    const extMap: Record<TargetLang, string> = {
+      cpp: "hpp",
+      csharp: "cs",
+      python: "py",
+      ts: "ts",
+    };
+    const base = toSnake(rootName || "model");
+    const ext = extMap[targetLang];
+    const blob = new Blob([modelOut.code], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${base}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+    kfNotify(`Đã tải xuống ${base}.${ext}`);
+  };
+
   return (
     <div
       role="dialog"
@@ -436,15 +498,31 @@ export function CodePolyglotModal({
 
               <div className="grid gap-3 lg:grid-cols-2">
                 <div className="flex flex-col space-y-1.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <span className="font-semibold text-[var(--text-primary)]">JSON đầu vào</span>
-                    <button
-                      type="button"
-                      onClick={() => setJsonInput(SAMPLE_JSON)}
-                      className="text-[11px] font-medium text-[var(--accent)] hover:underline"
-                    >
-                      Nạp JSON mẫu
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {Object.entries(JSON_PRESETS).map(([k, p]) => (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => {
+                            setJsonInput(p.json);
+                            setRootName(p.root);
+                          }}
+                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={formatJsonInput}
+                        title="Làm đẹp JSON"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent)] hover:border-[var(--accent)]"
+                      >
+                        <Wand2 className="h-3 w-3" /> Format
+                      </button>
+                    </div>
                   </div>
                   <textarea
                     rows={14}
@@ -456,16 +534,24 @@ export function CodePolyglotModal({
                 </div>
 
                 <div className="flex flex-col space-y-1.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-1.5">
                     <span className="font-semibold text-[var(--text-primary)]">
                       Mã {targetLang.toUpperCase()} sinh tự động
                     </span>
                     {modelOut.ok && (
-                      <button
-                        type="button"
-                        onClick={() => void copyText(modelOut.code, "codegen", `mã ${targetLang.toUpperCase()}`)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-medium hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                      >
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={downloadGeneratedCode}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-medium hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                        >
+                          <Download className="h-3 w-3" /> Tải file
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void copyText(modelOut.code, "codegen", `mã ${targetLang.toUpperCase()}`)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-medium hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                        >
                         {copiedId === "codegen" ? (
                           <>
                             <Check className="h-3 w-3 text-emerald-500" /> Đã chép
@@ -475,7 +561,8 @@ export function CodePolyglotModal({
                             <Copy className="h-3 w-3" /> Chép mã
                           </>
                         )}
-                      </button>
+                        </button>
+                      </div>
                     )}
                   </div>
                   {modelOut.ok ? (
