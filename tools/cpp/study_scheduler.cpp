@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cmath>
 #include <iomanip>
+#include <iostream>
 #include <numeric>
 #include <sstream>
 
