@@ -243,19 +243,29 @@ export function DashboardBento({
     setKickoffBusy(true);
     try {
       const overdue = todos.filter(
-        (t) => !t.isCompleted && t.dueDate && t.dueDate.slice(0, 10) < todayKey
+        (t) => !t.isCompleted && Boolean(t.dueDate && getLocalDateIso(new Date(t.dueDate)) < todayKey)
       );
-      await Promise.all(
-        overdue.slice(0, 10).map((t) =>
-          fetch(`/api/todos/${t.id}`, {
+      const todayNoonIso = `${todayKey}T12:00:00.000Z`;
+      const results = await Promise.all(
+        overdue.slice(0, 10).map(async (t) => {
+          const res = await fetch(`/api/todos/${t.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ dueDate: todayKey }),
-          })
-        )
+            body: JSON.stringify({ dueDate: todayNoonIso }),
+          });
+          return res.ok;
+        })
       );
+      const moved = results.filter(Boolean).length;
+      if (moved > 0) {
+        kfNotify(`Đã dời ${moved} việc quá hạn sang hôm nay!`);
+      } else if (overdue.length > 0) {
+        kfNotify("Không thể dời việc quá hạn lúc này.", "warn");
+      }
       onRefresh();
       onJumpFocus("Khởi động ngày mới · Phiên tập trung #1");
+    } catch {
+      kfNotify("Lỗi kết nối khi khởi động ngày mới.", "warn");
     } finally {
       setKickoffBusy(false);
     }
@@ -264,19 +274,31 @@ export function DashboardBento({
   const handleExamToGpa = async (ex: ExamRecord) => {
     const raw = await kfPrompt(`Nhập điểm hệ 10 đạt được cho "${ex.title}" (VD: 8.5):`, "8.5");
     if (!raw) return;
-    const score = Number(raw);
-    if (isNaN(score) || score < 0 || score > 10) return;
-    await fetch("/api/grades", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        courseName: ex.title,
-        credits: 3,
-        score10: score,
-        semester: "HK hiện tại",
-      }),
-    });
-    onRefresh();
+    const score = Number(raw.trim().replace(",", "."));
+    if (Number.isNaN(score) || score < 0 || score > 10) {
+      kfNotify("Điểm hệ 10 phải là số từ 0 đến 10.", "warn");
+      return;
+    }
+    try {
+      const res = await fetch("/api/grades", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courseName: ex.title,
+          credits: 3,
+          score10: score,
+          semester: "HK hiện tại",
+        }),
+      });
+      if (res.ok) {
+        kfNotify(`Đã lưu điểm ${score} cho "${ex.title}" vào bảng GPA!`);
+        onRefresh();
+      } else {
+        kfNotify("Không thể lưu điểm vào bảng GPA lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu điểm GPA.", "warn");
+    }
   };
 
   useEffect(() => {

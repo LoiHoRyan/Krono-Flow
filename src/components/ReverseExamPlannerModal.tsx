@@ -1,8 +1,9 @@
 "use client";
 
 import { getLocalDateIso } from "@/lib/utils";
+import { kfNotify } from "@/lib/notify";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, CheckCircle2, Sparkles, X } from "lucide-react";
 import type { ExamRecord } from "./DashboardBento";
 
@@ -52,31 +53,48 @@ export function ReverseExamPlannerModal({
     });
   }, [chosenExam, chaptersRaw]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const handleApply = async () => {
-    if (plannedTasks.length === 0) return;
+    if (saving || plannedTasks.length === 0) return;
     setSaving(true);
     try {
-      await Promise.all(
-        plannedTasks.slice(0, 20).map((t) =>
-          fetch("/api/todos", {
+      const results = await Promise.all(
+        plannedTasks.slice(0, 20).map(async (t) => {
+          const res = await fetch("/api/todos", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               title: t.title,
               priority: "high",
-              dueDate: t.dueDate,
+              dueDate: `${t.dueDate}T12:00:00.000Z`,
             }),
-          })
-        )
+          });
+          return res.ok;
+        })
       );
-      setDoneMsg(`Đã đẩy ${Math.min(20, plannedTasks.length)} lịch ôn thi vào Công việc!`);
-      onRefresh();
-      setTimeout(() => {
-        setDoneMsg(null);
-        onClose();
-      }, 1400);
+      const created = results.filter(Boolean).length;
+      if (created > 0) {
+        setDoneMsg(`Đã đẩy ${created} lịch ôn thi vào Công việc!`);
+        onRefresh();
+        setTimeout(() => {
+          setDoneMsg(null);
+          onClose();
+        }, 1200);
+      } else {
+        kfNotify("Không thể tạo lịch ôn thi. Vui lòng thử lại.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi tạo lịch ôn thi.", "warn");
     } finally {
       setSaving(false);
     }
