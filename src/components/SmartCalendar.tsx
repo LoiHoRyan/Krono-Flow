@@ -91,6 +91,7 @@ export function SmartCalendar({
   const [quickTitle, setQuickTitle] = useState("");
   const [quickStart, setQuickStart] = useState("19:30");
   const [quickEnd, setQuickEnd] = useState("21:00");
+  const [quickSaving, setQuickSaving] = useState(false);
   const [dayNotes, setDayNotes] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -165,7 +166,12 @@ export function SmartCalendar({
 
   const handleQuickAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quickTitle.trim()) return;
+    if (quickSaving || !quickTitle.trim()) return;
+    if (quickStart >= quickEnd) {
+      kfNotify("Giờ kết thúc phải lớn hơn giờ bắt đầu.", "warn");
+      return;
+    }
+    setQuickSaving(true);
     try {
       const res = await fetch("/api/timeblocks", {
         method: "POST",
@@ -186,6 +192,8 @@ export function SmartCalendar({
       }
     } catch {
       kfNotify("Lỗi kết nối khi thêm khung giờ.", "warn");
+    } finally {
+      setQuickSaving(false);
     }
   };
 

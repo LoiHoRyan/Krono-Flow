@@ -64,7 +64,8 @@ export function WeeklyReviewModal({
       const diffDays = Math.floor((now.getTime() - new Date(s.startedAt).getTime()) / msDay);
       if (diffDays >= 0 && diffDays < 7) {
         thisWeekMins += s.actualMinutes;
-        const b = dailyBuckets.find((x) => x.iso === s.startedAt.slice(0, 10));
+        const localIso = getLocalDateIso(new Date(s.startedAt));
+        const b = dailyBuckets.find((x) => x.iso === localIso);
         if (b) b.mins += s.actualMinutes;
       } else if (diffDays >= 7 && diffDays < 14) {
         lastWeekMins += s.actualMinutes;
@@ -92,7 +93,7 @@ export function WeeklyReviewModal({
     try {
       const todayIso = getLocalDateIso();
       const summary = `[Tổng kết tuần · Năng lượng ${energy}/5] Thành tựu: ${wins || "Duy trì nhịp học"} | Ưu tiên tuần tới: ${nextFocus || "Tiếp tục mục tiêu chính"}`;
-      await fetch("/api/reflections", {
+      const res = await fetch("/api/reflections", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -102,9 +103,16 @@ export function WeeklyReviewModal({
           improvement: nextFocus || "Giữ vững kỷ luật Pomodoro",
         }),
       });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể lưu tổng kết tuần lúc này.", "warn");
+        return;
+      }
       onNotify("Đã lưu bản tự đánh giá cuối tuần!");
       onRefresh();
       setStep(3);
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu tổng kết tuần.", "warn");
     } finally {
       setSaving(false);
     }
@@ -115,19 +123,27 @@ export function WeeklyReviewModal({
     try {
       const nextMonday = new Date();
       nextMonday.setDate(nextMonday.getDate() + 1);
-      const targetIso = getLocalDateIso(nextMonday);
-      await Promise.all(
-        stats.openTodos.slice(0, 15).map((t) =>
-          fetch(`/api/todos/${t.id}`, {
+      const targetIso = `${getLocalDateIso(nextMonday)}T12:00:00.000Z`;
+      const results = await Promise.all(
+        stats.openTodos.slice(0, 15).map(async (t) => {
+          const res = await fetch(`/api/todos/${t.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ dueDate: targetIso }),
-          })
-        )
+          });
+          return res.ok;
+        })
       );
-      onNotify(`Đã dời ${Math.min(15, stats.openTodos.length)} việc sang tuần mới!`);
-      onRefresh();
-      onClose();
+      const moved = results.filter(Boolean).length;
+      if (moved > 0) {
+        onNotify(`Đã dời ${moved} việc sang tuần mới!`);
+        onRefresh();
+        onClose();
+      } else {
+        kfNotify("Không thể dời các công việc sang tuần mới.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi dời công việc.", "warn");
     } finally {
       setSaving(false);
     }

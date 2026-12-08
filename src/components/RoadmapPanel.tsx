@@ -145,6 +145,7 @@ export function RoadmapPanel({
 
   const handleImportSingle = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     try {
       const json = JSON.parse(await file.text());
@@ -153,9 +154,15 @@ export function RoadmapPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(json),
       });
-      if (res.ok) onRefresh();
+      if (res.ok) {
+        kfNotify("Đã nhập lộ trình JSON thành công!");
+        onRefresh();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Tệp JSON lộ trình không đúng cấu trúc yêu cầu.", "warn");
+      }
     } catch {
-      // ignore invalid json
+      kfNotify("Không thể đọc tệp JSON lộ trình (sai định dạng).", "warn");
     }
   };
 
