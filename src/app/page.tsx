@@ -982,6 +982,9 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       } else if (e.altKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         setStandbyOpen((v) => !v);
+      } else if (e.altKey && e.key.toLowerCase() === "c") {
+        e.preventDefault();
+        setCodePolyglotOpen((v) => !v);
       } else if (e.altKey && e.key.toLowerCase() === "m") {
         e.preventDefault();
         setMediaOpen((v) => !v);
@@ -1066,6 +1069,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
             if (act === "spotlight") setSpotlightOpen(true);
             else if (act === "dock") setDockOpen(true);
             else if (act === "standby") setStandbyOpen(true);
+            else if (act === "polyglot") setCodePolyglotOpen(true);
             else if (act === "media") setMediaOpen((v) => !v);
             else if (act === "ai") setAiOpen(true);
             else if (act === "quick") setQuickOpen(true);

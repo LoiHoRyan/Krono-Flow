@@ -526,9 +526,40 @@ export function SmartCalendar({
           />
         </div>
 
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3">
+          <span className="text-[10px] font-medium text-[var(--text-muted)]">
+            {lang === "vi" ? "Khung nhanh:" : "Presets:"}
+          </span>
+          {(
+            [
+              ["07:30", "09:30", lang === "vi" ? "Sáng 07:30–09:30" : "Morning 07:30–09:30"],
+              ["14:00", "16:00", lang === "vi" ? "Chiều 14:00–16:00" : "Afternoon 14:00–16:00"],
+              ["19:30", "21:30", lang === "vi" ? "Tối 19:30–21:30" : "Evening 19:30–21:30"],
+              ["21:45", "23:15", lang === "vi" ? "Đêm 21:45–23:15" : "Night 21:45–23:15"],
+            ] as const
+          ).map(([st, en, label]) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => {
+                setQuickStart(st);
+                setQuickEnd(en);
+              }}
+              className={cn(
+                "rounded-md border px-2 py-0.5 text-[10.5px] transition",
+                quickStart === st && quickEnd === en
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <form
           onSubmit={handleQuickAdd}
-          className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--border-subtle)] pt-3"
+          className="mt-2 flex flex-wrap gap-1.5"
         >
           <input
             type="time"
@@ -555,10 +586,11 @@ export function SmartCalendar({
           />
           <button
             type="submit"
-            className="btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium"
+            disabled={quickSaving}
+            className="btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium disabled:opacity-50"
           >
             <Plus className="h-3 w-3" />
-            {lang === "vi" ? "Thêm" : "Add"}
+            {quickSaving ? "..." : lang === "vi" ? "Thêm" : "Add"}
           </button>
         </form>
       </div>

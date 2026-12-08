@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BookMarked, Clock, Copy, Plus, Trash2, X } from "lucide-react";
+import { kfNotify } from "@/lib/notify";
 import type { SubjectOption } from "./PomodoroTimer";
 
 interface FormulaItem {
@@ -48,6 +49,15 @@ export function StudyAllocatorModal({
       // ignore
     }
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -215,7 +225,10 @@ export function StudyAllocatorModal({
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => navigator.clipboard?.writeText(`${f.title}: ${f.body}`).catch(() => {})}
+                          onClick={() => {
+                            navigator.clipboard?.writeText(`${f.title}: ${f.body}`).catch(() => {});
+                            kfNotify("Đã sao chép công thức!");
+                          }}
                           title="Sao chép"
                           className="text-[var(--text-muted)] hover:text-[var(--accent)]"
                         >
@@ -250,7 +263,7 @@ export function StudyAllocatorModal({
                   min={1}
                   max={500}
                   value={totalHours}
-                  onChange={(e) => setTotalHours(Math.max(1, Number(e.target.value)))}
+                  onChange={(e) => setTotalHours(Math.max(1, Math.min(500, Number(e.target.value) || 1)))}
                   className="w-20 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-right font-semibold"
                 />
                 <span className="text-[var(--text-muted)]">giờ</span>

@@ -19,6 +19,8 @@ const SHORTCUTS: ShortcutItem[] = [
   { id: "dock", keys: "Alt + T", vi: "Mở Ngăn kéo Công cụ Học tập (Study Dock)", en: "Open Study Dock Drawer", group: "tools", clickable: true },
   { id: "media", keys: "Alt + M", vi: "Bật / Tắt Trình phát Nhạc Tập trung", en: "Toggle Focus Media Player", group: "tools", clickable: true },
   { id: "standby", keys: "Alt + S", vi: "Mở Đồng hồ Bàn học & Đếm ngược Kỳ thi", en: "Open Standby Clock & Exam Wall", group: "tools", clickable: true },
+  { id: "polyglot", keys: "Alt + C", vi: "Mở Polyglot Lab (C++ · C# · Python · TS)", en: "Open Polyglot Lab (C++ · C# · Python · TS)", group: "tools", clickable: true },
+  { id: "focusinput", keys: "Alt + F", vi: "Đưa con trỏ vào ô nhập chính của tab hiện tại", en: "Focus main input in active tab", group: "nav" },
   { id: "ai", keys: "A", vi: "Mở Trợ lý AI Copilot", en: "Open AI Study Copilot", group: "tools", clickable: true },
   { id: "quick", keys: "Q", vi: "Mở hộp thoại Thêm nhanh", en: "Open Quick Capture modal", group: "tools", clickable: true },
   { id: "pad", keys: "N", vi: "Bật / Tắt Giấy nháp nhanh (Scratchpad)", en: "Toggle Quick Scratchpad", group: "tools", clickable: true },
