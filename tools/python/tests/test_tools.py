@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import kronoflow_analytics as ka  # noqa: E402
 import sm2_scheduler as sm2  # noqa: E402
 import grade_predictor as gp  # noqa: E402
+import focus_coach as fc  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -141,6 +142,35 @@ class GradePredictorTests(unittest.TestCase):
         ])
         self.assertEqual(credits, 4)
         self.assertEqual(gpa4, 4.0)
+
+
+class FocusCoachTests(unittest.TestCase):
+    def test_deep_work_recommendation_and_weakest_subject(self) -> None:
+        deep_payload = {
+            "subjects": [{"id": "s1", "name": "DSA"}],
+            "sessions": [
+                {"subjectId": "s1", "status": "completed", "actualMinutes": 50},
+                {"subjectId": "s1", "status": "completed", "actualMinutes": 48},
+                {"subjectId": "s1", "status": "completed", "actualMinutes": 50},
+            ],
+        }
+        rep = fc.analyze_focus_habits(deep_payload)
+        self.assertEqual(rep.completion_rate_pct, 100.0)
+        self.assertIsNone(rep.weakest_subject)
+        self.assertIn("50/10", rep.recommended_cadence)
+        self.assertGreaterEqual(rep.discipline_score, 95)
+
+        mixed_payload = {
+            "subjects": [{"id": "s1", "name": "Calculus"}],
+            "sessions": [
+                {"subjectId": "s1", "status": "completed", "actualMinutes": 25},
+                {"subjectId": "s1", "status": "aborted", "actualMinutes": 7},
+                {"subjectId": "s1", "status": "aborted", "actualMinutes": 6},
+            ],
+        }
+        mixed_rep = fc.analyze_focus_habits(mixed_payload)
+        self.assertEqual(mixed_rep.weakest_subject, "Calculus")
+        self.assertIn("20/5", mixed_rep.recommended_cadence)
 
 
 if __name__ == "__main__":
