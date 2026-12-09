@@ -33,6 +33,7 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   dotnet run --project tools/csharp/KronoFlow.Cli.Tests
   dotnet run --project tools/csharp/KronoFlow.Cli -- audit kronoflow-backup.json
   dotnet run --project tools/csharp/KronoFlow.Cli -- streak kronoflow-backup.json
+  dotnet run --project tools/csharp/KronoFlow.Cli -- report kronoflow-backup.json study-report.md
   ```
 
 ## SQL & Shell (`db/sql/`, `scripts/`)

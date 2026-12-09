@@ -114,10 +114,38 @@ static void TestStreakAnalyzerWithFrozenDates()
     AssertTrue(rep.PeakBucket == "Evening (18-22)", $"Expected Evening peak, got {rep.PeakBucket}");
 }
 
+static void TestMarkdownReportExporter()
+{
+    var doc = new BackupDocument
+    {
+        User = new UserProfileDto { Name = "Loi", FrozenDates = "[\"2026-12-08\"]" },
+        Sessions = [new SessionDto { Id = "s1", Status = "completed", ActualMinutes = 45, StartedAt = "2026-12-09T12:00:00Z" }],
+        Flashcards =
+        [
+            new FlashcardDto { Id = "f1", Front = "Q1", Back = "A1", Mastery = 4 },
+            new FlashcardDto { Id = "f2", Front = "Q2", Back = "A2", Mastery = 1 },
+        ],
+        Grades = [new GradeDto { CourseName = "Compilers", Credits = 4, Score10 = 9.0, Semester = "HK1" }],
+        Todos =
+        [
+            new TodoDto { Title = "Finish parser", Priority = "high", IsCompleted = false, DueDate = "2026-12-10T12:00:00Z" },
+            new TodoDto { Title = "Done item", Priority = "low", IsCompleted = true },
+        ],
+    };
+
+    string md = MarkdownReportExporter.Generate(doc, new DateOnly(2026, 12, 9));
+    AssertTrue(md.Contains("# KronoFlow Study Report — Loi", StringComparison.Ordinal), "Missing report title");
+    AssertTrue(md.Contains("Flashcards Mastered (>=3): 1 / 2", StringComparison.Ordinal), "Wrong mastered flashcard count");
+    AssertTrue(md.Contains("Cumulative GPA: 4.00/4.0", StringComparison.Ordinal), "Missing cumulative GPA");
+    AssertTrue(md.Contains("[HIGH] Finish parser (2026-12-10)", StringComparison.Ordinal), "Missing open high-priority todo");
+    AssertTrue(!md.Contains("Done item", StringComparison.Ordinal), "Completed todo should be omitted");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
 TestStreakAnalyzerWithFrozenDates();
+TestMarkdownReportExporter();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (4 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (5 suites).");
 Debug.Assert(true);

@@ -51,6 +51,7 @@ internal static class Program
             "gpa" => HandleGpa(doc, args.Skip(2).ToArray()),
             "ics" => HandleIcs(doc, args.Skip(2).ToArray()),
             "streak" => HandleStreak(doc),
+            "report" => HandleReport(doc, args.Skip(2).ToArray()),
             _ => UnknownCommand(command),
         };
     }
@@ -126,6 +127,21 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleReport(BackupDocument doc, string[] extraArgs)
+    {
+        string md = MarkdownReportExporter.Generate(doc);
+        if (extraArgs.Length >= 1)
+        {
+            File.WriteAllText(extraArgs[0], md);
+            Console.WriteLine($"Exported Markdown study report to {extraArgs[0]}");
+        }
+        else
+        {
+            Console.Write(md);
+        }
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -141,6 +157,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli gpa <backup.json> [targetGpa4 remainingCredits]");
         Console.WriteLine("  KronoFlow.Cli ics <backup.json> [output.ics]");
         Console.WriteLine("  KronoFlow.Cli streak <backup.json>");
+        Console.WriteLine("  KronoFlow.Cli report <backup.json> [report.md]");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 
