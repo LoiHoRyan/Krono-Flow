@@ -25,11 +25,12 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   ```
 
 ## C# / .NET (`tools/csharp/KronoFlow.Cli/`)
-- `KronoFlow.Cli` — Cross-platform .NET CLI to audit backup JSON integrity, simulate target GPA requirements, and export `.ics` timetables.
+- `KronoFlow.Cli` — Cross-platform .NET CLI to audit backup JSON integrity, simulate target GPA requirements, analyze study streaks, and export `.ics` timetables.
   ```bash
   dotnet run --project tools/csharp/KronoFlow.Cli -- --self-test
   dotnet run --project tools/csharp/KronoFlow.Cli.Tests
   dotnet run --project tools/csharp/KronoFlow.Cli -- audit kronoflow-backup.json
+  dotnet run --project tools/csharp/KronoFlow.Cli -- streak kronoflow-backup.json
   ```
 
 ## SQL & Shell (`db/sql/`, `scripts/`)

@@ -50,6 +50,7 @@ internal static class Program
             "audit" => HandleAudit(doc),
             "gpa" => HandleGpa(doc, args.Skip(2).ToArray()),
             "ics" => HandleIcs(doc, args.Skip(2).ToArray()),
+            "streak" => HandleStreak(doc),
             _ => UnknownCommand(command),
         };
     }
@@ -115,6 +116,16 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleStreak(BackupDocument doc)
+    {
+        var report = StreakAnalyzer.Analyze(doc);
+        Console.WriteLine($"User: {doc.User?.Name ?? "Learner"}");
+        Console.WriteLine($"Focus Total: {report.TotalFocusMinutes} min ({report.CompletedSessions} completed sessions)");
+        Console.WriteLine($"Streak: {report.CurrentStreakDays} day(s) current · {report.LongestStreakDays} day(s) longest");
+        Console.WriteLine($"Peak Focus Window (UTC+7): {report.PeakBucket}");
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -129,6 +140,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli audit <backup.json>");
         Console.WriteLine("  KronoFlow.Cli gpa <backup.json> [targetGpa4 remainingCredits]");
         Console.WriteLine("  KronoFlow.Cli ics <backup.json> [output.ics]");
+        Console.WriteLine("  KronoFlow.Cli streak <backup.json>");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

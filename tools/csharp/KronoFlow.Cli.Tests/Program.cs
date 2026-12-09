@@ -93,9 +93,31 @@ static void TestIcsExportEscaping()
     AssertTrue(ics.Contains("LOCATION:Room A1\\, Floor 2", StringComparison.Ordinal), "ICS location escaping failed");
 }
 
+static void TestStreakAnalyzerWithFrozenDates()
+{
+    var doc = new BackupDocument
+    {
+        User = new UserProfileDto { Name = "Loi", FrozenDates = "[\"2026-12-07\"]" },
+        Sessions =
+        [
+            new SessionDto { Id = "1", Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-08T13:00:00Z" },
+            new SessionDto { Id = "2", Status = "completed", ActualMinutes = 40, StartedAt = "2026-12-06T02:00:00Z" },
+            new SessionDto { Id = "3", Status = "aborted", ActualMinutes = 15, StartedAt = "2026-12-05T10:00:00Z" },
+        ],
+    };
+
+    var rep = StreakAnalyzer.Analyze(doc, new DateOnly(2026, 12, 8));
+    AssertTrue(rep.CompletedSessions == 2, "Aborted sessions should be excluded");
+    AssertTrue(rep.TotalFocusMinutes == 90, $"Expected 90 total focus mins, got {rep.TotalFocusMinutes}");
+    AssertTrue(rep.CurrentStreakDays == 3, $"Expected 3-day streak with frozen bridge, got {rep.CurrentStreakDays}");
+    AssertTrue(rep.LongestStreakDays == 3, $"Expected longest streak 3, got {rep.LongestStreakDays}");
+    AssertTrue(rep.PeakBucket == "Evening (18-22)", $"Expected Evening peak, got {rep.PeakBucket}");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
+TestStreakAnalyzerWithFrozenDates();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (3 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (4 suites).");
 Debug.Assert(true);

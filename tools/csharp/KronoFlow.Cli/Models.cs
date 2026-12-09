@@ -48,6 +48,9 @@ public sealed class UserProfileDto
 
     [JsonPropertyName("dailyGoalMinutes")]
     public int DailyGoalMinutes { get; set; } = 120;
+
+    [JsonPropertyName("frozenDates")]
+    public string? FrozenDates { get; set; }
 }
 
 public sealed class SubjectDto
