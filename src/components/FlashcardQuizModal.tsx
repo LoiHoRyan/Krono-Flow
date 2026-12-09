@@ -4,6 +4,7 @@ import { safeSetItem } from "@/lib/utils";
 
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock, History, RotateCcw, Trophy, X, XCircle } from "lucide-react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 interface QuizCardInput {
   id: string;
@@ -111,6 +112,8 @@ export function FlashcardQuizModal({
       return next;
     });
   }, [finished, savedAttempt, questions.length, score, timeLimitMins]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 

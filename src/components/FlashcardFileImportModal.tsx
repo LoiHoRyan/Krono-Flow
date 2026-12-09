@@ -4,6 +4,7 @@ import { kfNotify } from "@/lib/notify";
 
 import { useState } from "react";
 import { CheckCircle2, Download, FileSpreadsheet, Trash2, Upload, X } from "lucide-react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import type { SubjectOption } from "./PomodoroTimer";
 
 interface ParsedCard {
@@ -152,6 +153,8 @@ export function FlashcardFileImportModal({
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState(0);
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 

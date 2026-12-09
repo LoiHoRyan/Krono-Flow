@@ -37,12 +37,16 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
+    const rawDate = parsed.data.examDate.trim();
+    const normalizedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+      ? new Date(`${rawDate}T12:00:00.000Z`)
+      : new Date(rawDate);
     const [created] = await db
       .insert(exams)
       .values({
         userId: user.id,
         title: parsed.data.title,
-        examDate: new Date(parsed.data.examDate),
+        examDate: normalizedDate,
         color: parsed.data.color,
       })
       .returning();

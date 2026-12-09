@@ -17,6 +17,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import type { SubjectOption } from "./PomodoroTimer";
 
 interface SplitExpense {
@@ -176,6 +177,8 @@ export function StudentUtilitiesModal({
     }
     return blocks;
   }, [pickedSubs, subjects, startHr, endHr]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 

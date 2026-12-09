@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CheckCircle2, Eye, Keyboard, RotateCcw, X, XCircle } from "lucide-react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 interface TypingCardInput {
   id: string;
@@ -43,6 +44,8 @@ export function FlashcardTypingModal({
       .sort((a, b) => ((a.id.charCodeAt(0) + seed * 19) % 89) - ((b.id.charCodeAt(0) + seed * 19) % 89))
       .slice(0, 20);
   }, [open, cards, seed]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 

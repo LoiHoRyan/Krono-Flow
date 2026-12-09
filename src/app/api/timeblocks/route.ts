@@ -37,6 +37,9 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const parsed = createBlockSchema.safeParse((await safeJson(req)));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  if (parsed.data.startTime >= parsed.data.endTime) {
+    return NextResponse.json({ error: "Giờ kết thúc phải sau giờ bắt đầu." }, { status: 400 });
+  }
 
   const [created] = await db
     .insert(timeBlocks)
