@@ -206,6 +206,28 @@ export function AnalyticsPanel({
     a.click();
   };
 
+  const handleExportSessionsCsv = () => {
+    const subNames = new Map(subjects.map((s) => [s.id, s.name]));
+    const escapeCsv = (val: string) => {
+      const safe = val.replaceAll('"', '""');
+      return safe.includes(",") || safe.includes("\n") || safe.includes('"') ? `"${safe}"` : safe;
+    };
+    const lines = ["date,subject,planned,actual,status"];
+    for (const s of sessions) {
+      const dateStr = getLocalDateIso(new Date(s.startedAt));
+      const subName = (s.subjectId ? subNames.get(s.subjectId) : undefined) || "General";
+      lines.push(`${dateStr},${escapeCsv(subName)},${s.plannedMinutes},${s.actualMinutes},${s.status}`);
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kronoflow-sessions-${getLocalDateIso()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    kfNotify(lang === "vi" ? "Đã xuất CSV phiên học!" : "Exported sessions CSV!");
+  };
+
   const handleExportJson = () => {
     const blob = new Blob(
       [JSON.stringify({ exportedAt: new Date().toISOString(), subjects, sessions }, null, 2)],
@@ -269,10 +291,18 @@ export function AnalyticsPanel({
             <button
               type="button"
               onClick={handleExportJson}
-              className="btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium"
+              className="btn-primary inline-flex flex-1 items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-medium"
             >
               <Download className="h-3.5 w-3.5" />
               JSON
+            </button>
+            <button
+              type="button"
+              onClick={handleExportSessionsCsv}
+              title={lang === "vi" ? "Xuất CSV các phiên tập trung" : "Export sessions CSV"}
+              className="inline-flex flex-1 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-2 text-xs font-medium text-[var(--text-primary)]"
+            >
+              CSV
             </button>
             <button
               type="button"
@@ -476,8 +506,8 @@ export function AnalyticsPanel({
         const curYm = getLocalDateIso(now).slice(0, 7);
         const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
         const prevYm = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
-        const curSess = completed.filter((s) => s.startedAt.slice(0, 7) === curYm);
-        const prevSess = completed.filter((s) => s.startedAt.slice(0, 7) === prevYm);
+        const curSess = completed.filter((s) => getLocalDateIso(new Date(s.startedAt)).slice(0, 7) === curYm);
+        const prevSess = completed.filter((s) => getLocalDateIso(new Date(s.startedAt)).slice(0, 7) === prevYm);
         const curM = curSess.reduce((a, b) => a + b.actualMinutes, 0);
         const prevM = prevSess.reduce((a, b) => a + b.actualMinutes, 0);
         const delta = prevM > 0 ? Math.round(((curM - prevM) / prevM) * 100) : curM > 0 ? 100 : 0;
@@ -511,7 +541,7 @@ export function AnalyticsPanel({
         const curYm = getLocalDateIso().slice(0, 7);
         const curMonthHrs = +(
           completed
-            .filter((s) => s.startedAt.slice(0, 7) === curYm)
+            .filter((s) => getLocalDateIso(new Date(s.startedAt)).slice(0, 7) === curYm)
             .reduce((a, b) => a + b.actualMinutes, 0) / 60
         ).toFixed(1);
         const mPct = Math.min(100, Math.round((curMonthHrs / Math.max(1, monthlyGoalHrs)) * 100));
@@ -536,7 +566,7 @@ export function AnalyticsPanel({
                     max={300}
                     value={monthlyGoalHrs}
                     onChange={(e) => {
-                      const v = Math.max(5, Number(e.target.value));
+                      const v = Math.max(5, Math.min(300, Number(e.target.value) || 5));
                       setMonthlyGoalHrs(v);
                       safeSetItem("kronoflow-monthly-goal-hrs", String(v));
                     }}
@@ -596,7 +626,7 @@ export function AnalyticsPanel({
               </h3>
               <span className="text-[11px] text-[var(--text-muted)]">Càng đậm càng tập trung nhiều</span>
             </div>
-            <div className="mt-3 grid grid-cols-12 gap-1 sm:grid-cols-24">
+            <div className="mt-3 grid grid-cols-6 gap-1 sm:grid-cols-12 lg:[grid-template-columns:repeat(24,minmax(0,1fr))]">
               {hrs.map((item) => {
                 const ratio = item.mins / maxH;
                 return (
@@ -774,7 +804,9 @@ export function AnalyticsPanel({
                   {todos.length > 0 && (() => {
                     const doneCnt = todos.filter((t) => t.isCompleted).length;
                     const todayStr = getLocalDateIso();
-                    const overdueCnt = todos.filter((t) => !t.isCompleted && t.dueDate && t.dueDate.slice(0, 10) < todayStr).length;
+                    const overdueCnt = todos.filter(
+                      (t) => !t.isCompleted && Boolean(t.dueDate && getLocalDateIso(new Date(t.dueDate)) < todayStr)
+                    ).length;
                     const rate = Math.round((doneCnt / Math.max(1, doneCnt + overdueCnt)) * 100);
                     return ` · Đúng hạn ${rate}%`;
                   })()}
