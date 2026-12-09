@@ -6,12 +6,14 @@ import { useEffect, useState } from "react";
 import {
   Bell,
   Camera,
+  Copy,
   Download,
   KeyRound,
   Palette,
   RotateCcw,
   Save,
   Sparkles,
+  Terminal,
   Type,
   Upload,
   User,
@@ -342,6 +344,7 @@ export function StudioSettingsPanel({
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     setRestoreMsg("Đang khôi phục...");
     try {
@@ -706,10 +709,9 @@ export function StudioSettingsPanel({
             </div>
             <input
               type="password"
-              required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="Mật khẩu hiện tại"
+              placeholder="Mật khẩu hiện tại (để trống nếu chưa từng đặt)"
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)]"
             />
             <input
@@ -1323,6 +1325,52 @@ export function StudioSettingsPanel({
               )}
             </div>
             {restoreMsg && <p className="text-xs text-[var(--accent)]">{restoreMsg}</p>}
+
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-xs">
+              <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" />
+                Phân tích ngoại tuyến với bộ CLI (Python · C# · C++)
+              </div>
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                Sau khi bấm <strong>Xuất JSON</strong>, chạy nhanh một trong các lệnh dưới đây trên tệp sao lưu vừa tải:
+              </p>
+              <div className="mt-2 space-y-1.5">
+                {[
+                  {
+                    label: "Python Analytics",
+                    cmd: `python tools/python/kronoflow_analytics.py kronoflow-backup-${getLocalDateIso()}.json`,
+                  },
+                  {
+                    label: "Python GPA 4.0",
+                    cmd: `python tools/python/grade_predictor.py --backup kronoflow-backup-${getLocalDateIso()}.json --target 3.60`,
+                  },
+                  {
+                    label: "C# (.NET) Streak",
+                    cmd: `dotnet run --project tools/csharp/KronoFlow.Cli -- streak kronoflow-backup-${getLocalDateIso()}.json`,
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5"
+                  >
+                    <span className="truncate font-mono text-[10.5px] text-[var(--text-secondary)]">
+                      <strong className="mr-1.5 text-[var(--accent)]">{item.label}:</strong>
+                      {item.cmd}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(item.cmd).catch(() => {});
+                        kfNotify(`Đã chép lệnh ${item.label}!`);
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-subtle)] px-2 py-0.5 text-[10.5px] font-medium hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    >
+                      <Copy className="h-3 w-3" /> Chép
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
           </section>
         </div>
       </div>
