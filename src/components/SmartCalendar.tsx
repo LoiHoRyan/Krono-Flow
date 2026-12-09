@@ -5,6 +5,7 @@ import { kfNotify } from "@/lib/notify";
 import { useEffect, useState } from "react";
 import {
   Calendar as CalendarIcon,
+  CalendarRange,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -30,6 +31,10 @@ function formatWeekdayFull(iso: string, lang: "vi" | "en"): string {
   });
 }
 
+function escapeIcsText(input: string): string {
+  return input.replaceAll("\\", "\\\\").replaceAll(";", "\\;").replaceAll(",", "\\,");
+}
+
 function buildIcsContent(exams: ExamRecord[], timeBlocks: TimeBlockRecord[]): string {
   const lines = [
     "BEGIN:VCALENDAR",
@@ -42,7 +47,7 @@ function buildIcsContent(exams: ExamRecord[], timeBlocks: TimeBlockRecord[]): st
       "BEGIN:VEVENT",
       `UID:exam-${ex.id}@kronoflow`,
       `DTSTART;VALUE=DATE:${dt}`,
-      `SUMMARY:[Kỳ thi] ${ex.title}`,
+      `SUMMARY:${escapeIcsText(`[Kỳ thi] ${ex.title}`)}`,
       "END:VEVENT"
     );
   }
@@ -55,7 +60,7 @@ function buildIcsContent(exams: ExamRecord[], timeBlocks: TimeBlockRecord[]): st
       `UID:tb-${tb.id}@kronoflow`,
       `DTSTART:${d}T${s}`,
       `DTEND:${d}T${e}`,
-      `SUMMARY:${tb.title}`,
+      `SUMMARY:${escapeIcsText(tb.title)}`,
       "END:VEVENT"
     );
   }
@@ -82,7 +87,7 @@ export function SmartCalendar({
   const todayObj = new Date();
   const todayKey = getLocalDateIso(todayObj);
 
-  const [viewMode, setViewMode] = useState<"month" | "agenda">("month");
+  const [viewMode, setViewMode] = useState<"month" | "week" | "agenda">("month");
   const [zoomTier, setZoomTier] = useState<"days" | "months" | "years">("days");
   const [calYear, setCalYear] = useState(todayObj.getFullYear());
   const [calMonth, setCalMonth] = useState(todayObj.getMonth());
@@ -136,7 +141,17 @@ export function SmartCalendar({
     }
   };
 
+  const shiftSelectedWeek = (deltaDays: number) => {
+    const parts = selectedDay.split("-").map(Number);
+    const cur = new Date(parts[0] ?? 2026, (parts[1] ?? 1) - 1, (parts[2] ?? 1) + deltaDays);
+    jumpToIsoDate(getLocalDateIso(cur));
+  };
+
   const handleNavPrev = () => {
+    if (viewMode === "week") {
+      shiftSelectedWeek(-7);
+      return;
+    }
     if (zoomTier === "days") {
       const d = new Date(calYear, calMonth - 1, 1);
       setCalYear(d.getFullYear());
@@ -149,6 +164,10 @@ export function SmartCalendar({
   };
 
   const handleNavNext = () => {
+    if (viewMode === "week") {
+      shiftSelectedWeek(7);
+      return;
+    }
     if (zoomTier === "days") {
       const d = new Date(calYear, calMonth + 1, 1);
       setCalYear(d.getFullYear());
@@ -206,7 +225,23 @@ export function SmartCalendar({
     a.download = `kronoflow-calendar-${todayKey}.ics`;
     a.click();
     URL.revokeObjectURL(url);
+    kfNotify(lang === "vi" ? "Đã xuất tệp lịch .ics!" : "Exported .ics calendar!");
   };
+
+  const weekDays = (() => {
+    const parts = selectedDay.split("-").map(Number);
+    const anchor = new Date(parts[0] ?? 2026, (parts[1] ?? 1) - 1, parts[2] ?? 1);
+    const offsetMon = (anchor.getDay() + 6) % 7;
+    const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+    return Array.from({ length: 7 }, (_, idx) => {
+      const d = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - offsetMon + idx);
+      return {
+        label: labels[idx]!,
+        iso: getLocalDateIso(d),
+        dayNum: d.getDate(),
+      };
+    });
+  })();
 
   const firstWeekday = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -301,6 +336,19 @@ export function SmartCalendar({
             </button>
             <button
               type="button"
+              onClick={() => setViewMode("week")}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium",
+                viewMode === "week"
+                  ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm"
+                  : "text-[var(--text-muted)]"
+              )}
+            >
+              <CalendarRange className="h-3 w-3" />
+              {lang === "vi" ? "Tuần" : "Week"}
+            </button>
+            <button
+              type="button"
               onClick={() => setViewMode("agenda")}
               className={cn(
                 "inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium",
@@ -352,7 +400,68 @@ export function SmartCalendar({
         {formatWeekdayFull(selectedDay, lang)}
       </div>
 
-      {viewMode === "agenda" ? (
+      {viewMode === "week" ? (
+        <div className="animate-tab-in mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          {weekDays.map((wd) => {
+            const mins = dayMap.get(wd.iso) ?? 0;
+            const dayBlocks = timeBlocks
+              .filter((b) => b.blockDate === wd.iso)
+              .sort((a, b) => a.startTime.localeCompare(b.startTime));
+            const dayEx = exams.filter((e) => getLocalDateIso(new Date(e.examDate)) === wd.iso);
+            const isSel = wd.iso === selectedDay;
+            const isTod = wd.iso === todayKey;
+            return (
+              <button
+                key={wd.iso}
+                type="button"
+                onClick={() => setSelectedDay(wd.iso)}
+                className={cn(
+                  "flex min-h-[120px] flex-col rounded-xl border p-2.5 text-left transition",
+                  isSel
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)]/50"
+                    : isTod
+                    ? "border-[var(--accent)]/40 bg-[var(--bg-elevated)]/70"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--accent)]"
+                )}
+              >
+                <div className="flex items-center justify-between border-b border-[var(--border-subtle)]/70 pb-1.5">
+                  <span className="text-[11px] font-bold text-[var(--text-primary)]">
+                    {wd.label} · {wd.dayNum}
+                  </span>
+                  {mins > 0 && (
+                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-emerald-600 dark:text-emerald-400">
+                      {mins}p
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1.5 flex-1 space-y-1">
+                  {dayEx.map((ex) => (
+                    <div
+                      key={ex.id}
+                      className="truncate rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400"
+                    >
+                      ★ {ex.title}
+                    </div>
+                  ))}
+                  {dayBlocks.map((b) => (
+                    <div
+                      key={b.id}
+                      className="truncate rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] text-[var(--text-primary)]"
+                    >
+                      <span className="font-mono text-[var(--accent)]">{b.startTime}</span> {b.title}
+                    </div>
+                  ))}
+                  {dayEx.length === 0 && dayBlocks.length === 0 && (
+                    <span className="block pt-2 text-[10px] text-[var(--text-muted)]">
+                      {lang === "vi" ? "Trống lịch" : "Open"}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      ) : viewMode === "agenda" ? (
         <ul className="mt-4 space-y-2">
           {agendaItems.length === 0 ? (
             <li className="rounded-xl border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-muted)]">

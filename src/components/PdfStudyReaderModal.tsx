@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FileUp, Save, X, BookOpen } from "lucide-react";
+import { kfNotify } from "@/lib/notify";
 import type { SubjectOption } from "./PomodoroTimer";
 
 export function PdfStudyReaderModal({
@@ -28,6 +29,15 @@ export function PdfStudyReaderModal({
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     };
   }, [pdfUrl]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -57,9 +67,15 @@ export function PdfStudyReaderModal({
       });
       if (res.ok) {
         setMsg("Đã lưu ghi chú vào PostgreSQL!");
+        kfNotify("Đã lưu ghi chú đọc PDF!");
         onSaved();
         setTimeout(() => setMsg(null), 2500);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể lưu ghi chú lúc này.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu ghi chú PDF.", "warn");
     } finally {
       setSaving(false);
     }
