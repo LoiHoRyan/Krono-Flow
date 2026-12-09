@@ -1,6 +1,7 @@
 "use client";
 
 import { getLocalDateIso, safeSetItem } from "@/lib/utils";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
 
@@ -138,6 +139,8 @@ export function AcademicLifeHubModal({
       .filter((e) => e.spentDate.startsWith(ym))
       .reduce((a, b) => a + b.amount, 0);
   }, [expenses]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 

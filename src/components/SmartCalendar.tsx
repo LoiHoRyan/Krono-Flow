@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   Calendar as CalendarIcon,
   CalendarRange,
+  Check,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -13,6 +14,7 @@ import {
   Grid,
   Plus,
   Snowflake,
+  Trash2,
 } from "lucide-react";
 import { cn, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
@@ -213,6 +215,37 @@ export function SmartCalendar({
       kfNotify("Lỗi kết nối khi thêm khung giờ.", "warn");
     } finally {
       setQuickSaving(false);
+    }
+  };
+
+  const toggleDayBlock = async (b: TimeBlockRecord) => {
+    try {
+      const res = await fetch(`/api/timeblocks/${b.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isDone: !b.isDone }),
+      });
+      if (res.ok) {
+        onRefresh();
+      } else {
+        kfNotify("Không thể cập nhật trạng thái khung giờ.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật khung giờ.", "warn");
+    }
+  };
+
+  const deleteDayBlock = async (b: TimeBlockRecord) => {
+    try {
+      const res = await fetch(`/api/timeblocks/${b.id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify(`Đã xóa "${b.title}".`);
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa khung giờ lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa khung giờ.", "warn");
     }
   };
 
@@ -596,11 +629,46 @@ export function SmartCalendar({
               </li>
             ))}
             {selectedDayBlocks.map((b) => (
-              <li key={b.id} className="flex items-center justify-between">
-                <span className="text-[var(--text-primary)]">• {b.title}</span>
-                <span className="font-mono text-[11px] text-[var(--accent)]">
-                  {b.startTime}–{b.endTime}
-                </span>
+              <li key={b.id} className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => void toggleDayBlock(b)}
+                  title={b.isDone ? "Đánh dấu chưa xong" : "Đánh dấu đã hoàn thành"}
+                  className="flex min-w-0 items-center gap-1.5 text-left"
+                >
+                  <span
+                    className={cn(
+                      "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border",
+                      b.isDone
+                        ? "border-emerald-500 bg-emerald-500 text-white"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                    )}
+                  >
+                    {b.isDone && <Check className="h-3 w-3" />}
+                  </span>
+                  <span
+                    className={cn(
+                      "truncate",
+                      b.isDone ? "text-[var(--text-muted)] line-through" : "text-[var(--text-primary)]"
+                    )}
+                  >
+                    {b.title}
+                  </span>
+                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="font-mono text-[11px] text-[var(--accent)]">
+                    {b.startTime}–{b.endTime}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void deleteDayBlock(b)}
+                    aria-label={`Xóa ${b.title}`}
+                    title="Xóa khung giờ"
+                    className="rounded p-0.5 text-[var(--text-muted)] hover:text-rose-500"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
               </li>
             ))}
             {selectedDaySessions.map((s) => {

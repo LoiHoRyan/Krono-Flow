@@ -1,6 +1,7 @@
 "use client";
 
 import { getLocalDateIso, ensureExternalUrl } from "@/lib/utils";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
 
@@ -116,6 +117,8 @@ export function QuickPortalAndDailyModal({
       pct,
     };
   }, [sessions]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 

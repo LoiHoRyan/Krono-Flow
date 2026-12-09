@@ -1,6 +1,7 @@
 "use client";
 
 import { getLocalDateIso } from "@/lib/utils";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { kfNotify } from "@/lib/notify";
 
@@ -165,6 +166,8 @@ export function ProStudySuiteModal({
       };
     });
   }, [wakeTime]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 

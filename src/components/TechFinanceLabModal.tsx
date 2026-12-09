@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Binary, Braces, Calculator, Copy, Cpu, KeyRound, X } from "lucide-react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 function fmtOps(n: number): string {
   if (!isFinite(n)) return "∞ (Quá lớn)";
@@ -78,6 +79,8 @@ export function TechFinanceLabModal({
       pmtLoan: Math.round(pmtLoan),
     };
   }, [principal, monthlyAdd, annualRate, years]);
+
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
