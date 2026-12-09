@@ -251,14 +251,16 @@ export function PomodoroTimer({
   const handleEditSessionNote = async (s: SessionLogItem) => {
     const nextNote = await kfPrompt("Chỉnh sửa ghi chú cho phiên học này:", s.notes ?? "");
     if (nextNote === null) return;
+    const trimmed = nextNote.trim();
+    const safeStatus = s.status === "aborted" ? "aborted" : "completed";
     try {
       const res = await fetch(`/api/sessions/${s.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          status: s.status,
+          status: safeStatus,
           actualMinutes: s.actualMinutes,
-          notes: nextNote.trim() || undefined,
+          notes: trimmed ? trimmed : null,
         }),
       });
       if (res.ok) {
@@ -276,6 +278,7 @@ export function PomodoroTimer({
     e.preventDefault();
     setManualSaving(true);
     try {
+      const noteText = manualNote.trim() || "Phiên học ghi nhận thủ công";
       const startRes = await fetch("/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -283,26 +286,31 @@ export function PomodoroTimer({
           subjectId: manualSub || null,
           mode: "pomodoro",
           plannedMinutes: manualMins,
-          notes: manualNote.trim() || "Phiên học ghi nhận thủ công",
+          notes: noteText,
         }),
       });
       if (startRes.ok) {
         const created = await startRes.json().catch(() => ({}));
         const sid = created.data?.id;
         if (sid) {
-          await fetch(`/api/sessions/${sid}`, {
+          const patchRes = await fetch(`/api/sessions/${sid}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               status: "completed",
               actualMinutes: manualMins,
-              notes: manualNote.trim() || "Phiên học ghi nhận thủ công",
+              notes: noteText,
             }),
           });
+          if (!patchRes.ok) {
+            kfNotify("Đã tạo phiên nhưng chưa chốt hoàn thành được. Vui lòng thử lại.", "warn");
+            return;
+          }
         }
         setManualNote("");
         setManualOpen(false);
         playUiTick("check");
+        kfNotify(`Đã ghi nhận thêm ${manualMins} phút tập trung!`);
         onSessionSaved?.();
       } else {
         kfNotify("Không thể lưu phiên thủ công lúc này.", "warn");

@@ -19,7 +19,7 @@ export const startSessionSchema = z.object({
 export const finishSessionSchema = z.object({
   status: z.enum(["completed", "aborted"]),
   actualMinutes: z.coerce.number().int().min(0).max(240),
-  notes: z.string().trim().max(500).optional(),
+  notes: z.string().trim().max(500).nullable().optional(),
 });
 
 export const createTodoSchema = z.object({

@@ -428,10 +428,48 @@ export function SmartCalendar({
         </div>
       </div>
 
-      {/* Hiển thị rõ Thứ, Ngày/Tháng/Năm đang chọn */}
-      <div className="mt-2 text-xs font-medium capitalize text-[var(--accent)]">
-        {formatWeekdayFull(selectedDay, lang)}
-      </div>
+      {/* Hiển thị rõ Thứ, Ngày/Tháng/Năm đang chọn + tóm tắt Tuần/Tháng */}
+      {(() => {
+        const weekSet = new Set(weekDays.map((w) => w.iso));
+        const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
+        const inScope = (iso: string) =>
+          viewMode === "week" ? weekSet.has(iso) : iso.startsWith(monthPrefix);
+        let scopeMins = 0;
+        for (const [k, v] of dayMap.entries()) {
+          if (inScope(k)) scopeMins += v;
+        }
+        const scopeBlocks = timeBlocks.filter((b) => inScope(b.blockDate));
+        const scopeBlocksDone = scopeBlocks.filter((b) => b.isDone).length;
+        const scopeExams = exams.filter((e) => inScope(getLocalDateIso(new Date(e.examDate)))).length;
+        const scopeLabel =
+          viewMode === "week"
+            ? lang === "vi"
+              ? "Tuần này"
+              : "This week"
+            : lang === "vi"
+            ? `Tháng ${calMonth + 1}`
+            : `Month ${calMonth + 1}`;
+        return (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-medium capitalize text-[var(--accent)]">
+              {formatWeekdayFull(selectedDay, lang)}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+              <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono">
+                {scopeLabel}: {Math.round((scopeMins / 60) * 10) / 10}h
+              </span>
+              <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono">
+                {scopeBlocksDone}/{scopeBlocks.length} {lang === "vi" ? "khung giờ" : "blocks"}
+              </span>
+              {scopeExams > 0 && (
+                <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-amber-600 dark:text-amber-400">
+                  ★ {scopeExams} {lang === "vi" ? "kỳ thi" : "exams"}
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {viewMode === "week" ? (
         <div className="animate-tab-in mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
