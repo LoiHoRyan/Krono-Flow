@@ -15,6 +15,10 @@ add_executable(pomodoro_stats
     pomodoro_stats.cpp
 )
 
+add_executable(flashcard_sm2
+    flashcard_sm2.cpp
+)
+
 add_executable(test_scheduler
     tests/test_scheduler.cpp
     study_scheduler.cpp
@@ -23,10 +27,12 @@ add_executable(test_scheduler
 if(MSVC)
     target_compile_options(kronoflow_scheduler PRIVATE /W4)
     target_compile_options(pomodoro_stats PRIVATE /W4)
+    target_compile_options(flashcard_sm2 PRIVATE /W4)
     target_compile_options(test_scheduler PRIVATE /W4)
 else()
     target_compile_options(kronoflow_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(flashcard_sm2 PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_scheduler PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
@@ -34,3 +40,4 @@ enable_testing()
 add_test(NAME scheduler_unit_tests COMMAND test_scheduler)
 add_test(NAME scheduler_cli_self_test COMMAND kronoflow_scheduler --self-test)
 add_test(NAME pomodoro_stats_self_test COMMAND pomodoro_stats --self-test)
+add_test(NAME flashcard_sm2_self_test COMMAND flashcard_sm2 --self-test)
