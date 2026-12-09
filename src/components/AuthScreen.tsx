@@ -29,7 +29,7 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(json.error ?? (lang === "vi" ? "Có lỗi xảy ra." : "Đã xảy ra lỗi, vui lòng thử lại.."));
+        setError(json.error ?? (lang === "vi" ? "Có lỗi xảy ra." : "Something went wrong, please try again."));
         return;
       }
       onSuccess();

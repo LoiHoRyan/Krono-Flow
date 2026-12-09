@@ -7,7 +7,7 @@ import { users } from "@/db/schema";
 import { getAuthenticatedUser, hashPassword, verifyPassword } from "@/lib/auth";
 
 const pwSchema = z.object({
-  currentPassword: z.string().min(1),
+  currentPassword: z.string().optional().default(""),
   newPassword: z.string().min(6, "Mật khẩu mới tối thiểu 6 ký tự").max(100),
 });
 
@@ -26,7 +26,10 @@ export async function POST(req: Request) {
     );
   }
 
-  if (user.passwordHash && !verifyPassword(parsed.data.currentPassword, user.passwordHash)) {
+  if (
+    user.passwordHash &&
+    (!parsed.data.currentPassword || !verifyPassword(parsed.data.currentPassword, user.passwordHash))
+  ) {
     return NextResponse.json({ error: "Mật khẩu hiện tại không đúng" }, { status: 400 });
   }
 

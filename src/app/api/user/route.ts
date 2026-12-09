@@ -22,7 +22,10 @@ const updateUserSchema = z.object({
     .string()
     .max(150000)
     .refine(
-      (v) => /^https?:\/\//i.test(v) || /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,/i.test(v),
+      (v) =>
+        v === "" ||
+        /^https?:\/\//i.test(v) ||
+        /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,/i.test(v),
       "URL ảnh đại diện không hợp lệ"
     )
     .nullable()
@@ -51,7 +54,10 @@ export async function PATCH(req: Request) {
     }
 
     const { useStreakFreezeForDate, ...rest } = parsed.data;
-    const updatePayload: Partial<typeof users.$inferInsert> = { ...rest };
+    const updatePayload: Partial<typeof users.$inferInsert> = {
+      ...rest,
+      ...(rest.avatarUrl === "" ? { avatarUrl: null } : {}),
+    };
 
     if (useStreakFreezeForDate) {
       let existingDates: string[] = [];
