@@ -22,6 +22,8 @@ export function GroupProjectPanel() {
   const [task, setTask] = useState("");
   const [deadline, setDeadline] = useState("");
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "done">("all");
+  const todayIso = getLocalDateIso();
 
   useEffect(() => {
     try {
@@ -43,7 +45,10 @@ export function GroupProjectPanel() {
 
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!project.trim() || !task.trim()) return;
+    if (!project.trim() || !task.trim()) {
+      kfNotify("Vui lòng nhập tên đồ án và đầu việc cụ thể.", "warn");
+      return;
+    }
     persist([
       {
         id: String(Date.now()),
@@ -56,6 +61,7 @@ export function GroupProjectPanel() {
       ...items,
     ]);
     playUiTick();
+    kfNotify("Đã thêm đầu việc phân công nhóm!");
     setTask("");
   };
 
@@ -70,16 +76,23 @@ export function GroupProjectPanel() {
     persist(items.filter((x) => x.id !== item.id));
   };
 
-  const filtered = query.trim()
-    ? items.filter((it) => {
-        const q = query.trim().toLowerCase();
-        return (
-          it.project.toLowerCase().includes(q) ||
-          it.member.toLowerCase().includes(q) ||
-          it.task.toLowerCase().includes(q)
-        );
-      })
-    : items;
+  const filtered = items
+    .filter((it) => {
+      if (statusFilter === "pending" && it.done) return false;
+      if (statusFilter === "done" && !it.done) return false;
+      if (!query.trim()) return true;
+      const q = query.trim().toLowerCase();
+      return (
+        it.project.toLowerCase().includes(q) ||
+        it.member.toLowerCase().includes(q) ||
+        it.task.toLowerCase().includes(q)
+      );
+    })
+    .slice()
+    .sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return a.deadline.localeCompare(b.deadline);
+    });
 
   const doneCount = items.filter((i) => i.done).length;
   const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
@@ -164,14 +177,38 @@ export function GroupProjectPanel() {
       </form>
 
       {items.length > 0 && (
-        <div className="mb-3 flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5">
-          <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Lọc theo tên đồ án, thành viên hoặc đầu việc..."
-            className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
-          />
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="flex min-w-[200px] flex-1 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5">
+            <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Lọc theo tên đồ án, thành viên hoặc đầu việc..."
+              className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+            />
+          </div>
+          <div className="flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 text-[11px]">
+            {(
+              [
+                { id: "all", label: "Tất cả" },
+                { id: "pending", label: "Chưa xong" },
+                { id: "done", label: "Đã xong" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStatusFilter(opt.id)}
+                className={
+                  statusFilter === opt.id
+                    ? "rounded-lg bg-[var(--accent)] px-2.5 py-1 font-semibold text-white"
+                    : "rounded-lg px-2.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -208,6 +245,11 @@ export function GroupProjectPanel() {
                     </span>
                     <span>Phụ trách: {it.member}</span>
                     <span className="font-mono">Hạn: {it.deadline}</span>
+                    {!it.done && it.deadline < todayIso && (
+                      <span className="rounded bg-rose-500/15 px-1.5 py-0.5 font-semibold text-rose-500">
+                        Quá hạn
+                      </span>
+                    )}
                   </div>
                 </div>
               </button>
