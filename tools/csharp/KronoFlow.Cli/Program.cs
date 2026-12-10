@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json;
 
 namespace KronoFlow.Cli;
@@ -52,6 +53,7 @@ internal static class Program
             "ics" => HandleIcs(doc, args.Skip(2).ToArray()),
             "streak" => HandleStreak(doc),
             "report" => HandleReport(doc, args.Skip(2).ToArray()),
+            "plan" => HandlePlan(doc, args.Skip(2).ToArray()),
             _ => UnknownCommand(command),
         };
     }
@@ -142,6 +144,26 @@ internal static class Program
         return 0;
     }
 
+    private static int HandlePlan(BackupDocument doc, string[] extraArgs)
+    {
+        int totalHours = extraArgs.Length >= 1 && int.TryParse(extraArgs[0], out int h) && h > 0 ? h : 10;
+        var items = ExamPrepPlanner.Plan(doc, totalHours * 60);
+        if (items.Count == 0)
+        {
+            Console.WriteLine("No upcoming exams found in backup.");
+            return 0;
+        }
+
+        Console.WriteLine($"Exam Study Plan ({totalHours}h = {totalHours * 60} min):");
+        foreach (var item in items)
+        {
+            Console.WriteLine(FormattableString.Invariant(
+                $"  - {item.ExamTitle} ({item.ExamDate:yyyy-MM-dd}, T-{item.DaysRemaining}d): {item.AllocatedMinutes} min ({item.SharePercent:F1}%)"
+            ));
+        }
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -158,6 +180,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli ics <backup.json> [output.ics]");
         Console.WriteLine("  KronoFlow.Cli streak <backup.json>");
         Console.WriteLine("  KronoFlow.Cli report <backup.json> [report.md]");
+        Console.WriteLine("  KronoFlow.Cli plan <backup.json> [totalHours]");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

@@ -141,11 +141,32 @@ static void TestMarkdownReportExporter()
     AssertTrue(!md.Contains("Done item", StringComparison.Ordinal), "Completed todo should be omitted");
 }
 
+static void TestExamPrepPlanner()
+{
+    var doc = new BackupDocument
+    {
+        Grades = [new GradeDto { CourseName = "Operating Systems", Credits = 4, Score10 = 6.0 }],
+        Exams =
+        [
+            new ExamDto { Title = "Past Exam", ExamDate = "2026-12-01T08:00:00Z" },
+            new ExamDto { Title = "Operating Systems Final", ExamDate = "2026-12-12T08:00:00Z" },
+            new ExamDto { Title = "History Final", ExamDate = "2026-12-25T08:00:00Z" },
+        ],
+    };
+
+    var plan = ExamPrepPlanner.Plan(doc, 600, new DateOnly(2026, 12, 10));
+    AssertTrue(plan.Count == 2, "Past exam must be skipped");
+    AssertTrue(plan.Sum(x => x.AllocatedMinutes) == 600, "Total allocated minutes must equal budget 600");
+    AssertTrue(plan[0].ExamTitle == "Operating Systems Final", "Closer/weaker exam must rank first");
+    AssertTrue(plan[0].AllocatedMinutes > plan[1].AllocatedMinutes, "Closer exam must get more hours");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
 TestStreakAnalyzerWithFrozenDates();
 TestMarkdownReportExporter();
+TestExamPrepPlanner();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (5 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (6 suites).");
 Debug.Assert(true);
