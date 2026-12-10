@@ -11,6 +11,7 @@ import sm2_scheduler as sm2  # noqa: E402
 import grade_predictor as gp  # noqa: E402
 import focus_coach as fc  # noqa: E402
 import schedule_conflict as sc  # noqa: E402
+import gpa_report_html as grh  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -193,6 +194,19 @@ class ScheduleConflictTests(unittest.TestCase):
         self.assertEqual(scopes.count("weekly"), 1)
         self.assertEqual(scopes.count("cross"), 3)
         self.assertEqual(scopes.count("daily"), 1)
+
+
+class HtmlReportTests(unittest.TestCase):
+    def test_html_report_escapes_script_and_formats_gpa(self) -> None:
+        payload = {
+            "user": {"name": "Ho Phuc <Loi>"},
+            "grades": [{"courseName": "DSA", "credits": 4, "score10": 8.6, "semester": "HK1"}],
+            "todos": [{"title": "<img src=x onerror=alert(1)>", "priority": "high", "isCompleted": False}],
+        }
+        doc = grh.render_html_report(payload, today=date(2026, 12, 10))
+        self.assertIn("Ho Phuc &lt;Loi&gt;", doc)
+        self.assertNotIn("<img src=x", doc)
+        self.assertIn("4.00", doc)
 
 
 if __name__ == "__main__":
