@@ -23,7 +23,7 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   ```
 
 ## C++20 (`tools/cpp/`)
-- `study_scheduler.hpp`, `study_scheduler.cpp`, `pomodoro_stats.cpp`, `flashcard_sm2.cpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, 0/1 knapsack sprint packer, and SM-2 review load forecaster.
+- `study_scheduler.hpp`, `study_scheduler.cpp`, `pomodoro_stats.hpp`, `flashcard_sm2.hpp`, `streak_calc.hpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, 0/1 knapsack sprint packer, SM-2 review forecaster, and streak/XP metrics (`8 CTest targets`).
   ```bash
   cmake -S tools/cpp -B tools/cpp/build
   cmake --build tools/cpp/build
