@@ -38,6 +38,7 @@ jobs:
           python tools/python/sm2_scheduler.py --self-test
           python tools/python/grade_predictor.py --self-test
           python tools/python/focus_coach.py --self-test
+          python tools/python/schedule_conflict.py --self-test
           python -m unittest discover -s tools/python/tests -v
 
       - name: Build and test C++20 utilities

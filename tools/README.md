@@ -11,10 +11,12 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
 - `sm2_scheduler.py` — SM-2 spaced repetition simulator and CSV/TSV flashcard deck converter.
 - `grade_predictor.py` — Cumulative 4.0 GPA target planner across remaining semester credits.
 - `focus_coach.py` — Pomodoro completion discipline scorer and cadence advisor.
+- `schedule_conflict.py` — Timetable, TimeBlock, and cross-schedule overlap detector.
   ```bash
   python tools/python/sm2_scheduler.py --self-test
   python tools/python/grade_predictor.py --self-test
   python tools/python/focus_coach.py --self-test
+  python tools/python/schedule_conflict.py --self-test
   python -m unittest discover -s tools/python/tests -v
   ```
 

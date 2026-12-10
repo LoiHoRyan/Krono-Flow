@@ -10,6 +10,7 @@ import kronoflow_analytics as ka  # noqa: E402
 import sm2_scheduler as sm2  # noqa: E402
 import grade_predictor as gp  # noqa: E402
 import focus_coach as fc  # noqa: E402
+import schedule_conflict as sc  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -171,6 +172,27 @@ class FocusCoachTests(unittest.TestCase):
         mixed_rep = fc.analyze_focus_habits(mixed_payload)
         self.assertEqual(mixed_rep.weakest_subject, "Calculus")
         self.assertIn("20/5", mixed_rep.recommended_cadence)
+
+
+class ScheduleConflictTests(unittest.TestCase):
+    def test_weekly_daily_and_cross_conflicts(self) -> None:
+        payload = {
+            "slots": [
+                {"dayOfWeek": 1, "startTime": "08:00", "endTime": "10:00", "title": "OS"},
+                {"dayOfWeek": 1, "startTime": "09:30", "endTime": "11:00", "title": "Networks"},
+                {"dayOfWeek": 2, "startTime": "13:00", "endTime": "14:00", "title": "Adjacent1"},
+                {"dayOfWeek": 2, "startTime": "14:00", "endTime": "15:00", "title": "Adjacent2"},
+            ],
+            "timeBlocks": [
+                {"blockDate": "2026-12-08", "startTime": "13:30", "endTime": "14:30", "title": "Lab"},
+                {"blockDate": "2026-12-08", "startTime": "14:00", "endTime": "15:30", "title": "Review"},
+            ],
+        }
+        findings = sc.find_schedule_conflicts(payload)
+        scopes = [f.scope for f in findings]
+        self.assertEqual(scopes.count("weekly"), 1)
+        self.assertEqual(scopes.count("cross"), 3)
+        self.assertEqual(scopes.count("daily"), 1)
 
 
 if __name__ == "__main__":
