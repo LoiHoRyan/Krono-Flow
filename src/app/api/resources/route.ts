@@ -8,7 +8,11 @@ import { getAuthenticatedUser } from "@/lib/auth";
 
 const createResourceSchema = z.object({
   title: z.string().trim().min(1).max(140),
-  url: z.string().trim().url("URL phải bắt đầu bằng https:// hoặc http://"),
+  url: z
+    .string()
+    .trim()
+    .url("URL phải bắt đầu bằng https:// hoặc http://")
+    .refine((u) => /^https?:\/\//i.test(u), "URL phải bắt đầu bằng https:// hoặc http://"),
   category: z.string().trim().min(1).max(40).default("Tài liệu"),
   subjectId: z.string().uuid().nullable().optional(),
 });

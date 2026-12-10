@@ -80,9 +80,9 @@ export function ExpensesPanel({
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    const parsedAmt = Number(amount);
-    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) {
-      kfNotify("Số tiền phải lớn hơn 0.", "warn");
+    const parsedAmt = Math.round(Number(amount));
+    if (!Number.isFinite(parsedAmt) || parsedAmt < 1000) {
+      kfNotify("Số tiền tối thiểu là 1.000đ.", "warn");
       return;
     }
     try {
