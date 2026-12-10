@@ -16,12 +16,14 @@ import {
   ListMusic,
   ListPlus,
   Minimize2,
+  Minus,
   Music2,
   Pause,
   Play,
   Plus,
   Repeat,
   RotateCcw,
+  RotateCw,
   Search,
   Shuffle,
   SkipBack,
@@ -34,6 +36,8 @@ import {
   X,
 } from "lucide-react";
 import { useTimer } from "@/components/TimerProvider";
+import { useEscapeKey } from "@/lib/use-escape-key";
+import { broadcastMediaState, MEDIA_CMD_EVENT, type MediaCommand } from "@/lib/media-bus";
 
 interface LocalTrack {
   id: string;
@@ -123,7 +127,7 @@ function parseMediaLink(raw: string, loopOne: boolean): ParsedEmbed {
       : "";
     return {
       platform: "youtube",
-      embedUrl: `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0${loopParams}`,
+      embedUrl: `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&enablejsapi=1${loopParams}`,
       directAudioUrl: null,
       label: "YouTube",
     };
@@ -132,7 +136,7 @@ function parseMediaLink(raw: string, loopOne: boolean): ParsedEmbed {
     const loopQ = loopOne ? "&loop=1" : "";
     return {
       platform: "youtube",
-      embedUrl: `https://www.youtube.com/embed/videoseries?list=${ytPlaylist[1]}&autoplay=1${loopQ}`,
+      embedUrl: `https://www.youtube.com/embed/videoseries?list=${ytPlaylist[1]}&autoplay=1&enablejsapi=1${loopQ}`,
       directAudioUrl: null,
       label: "YouTube Playlist",
     };
@@ -220,6 +224,7 @@ export function MediaPlayerWidget({
   const [loopMode, setLoopMode] = useState<"all" | "one">("one");
   const [shuffle, setShuffle] = useState(false);
   const [volume, setVolume] = useState(0.75);
+  const [muted, setMuted] = useState(false);
   const [curTime, setCurTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
@@ -234,6 +239,7 @@ export function MediaPlayerWidget({
   const [linkTitle, setLinkTitle] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [activeLink, setActiveLink] = useState<SavedMediaLink | null>(null);
+  const [embedPlaying, setEmbedPlaying] = useState(true);
   const [loopLink, setLoopLink] = useState(true);
   const [compactVideo, setCompactVideo] = useState(false);
   const [sleepSecsLeft, setSleepSecsLeft] = useState(0);
@@ -258,14 +264,20 @@ export function MediaPlayerWidget({
     ocean: 0,
   });
   const [syncPomodoro, setSyncPomodoro] = useState(false);
+  const [ambientPaused, setAmbientPaused] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const ambientGainsRef = useRef<Partial<Record<AmbientChannel, GainNode>>>({});
   const ambientStartedRef = useRef(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const directAudioRef = useRef<HTMLAudioElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const ytTimeRef = useRef(0);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const tracksRef = useRef<LocalTrack[]>([]);
   tracksRef.current = tracks;
+
+  useEscapeKey(open, onToggleOpen);
 
   // Load saved links (auto-removing any legacy preset-* items), recent searches & saved drag position
   useEffect(() => {
@@ -297,8 +309,9 @@ export function MediaPlayerWidget({
       }
       const rawPrefs = localStorage.getItem(PREFS_STORAGE_KEY);
       if (rawPrefs) {
-        const pr = JSON.parse(rawPrefs) as { volume?: number; loopLink?: boolean; dockRight?: boolean };
+        const pr = JSON.parse(rawPrefs) as { volume?: number; muted?: boolean; loopLink?: boolean; dockRight?: boolean };
         if (typeof pr.volume === "number" && pr.volume >= 0 && pr.volume <= 1) setVolume(pr.volume);
+        if (typeof pr.muted === "boolean") setMuted(pr.muted);
         if (typeof pr.loopLink === "boolean") setLoopLink(pr.loopLink);
         if (typeof pr.dockRight === "boolean") setDockRight(pr.dockRight);
       }
@@ -390,22 +403,25 @@ export function MediaPlayerWidget({
     }
   }, [timer.isRunning, syncPomodoro]);
 
-  // Sleep Auto-Stop timer
+  // Sleep Auto-Stop timer (pure decrement; invokes stop outside state updater)
   useEffect(() => {
     if (sleepSecsLeft <= 0) return;
-    const id = setInterval(() => {
-      setSleepSecsLeft((prev) => {
-        if (prev <= 1) {
-          if (audioRef.current) audioRef.current.pause();
-          setPlaying(false);
-          setActiveLink(null);
-          setAmbientVol({ rain: 0, brown: 0, white: 0, ocean: 0 });
-          return 0;
-        }
-        return prev - 1;
-      });
+    const id = window.setTimeout(() => {
+      if (sleepSecsLeft <= 1) {
+        if (audioRef.current) audioRef.current.pause();
+        if (directAudioRef.current) directAudioRef.current.pause();
+        setPlaying(false);
+        setEmbedPlaying(false);
+        setActiveLink(null);
+        setAmbientPaused(false);
+        setAmbientVol({ rain: 0, brown: 0, white: 0, ocean: 0 });
+        setSleepSecsLeft(0);
+        kfNotify("Đã tự động dừng phát nhạc theo hẹn giờ.");
+      } else {
+        setSleepSecsLeft((prev) => Math.max(0, prev - 1));
+      }
     }, 1000);
-    return () => clearInterval(id);
+    return () => window.clearTimeout(id);
   }, [sleepSecsLeft]);
 
   const ensureAmbientEngine = () => {
@@ -492,16 +508,17 @@ export function MediaPlayerWidget({
 
   useEffect(() => {
     const anyOn = Object.values(ambientVol).some((v) => v > 0);
-    if (anyOn) ensureAmbientEngine();
+    if (anyOn && !ambientPaused) ensureAmbientEngine();
     const ctx = audioCtxRef.current;
     if (!ctx) return;
+    const scale = muted || ambientPaused ? 0 : volume;
     (["rain", "brown", "white", "ocean"] as AmbientChannel[]).forEach((ch) => {
       const g = ambientGainsRef.current[ch];
       if (g) {
-        g.gain.setTargetAtTime((ambientVol[ch] ?? 0) * 0.55, ctx.currentTime, 0.08);
+        g.gain.setTargetAtTime((ambientVol[ch] ?? 0) * 0.65 * scale, ctx.currentTime, 0.08);
       }
     });
-  }, [ambientVol]);
+  }, [ambientVol, ambientPaused, muted, volume]);
 
   const persistLinks = (next: SavedMediaLink[]) => {
     setSavedLinks(next);
@@ -539,15 +556,51 @@ export function MediaPlayerWidget({
   const currentTrack = tracks[trackIdx] ?? null;
   const ambientActive = Object.values(ambientVol).some((v) => v > 0);
 
+  const postYtCommand = (func: string, args: unknown[] = []) => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(JSON.stringify({ event: "command", func, args }), "https://www.youtube.com");
+    } catch {
+      // ignore cross-origin restrictions
+    }
+  };
+
+  useEffect(() => {
+    ytTimeRef.current = 0;
+    setEmbedPlaying(true);
+  }, [activeLink?.id, activeLink?.url]);
+
   useEffect(() => {
     const el = audioRef.current;
-    if (el) el.volume = volume;
+    if (el) {
+      el.volume = volume;
+      el.muted = muted;
+    }
+    const directEl = directAudioRef.current;
+    if (directEl) {
+      directEl.volume = volume;
+      directEl.muted = muted;
+    }
+    if (activeLink && parseMediaLink(activeLink.url, loopLink).platform === "youtube") {
+      postYtCommand("setVolume", [Math.round(volume * 100)]);
+      postYtCommand(muted ? "mute" : "unMute");
+    } else if (activeLink && parseMediaLink(activeLink.url, loopLink).platform === "soundcloud") {
+      try {
+        iframeRef.current?.contentWindow?.postMessage(
+          JSON.stringify({ method: "setVolume", value: muted ? 0 : Math.round(volume * 100) }),
+          "https://w.soundcloud.com"
+        );
+      } catch {
+        // ignore
+      }
+    }
     try {
-      safeSetItem(PREFS_STORAGE_KEY, JSON.stringify({ volume, loopLink, dockRight }));
+      safeSetItem(PREFS_STORAGE_KEY, JSON.stringify({ volume, muted, loopLink, dockRight }));
     } catch {
       // ignore
     }
-  }, [volume, loopLink, dockRight]);
+  }, [volume, muted, loopLink, dockRight, activeLink]);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -641,7 +694,12 @@ export function MediaPlayerWidget({
   };
 
   const addToQueue = (item: SavedMediaLink) => {
-    setQueue((prev) => (prev.some((x) => x.url === item.url) ? prev : [...prev, item]));
+    if (queue.some((x) => x.url === item.url)) {
+      kfNotify("Bài này đã có trong hàng đợi.", "info");
+      return;
+    }
+    setQueue((prev) => [...prev, item]);
+    kfNotify(`Đã thêm "${item.title}" vào hàng đợi phát!`);
   };
 
   const handleOnlineSearch = async (overrideQuery?: string, overrideFilter?: typeof searchFilter, overridePlatform?: typeof searchPlatform) => {
@@ -722,7 +780,21 @@ export function MediaPlayerWidget({
       (linkFilter === "all" || l.platform === linkFilter) &&
       (moodFilter === "all" || l.mood === moodFilter)
   );
-  const navPool = queue.length > 0 ? queue : filteredLinks;
+  const searchLinks: SavedMediaLink[] = searchHits.map((hit) => ({
+    id: `yt-${hit.id}`,
+    title: hit.title,
+    url: hit.url,
+    platform: "youtube",
+    mood: linkMood,
+  }));
+  const navPool =
+    queue.length > 0
+      ? queue
+      : activeLink && searchLinks.some((s) => s.url === activeLink.url)
+      ? searchLinks
+      : filteredLinks.length > 0
+      ? filteredLinks
+      : searchLinks;
 
   const stepActiveLink = (dir: 1 | -1) => {
     if (navPool.length === 0) return;
@@ -733,20 +805,192 @@ export function MediaPlayerWidget({
   };
 
   const activeParsed = activeLink ? parseMediaLink(activeLink.url, loopLink) : null;
+
+  // Keep YouTube playback time & state synced via iframe postMessage API
+  useEffect(() => {
+    if (!activeLink || activeParsed?.platform !== "youtube") return;
+    const onMessage = (ev: MessageEvent) => {
+      if (typeof ev.origin !== "string" || !ev.origin.includes("youtube.com")) return;
+      let data: unknown = ev.data;
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+        } catch {
+          return;
+        }
+      }
+      if (!data || typeof data !== "object") return;
+      const msg = data as { event?: string; info?: { playerState?: number; currentTime?: number } };
+      if (msg.event === "infoDelivery" && msg.info) {
+        if (typeof msg.info.currentTime === "number" && Number.isFinite(msg.info.currentTime)) {
+          ytTimeRef.current = msg.info.currentTime;
+        }
+        if (typeof msg.info.playerState === "number") {
+          if (msg.info.playerState === 1) setEmbedPlaying(true);
+          else if (msg.info.playerState === 2) setEmbedPlaying(false);
+          else if (msg.info.playerState === 0 && !loopLink && navPool.length > 1) {
+            stepActiveLink(1);
+          }
+        }
+      }
+    };
+    window.addEventListener("message", onMessage);
+    const tick = window.setInterval(() => {
+      if (embedPlaying) ytTimeRef.current += 1;
+    }, 1000);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearInterval(tick);
+    };
+  }, [activeLink, activeParsed?.platform, embedPlaying, loopLink, navPool.length]);
+
   const nowPlayingTitle = activeLink
     ? activeLink.title
-    : playing && currentTrack
+    : currentTrack
     ? currentTrack.name
     : ambientActive
     ? "Âm thanh nền tập trung"
     : "";
 
+  const isCurrentlyPlaying = activeLink
+    ? embedPlaying
+    : currentTrack
+    ? playing
+    : ambientActive && !ambientPaused;
+
+  const canPrevNext = activeLink ? navPool.length > 1 : tracks.length > 1 || navPool.length > 1;
+  const canSeek =
+    Boolean(activeParsed?.directAudioUrl) ||
+    activeParsed?.platform === "youtube" ||
+    Boolean(currentTrack);
+
   const stopAllPlayback = () => {
     setActiveLink(null);
     if (audioRef.current) audioRef.current.pause();
+    if (directAudioRef.current) directAudioRef.current.pause();
     setPlaying(false);
+    setAmbientPaused(false);
     setAmbientVol({ rain: 0, brown: 0, white: 0, ocean: 0 });
   };
+
+  const toggleAnyPlay = () => {
+    if (activeLink) {
+      const next = !embedPlaying;
+      if (activeParsed?.directAudioUrl && directAudioRef.current) {
+        if (next) directAudioRef.current.play().catch(() => setEmbedPlaying(false));
+        else directAudioRef.current.pause();
+      } else if (activeParsed?.platform === "youtube") {
+        postYtCommand(next ? "playVideo" : "pauseVideo");
+      } else if (activeParsed?.platform === "soundcloud") {
+        try {
+          iframeRef.current?.contentWindow?.postMessage(
+            JSON.stringify({ method: next ? "play" : "pause" }),
+            "https://w.soundcloud.com"
+          );
+        } catch {
+          // ignore
+        }
+      }
+      setEmbedPlaying(next);
+      return;
+    }
+    if (currentTrack) {
+      togglePlay();
+      return;
+    }
+    if (ambientActive) {
+      setAmbientPaused((v) => !v);
+      return;
+    }
+    if (navPool.length > 0 && navPool[0]) {
+      setActiveLink(navPool[0]);
+    }
+  };
+
+  const prevAnyTrack = () => {
+    if (activeLink || (!currentTrack && navPool.length > 0)) {
+      stepActiveLink(-1);
+    } else if (tracks.length > 0) {
+      playPrev();
+    }
+  };
+
+  const nextAnyTrack = () => {
+    if (activeLink || (!currentTrack && navPool.length > 0)) {
+      stepActiveLink(1);
+    } else if (tracks.length > 0) {
+      playNext();
+    }
+  };
+
+  const seekAny = (deltaSeconds: number) => {
+    if (activeParsed?.directAudioUrl && directAudioRef.current) {
+      const el = directAudioRef.current;
+      const cap = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : Infinity;
+      el.currentTime = Math.max(0, Math.min(cap, el.currentTime + deltaSeconds));
+      return;
+    }
+    if (activeParsed?.platform === "youtube") {
+      const target = Math.max(0, ytTimeRef.current + deltaSeconds);
+      ytTimeRef.current = target;
+      postYtCommand("seekTo", [target, true]);
+      return;
+    }
+    if (currentTrack && audioRef.current) {
+      const cap = Number.isFinite(duration) && duration > 0 ? duration : Infinity;
+      const target = Math.max(0, Math.min(cap, audioRef.current.currentTime + deltaSeconds));
+      audioRef.current.currentTime = target;
+      setCurTime(target);
+    }
+  };
+
+  const setSafeVolume = (nextVol: number) => {
+    const clamped = Math.round(Math.max(0, Math.min(1, nextVol)) * 100) / 100;
+    setVolume(clamped);
+    if (clamped > 0 && muted) setMuted(false);
+    else if (clamped === 0) setMuted(true);
+  };
+
+  const toggleMuteAll = () => {
+    setMuted((prev) => {
+      const next = !prev;
+      if (!next && volume === 0) setVolume(0.5);
+      return next;
+    });
+  };
+
+  const commandHandlerRef = useRef<(cmd: MediaCommand) => void>(() => {});
+  commandHandlerRef.current = (cmd) => {
+    if (cmd.type === "togglePlay") toggleAnyPlay();
+    else if (cmd.type === "prev") prevAnyTrack();
+    else if (cmd.type === "next") nextAnyTrack();
+    else if (cmd.type === "seek") seekAny(cmd.deltaSeconds);
+    else if (cmd.type === "toggleMute") toggleMuteAll();
+    else if (cmd.type === "volumeDelta") setSafeVolume((muted ? 0 : volume) + cmd.delta);
+    else if (cmd.type === "setVolume") setSafeVolume(cmd.volume);
+    else if (cmd.type === "stopAll") stopAllPlayback();
+  };
+
+  useEffect(() => {
+    const onCmd = (e: Event) => {
+      const detail = (e as CustomEvent<MediaCommand>).detail;
+      if (detail) commandHandlerRef.current(detail);
+    };
+    window.addEventListener(MEDIA_CMD_EVENT, onCmd);
+    return () => window.removeEventListener(MEDIA_CMD_EVENT, onCmd);
+  }, []);
+
+  useEffect(() => {
+    broadcastMediaState({
+      active: Boolean(nowPlayingTitle),
+      playing: isCurrentlyPlaying,
+      muted,
+      volume,
+      title: nowPlayingTitle,
+      canPrevNext,
+      canSeek,
+    });
+  }, [nowPlayingTitle, isCurrentlyPlaying, muted, volume, canPrevNext, canSeek]);
 
   useEffect(() => {
     if (open && sourceTab === "search") {
@@ -775,26 +1019,111 @@ export function MediaPlayerWidget({
         }}
       />
 
-      {/* FLOATING MINI-PLAYER PILL when minimized & active */}
+      {/* FLOATING MINI-PLAYER BAR when minimized & media active */}
       {!open && nowPlayingTitle && (
         <div
-          className={`no-print fixed bottom-20 lg:bottom-4 z-50 flex max-w-[300px] items-center gap-2 rounded-full border border-[var(--accent)]/40 bg-[var(--bg-surface)]/95 px-3 py-1.5 shadow-xl backdrop-blur-md transition-all ${
-            dockRight ? "right-20" : "left-4"
+          className={`no-print fixed bottom-20 lg:bottom-4 z-50 flex max-w-[94vw] sm:max-w-[540px] flex-wrap items-center gap-1 rounded-2xl border border-[var(--accent)]/40 bg-[var(--bg-surface)]/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md transition-all ${
+            dockRight ? "right-4 lg:right-20" : "left-4"
           }`}
         >
           <span className="flex h-3.5 shrink-0 items-end gap-0.5">
-            <span className="h-2 w-0.5 animate-pulse rounded-full bg-[var(--accent)]" />
-            <span className="h-3.5 w-0.5 animate-pulse rounded-full bg-[var(--accent)]" />
-            <span className="h-2.5 w-0.5 animate-pulse rounded-full bg-[var(--accent)]" />
+            <span className={`h-2 w-0.5 rounded-full bg-[var(--accent)] ${isCurrentlyPlaying && !muted ? "animate-pulse" : "opacity-40"}`} />
+            <span className={`h-3.5 w-0.5 rounded-full bg-[var(--accent)] ${isCurrentlyPlaying && !muted ? "animate-pulse" : "opacity-40"}`} />
+            <span className={`h-2.5 w-0.5 rounded-full bg-[var(--accent)] ${isCurrentlyPlaying && !muted ? "animate-pulse" : "opacity-40"}`} />
           </span>
           <button
             type="button"
             onClick={onToggleOpen}
-            className="min-w-0 flex-1 truncate text-left text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+            className="min-w-[80px] max-w-[140px] flex-1 truncate text-left text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
             title={`Mở trình phát: ${nowPlayingTitle}`}
           >
             {nowPlayingTitle}
           </button>
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={prevAnyTrack}
+              disabled={!canPrevNext}
+              title="Bài trước"
+              className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)] disabled:opacity-35"
+            >
+              <SkipBack className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => seekAny(-10)}
+              disabled={!canSeek}
+              title="Tua lại 10 giây"
+              className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)] disabled:opacity-35"
+            >
+              <RotateCcw className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleAnyPlay}
+              title={isCurrentlyPlaying ? "Tạm dừng" : "Phát tiếp"}
+              className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-sm hover:opacity-90"
+            >
+              {isCurrentlyPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => seekAny(10)}
+              disabled={!canSeek}
+              title="Tua tới 10 giây"
+              className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)] disabled:opacity-35"
+            >
+              <RotateCw className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={nextAnyTrack}
+              disabled={!canPrevNext}
+              title="Qua bài"
+              className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)] disabled:opacity-35"
+            >
+              <SkipForward className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="flex items-center gap-0.5 border-l border-[var(--border-subtle)] pl-1">
+            <button
+              type="button"
+              onClick={toggleMuteAll}
+              title={muted ? "Bật lại âm thanh" : "Tắt âm (Mute)"}
+              className={`rounded-lg p-1 ${muted ? "bg-rose-500/15 text-rose-500" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)]"}`}
+            >
+              {muted || volume === 0 ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSafeVolume((muted ? 0 : volume) - 0.1)}
+              title="Giảm âm lượng 10%"
+              className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            >
+              <Minus className="h-3 w-3" />
+            </button>
+            <input
+              type="range"
+              aria-label="Âm lượng"
+              min={0}
+              max={1}
+              step={0.05}
+              value={muted ? 0 : volume}
+              onChange={(e) => setSafeVolume(Number(e.target.value))}
+              className="hidden w-12 accent-[var(--accent)] sm:block"
+            />
+            <span className="w-7 text-center font-mono text-[10px] text-[var(--text-muted)] sm:hidden">
+              {muted ? "0%" : `${Math.round(volume * 100)}%`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSafeVolume((muted ? 0 : volume) + 0.1)}
+              title="Tăng âm lượng 10%"
+              className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            >
+              <Plus className="h-3 w-3" />
+            </button>
+          </div>
           {activeLink && (
             <button
               type="button"
@@ -950,6 +1279,100 @@ export function MediaPlayerWidget({
             </div>
           </div>
 
+          {/* MASTER PLAYBACK & VOLUME BAR (always handy across YouTube / Audio / Ambient / Local) */}
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={prevAnyTrack}
+                  disabled={!canPrevNext}
+                  title="Bài trước"
+                  className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)] disabled:opacity-35"
+                >
+                  <SkipBack className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => seekAny(-10)}
+                  disabled={!canSeek}
+                  title="Tua lại 10 giây"
+                  className="inline-flex items-center gap-0.5 rounded-lg px-1.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)] disabled:opacity-35"
+                >
+                  <RotateCcw className="h-3 w-3" /> -10s
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleAnyPlay}
+                  disabled={!nowPlayingTitle && navPool.length === 0}
+                  title={isCurrentlyPlaying ? "Tạm dừng" : "Phát tiếp"}
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-sm hover:opacity-90 disabled:opacity-40"
+                >
+                  {isCurrentlyPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => seekAny(10)}
+                  disabled={!canSeek}
+                  title="Tua tới 10 giây"
+                  className="inline-flex items-center gap-0.5 rounded-lg px-1.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)] disabled:opacity-35"
+                >
+                  +10s <RotateCw className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={nextAnyTrack}
+                  disabled={!canPrevNext}
+                  title="Qua bài"
+                  className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)] disabled:opacity-35"
+                >
+                  <SkipForward className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={toggleMuteAll}
+                  title={muted ? "Bật âm thanh" : "Tắt âm (Mute)"}
+                  className={`rounded-lg p-1 ${
+                    muted ? "bg-rose-500/15 text-rose-500" : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
+                  }`}
+                >
+                  {muted || volume === 0 ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSafeVolume((muted ? 0 : volume) - 0.1)}
+                  title="Giảm âm lượng"
+                  className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+                >
+                  <Minus className="h-3 w-3" />
+                </button>
+                <input
+                  type="range"
+                  aria-label="Âm lượng chung"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={muted ? 0 : volume}
+                  onChange={(e) => setSafeVolume(Number(e.target.value))}
+                  className="w-16 accent-[var(--accent)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSafeVolume((muted ? 0 : volume) + 0.1)}
+                  title="Tăng âm lượng"
+                  className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+                >
+                  <Plus className="h-3 w-3" />
+                </button>
+                <span className="w-7 text-right font-mono text-[10px] font-semibold text-[var(--text-muted)]">
+                  {muted ? "0%" : `${Math.round(volume * 100)}%`}
+                </span>
+              </div>
+            </div>
+          </div>
+
           {/* ACTIVE ONLINE EMBED PLAYER */}
           {activeLink && (
             <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
@@ -976,26 +1399,6 @@ export function MediaPlayerWidget({
                   >
                     <Repeat className="h-3 w-3" /> {loopLink ? "Lặp 1" : "1 lần"}
                   </button>
-                  {navPool.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => stepActiveLink(-1)}
-                        title="Bài trước"
-                        className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface)]"
-                      >
-                        <SkipBack className="h-3 w-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => stepActiveLink(1)}
-                        title="Bài tiếp"
-                        className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface)]"
-                      >
-                        <SkipForward className="h-3 w-3" />
-                      </button>
-                    </>
-                  )}
                   <a
                     href={ensureExternalUrl(activeLink.url)}
                     target="_blank"
@@ -1018,19 +1421,46 @@ export function MediaPlayerWidget({
               {activeParsed?.directAudioUrl ? (
                 <div className="p-2">
                   <audio
+                    ref={directAudioRef}
                     key={`${activeLink.id}-${loopLink ? "loop" : "once"}`}
                     src={activeParsed.directAudioUrl}
                     controls
                     autoPlay
                     loop={loopLink}
+                    onPlay={() => setEmbedPlaying(true)}
+                    onPause={() => setEmbedPlaying(false)}
+                    onLoadedMetadata={(e) => {
+                      e.currentTarget.volume = volume;
+                      e.currentTarget.muted = muted;
+                    }}
                     className="w-full"
                   />
                 </div>
               ) : activeParsed?.embedUrl ? (
                 <iframe
+                  ref={iframeRef}
                   key={`${activeLink.id}-${loopLink ? "loop" : "once"}`}
                   src={activeParsed.embedUrl}
                   title={activeLink.title}
+                  onLoad={() => {
+                    if (activeParsed.platform === "youtube") {
+                      const win = iframeRef.current?.contentWindow;
+                      try {
+                        win?.postMessage(
+                          JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
+                          "https://www.youtube.com"
+                        );
+                        win?.postMessage(
+                          JSON.stringify({ event: "command", func: "addEventListener", args: ["onStateChange"] }),
+                          "https://www.youtube.com"
+                        );
+                      } catch {
+                        // ignore
+                      }
+                      postYtCommand("setVolume", [Math.round(volume * 100)]);
+                      if (muted) postYtCommand("mute");
+                    }
+                  }}
                   className={
                     compactVideo
                       ? "h-16 w-full"
@@ -1557,13 +1987,26 @@ export function MediaPlayerWidget({
                   <span>Âm nền offline (0 link chết)</span>
                 </div>
                 {ambientActive && (
-                  <button
-                    type="button"
-                    onClick={() => setAmbientVol({ rain: 0, brown: 0, white: 0, ocean: 0 })}
-                    className="inline-flex items-center gap-1 rounded-md bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-500"
-                  >
-                    <VolumeX className="h-3 w-3" /> Tắt hết
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setAmbientPaused((v) => !v)}
+                      className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]"
+                    >
+                      {ambientPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+                      {ambientPaused ? "Phát tiếp" : "Tạm dừng"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAmbientPaused(false);
+                        setAmbientVol({ rain: 0, brown: 0, white: 0, ocean: 0 });
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-500"
+                    >
+                      <VolumeX className="h-3 w-3" /> Tắt hết
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -1603,9 +2046,11 @@ export function MediaPlayerWidget({
                         max={1}
                         step={0.05}
                         value={val}
-                        onChange={(e) =>
-                          setAmbientVol((prev) => ({ ...prev, [ch.id]: Number(e.target.value) }))
-                        }
+                        onChange={(e) => {
+                          const nextVal = Number(e.target.value);
+                          if (nextVal > 0 && ambientPaused) setAmbientPaused(false);
+                          setAmbientVol((prev) => ({ ...prev, [ch.id]: nextVal }));
+                        }}
                         className="w-full accent-[var(--accent)]"
                       />
                     </div>
@@ -1673,30 +2118,45 @@ export function MediaPlayerWidget({
                         <Repeat className="inline h-3 w-3" /> {loopMode === "one" ? "1" : "∞"}
                       </button>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <button type="button" onClick={playPrev} className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)]">
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={playPrev} title="Bài trước" className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)]">
                         <SkipBack className="h-4 w-4" />
+                      </button>
+                      <button type="button" onClick={() => seekAny(-10)} title="Tua lại 10s" className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)]">
+                        <RotateCcw className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={togglePlay}
+                        title={playing ? "Tạm dừng" : "Phát"}
                         className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow"
                       >
                         {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                       </button>
-                      <button type="button" onClick={playNext} className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)]">
+                      <button type="button" onClick={() => seekAny(10)} title="Tua tới 10s" className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)]">
+                        <RotateCw className="h-3.5 w-3.5" />
+                      </button>
+                      <button type="button" onClick={playNext} title="Qua bài" className="rounded-lg p-1.5 hover:bg-[var(--bg-surface)]">
                         <SkipForward className="h-4 w-4" />
                       </button>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Volume2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                      <button
+                        type="button"
+                        onClick={toggleMuteAll}
+                        title={muted ? "Bật âm" : "Tắt âm"}
+                        className={`rounded p-1 ${muted ? "text-rose-500" : "text-[var(--text-muted)] hover:text-[var(--accent)]"}`}
+                      >
+                        {muted || volume === 0 ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                      </button>
                       <input
                         type="range"
+                        aria-label="Âm lượng nhạc máy"
                         min={0}
                         max={1}
                         step={0.05}
-                        value={volume}
-                        onChange={(e) => setVolume(Number(e.target.value))}
+                        value={muted ? 0 : volume}
+                        onChange={(e) => setSafeVolume(Number(e.target.value))}
                         className="w-14 accent-[var(--accent)]"
                       />
                     </div>

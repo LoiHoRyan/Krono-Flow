@@ -45,8 +45,15 @@ import {
   Flame,
   RefreshCw,
   Monitor,
+  Minus,
   Music2,
+  RotateCcw,
+  RotateCw,
   Search,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
   LayoutGrid,
   BookMarked,
   Maximize2,
@@ -64,6 +71,12 @@ import { EyeCareToggle } from "@/components/EyeCareToggle";
 import { GlobalToastBridge } from "@/components/GlobalToastBridge";
 import { GlobalDialogBridge } from "@/components/GlobalDialogBridge";
 import { MediaPlayerWidget } from "@/components/MediaPlayerWidget";
+import {
+  DEFAULT_MEDIA_STATE,
+  dispatchMediaCommand,
+  MEDIA_STATE_EVENT,
+  type MediaPlaybackState,
+} from "@/lib/media-bus";
 import { TimerProvider, useTimer } from "@/components/TimerProvider";
 import { DashboardBento, ExamRecord } from "@/components/DashboardBento";
 import type { SessionLogItem } from "@/components/PomodoroTimer";
@@ -459,6 +472,16 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
   const [cramOpen, setCramOpen] = useState(false);
   const [standbyOpen, setStandbyOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
+  const [mediaState, setMediaState] = useState<MediaPlaybackState>(DEFAULT_MEDIA_STATE);
+
+  useEffect(() => {
+    const onMediaState = (e: Event) => {
+      const detail = (e as CustomEvent<MediaPlaybackState>).detail;
+      if (detail) setMediaState(detail);
+    };
+    window.addEventListener(MEDIA_STATE_EVENT, onMediaState);
+    return () => window.removeEventListener(MEDIA_STATE_EVENT, onMediaState);
+  }, []);
   const [allocatorOpen, setAllocatorOpen] = useState(false);
   const [toolkitOpen, setToolkitOpen] = useState(false);
   const [whiteboardOpen, setWhiteboardOpen] = useState(false);
@@ -1945,17 +1968,104 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                   <button
                     type="button"
                     onClick={() => setMediaOpen((v) => !v)}
-                    title="Trình phát Nhạc tập trung (YouTube/TikTok/FB/IG & tệp máy tính)"
+                    title={
+                      mediaState.title
+                        ? `Nhạc (${mediaState.title}) · Alt+M`
+                        : "Trình phát Nhạc tập trung (YouTube/TikTok/FB/IG & tệp máy tính)"
+                    }
                     className={cn(
                       "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition",
-                      mediaOpen
+                      mediaOpen || mediaState.active
                         ? "bg-[var(--accent-soft)] font-medium text-[var(--accent)]"
                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
                     )}
                   >
-                    <Music2 className="h-3.5 w-3.5" />
+                    <Music2 className={cn("h-3.5 w-3.5", mediaState.playing && !mediaState.muted && "animate-pulse")} />
                     <span className="hidden sm:inline">Nhạc</span>
                   </button>
+                  {mediaState.active && (
+                    <div className="flex items-center gap-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 py-0.5">
+                      <button
+                        type="button"
+                        onClick={() => dispatchMediaCommand({ type: "prev" })}
+                        disabled={!mediaState.canPrevNext}
+                        title="Bài trước"
+                        className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)] disabled:opacity-35"
+                      >
+                        <SkipBack className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => dispatchMediaCommand({ type: "seek", deltaSeconds: -10 })}
+                        disabled={!mediaState.canSeek}
+                        title="Tua lại 10s"
+                        className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)] disabled:opacity-35"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => dispatchMediaCommand({ type: "togglePlay" })}
+                        title={mediaState.playing ? "Tạm dừng nhạc" : "Phát tiếp nhạc"}
+                        className="rounded bg-[var(--accent)] p-1 text-white hover:opacity-90"
+                      >
+                        {mediaState.playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => dispatchMediaCommand({ type: "seek", deltaSeconds: 10 })}
+                        disabled={!mediaState.canSeek}
+                        title="Tua tới 10s"
+                        className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)] disabled:opacity-35"
+                      >
+                        <RotateCw className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => dispatchMediaCommand({ type: "next" })}
+                        disabled={!mediaState.canPrevNext}
+                        title="Qua bài"
+                        className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--accent)] disabled:opacity-35"
+                      >
+                        <SkipForward className="h-3 w-3" />
+                      </button>
+                      <span className="mx-0.5 h-3.5 w-px bg-[var(--border-subtle)]" />
+                      <button
+                        type="button"
+                        onClick={() => dispatchMediaCommand({ type: "toggleMute" })}
+                        title={mediaState.muted ? "Mở âm" : "Tắt âm"}
+                        className={cn(
+                          "rounded p-1 hover:bg-[var(--bg-elevated)]",
+                          mediaState.muted ? "text-rose-500" : "text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                        )}
+                      >
+                        {mediaState.muted || mediaState.volume === 0 ? (
+                          <VolumeX className="h-3 w-3" />
+                        ) : (
+                          <Volume2 className="h-3 w-3" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => dispatchMediaCommand({ type: "volumeDelta", delta: -0.1 })}
+                        title="Giảm âm lượng"
+                        className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </button>
+                      <span className="w-7 text-center font-mono text-[10px] font-semibold text-[var(--text-secondary)]">
+                        {mediaState.muted ? "0%" : `${Math.round(mediaState.volume * 100)}%`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => dispatchMediaCommand({ type: "volumeDelta", delta: 0.1 })}
+                        title="Tăng âm lượng"
+                        className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </button>
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => setStandbyOpen(true)}
