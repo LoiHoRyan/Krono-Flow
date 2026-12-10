@@ -1,11 +1,102 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Braces, Check, Code2, Copy, Cpu, Download, ShieldAlert, Wand2, X } from "lucide-react";
+import { Braces, Check, Code2, Copy, Cpu, Download, ShieldAlert, Terminal, Wand2, X } from "lucide-react";
 import { kfNotify } from "@/lib/notify";
 
-type MainTab = "codegen" | "patterns" | "pitfalls";
+type MainTab = "codegen" | "patterns" | "pitfalls" | "cli";
 type TargetLang = "cpp" | "csharp" | "python" | "ts";
+
+const CLI_SUITE: {
+  lang: string;
+  badgeCls: string;
+  tools: { id: string; name: string; desc: string; cmd: string }[];
+}[] = [
+  {
+    lang: "Python 3.12 (tools/python/)",
+    badgeCls: "text-amber-500",
+    tools: [
+      {
+        id: "py-analytics",
+        name: "kronoflow_analytics.py",
+        desc: "Thống kê streak, giờ vàng tập trung, GPA hệ 10/4.0 và chi tiêu từ backup JSON.",
+        cmd: "python tools/python/kronoflow_analytics.py kronoflow-backup.json --csv subjects.csv",
+      },
+      {
+        id: "py-grade",
+        name: "grade_predictor.py",
+        desc: "Dự đoán điểm chữ tối thiểu các môn còn lại để đạt mục tiêu CPA 3.20 / 3.60.",
+        cmd: "python tools/python/grade_predictor.py --backup kronoflow-backup.json --target 3.60",
+      },
+      {
+        id: "py-coach",
+        name: "focus_coach.py",
+        desc: "Chấm điểm kỷ luật Pomodoro theo môn học và gợi ý nhịp 20/5, 25/5 hoặc 50/10.",
+        cmd: "python tools/python/focus_coach.py kronoflow-backup.json",
+      },
+      {
+        id: "py-conflict",
+        name: "schedule_conflict.py",
+        desc: "Phát hiện trùng lịch giữa thời khóa biểu cố định và các khung giờ TimeBlock.",
+        cmd: "python tools/python/schedule_conflict.py kronoflow-backup.json",
+      },
+      {
+        id: "py-tests",
+        name: "SM-2 & Unit Test Suite (11 tests)",
+        desc: "Chạy toàn bộ bộ kiểm thử Python chuẩn unittest và bộ mô phỏng SM-2.",
+        cmd: "python -m unittest discover -s tools/python/tests -v",
+      },
+    ],
+  },
+  {
+    lang: "C++20 / CMake (tools/cpp/)",
+    badgeCls: "text-blue-500",
+    tools: [
+      {
+        id: "cpp-build",
+        name: "Biên dịch & chạy toàn bộ CTest (6 suites)",
+        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2 cùng 3 bộ unit test C++20.",
+        cmd: "cmake -S tools/cpp -B tools/cpp/build && cmake --build tools/cpp/build && ctest --test-dir tools/cpp/build --output-on-failure",
+      },
+      {
+        id: "cpp-sched",
+        name: "study_scheduler (EDF & Knapsack 0/1)",
+        desc: "Tìm giờ trống trong tuần, phân bổ giờ ôn thi có trọng số và đóng gói sprint Pomodoro.",
+        cmd: "./tools/cpp/build/kronoflow_scheduler",
+      },
+      {
+        id: "cpp-sm2",
+        name: "flashcard_sm2 (Min-Heap Forecast)",
+        desc: "Dự báo số lượng thẻ cần ôn trong 14 ngày bằng std::priority_queue.",
+        cmd: "./tools/cpp/build/flashcard_sm2",
+      },
+    ],
+  },
+  {
+    lang: "C# / .NET 10 (tools/csharp/)",
+    badgeCls: "text-violet-500",
+    tools: [
+      {
+        id: "cs-audit",
+        name: "KronoFlow.Cli audit & streak",
+        desc: "Kiểm tra tính toàn vẹn dữ liệu sao lưu, trùng lịch và thống kê streak theo UTC+7.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- streak kronoflow-backup.json",
+      },
+      {
+        id: "cs-report",
+        name: "KronoFlow.Cli report",
+        desc: "Xuất báo cáo học tập Markdown gồm bảng điểm từng kỳ và danh sách việc ưu tiên cao.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- report kronoflow-backup.json study-report.md",
+      },
+      {
+        id: "cs-tests",
+        name: "KronoFlow.Cli.Tests (5 suites)",
+        desc: "Chạy kiểm thử GPA, kiểm tra trùng lịch, xuất .ics, StreakAnalyzer và MarkdownReportExporter.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli.Tests",
+      },
+    ],
+  },
+];
 
 const JSON_PRESETS: Record<string, { label: string; root: string; json: string }> = {
   student: {
@@ -426,6 +517,7 @@ export function CodePolyglotModal({
             { id: "codegen" as const, label: "JSON → C++ / C# / Python / TS", icon: Braces },
             { id: "patterns" as const, label: "Mẫu Thuật toán & API 3 Ngôn ngữ", icon: Cpu },
             { id: "pitfalls" as const, label: "Bẫy hay gặp & Ước lượng TLE/RAM", icon: ShieldAlert },
+            { id: "cli" as const, label: "CLI Suite (C++ · C# · Py)", icon: Terminal },
           ].map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -710,6 +802,52 @@ export function CodePolyglotModal({
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {tab === "cli" && (
+            <div className="space-y-4">
+              {CLI_SUITE.map((group) => (
+                <div
+                  key={group.lang}
+                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4"
+                >
+                  <div className={`mb-2.5 text-sm font-bold ${group.badgeCls}`}>{group.lang}</div>
+                  <div className="space-y-2">
+                    {group.tools.map((tool) => (
+                      <div
+                        key={tool.id}
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono font-semibold text-[var(--text-primary)]">
+                            {tool.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void copyText(tool.cmd, tool.id, `lệnh ${tool.name}`)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2 py-0.5 text-[10.5px] font-medium hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                          >
+                            {copiedId === tool.id ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-500" /> Đã chép
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" /> Chép lệnh
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <p className="mt-1 text-[11px] text-[var(--text-muted)]">{tool.desc}</p>
+                        <pre className="mt-2 overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 font-mono text-[10.5px] text-[var(--accent)]">
+                          <code>{tool.cmd}</code>
+                        </pre>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
