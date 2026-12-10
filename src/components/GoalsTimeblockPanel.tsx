@@ -102,17 +102,25 @@ export function GoalsTimeblockPanel({
       .map((l) => l.trim())
       .filter(Boolean);
     if (!planExamDate || topics.length === 0) return;
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const [ey, em, ed] = planExamDate.split("-").map(Number);
+    const end = new Date(ey ?? now.getFullYear(), (em ?? now.getMonth() + 1) - 1, ed ?? now.getDate());
+    if (end.getTime() < start.getTime()) {
+      kfNotify("Ngày thi phải từ hôm nay trở đi.", "warn");
+      return;
+    }
     setGeneratingPlan(true);
     try {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const [ey, em, ed] = planExamDate.split("-").map(Number);
-      const end = new Date(ey ?? now.getFullYear(), (em ?? now.getMonth() + 1) - 1, ed ?? now.getDate());
       const totalDays = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000));
       const [sh, sm] = planTime.split(":").map(Number);
-      const startH = sh ?? 19;
-      const startM = sm ?? 30;
-      const endTimeStr = startH >= 23 ? "23:59" : `${String(startH + 1).padStart(2, "0")}:${String(startM).padStart(2, "0")}`;
+      const rawStartMin = (sh ?? 19) * 60 + (sm ?? 30);
+      const safeStartMin = Math.min(23 * 60, Math.max(0, rawStartMin));
+      const safeEndMin = Math.min(23 * 60 + 59, safeStartMin + 60);
+      const fmtHm = (mins: number) =>
+        `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+      const startTimeStr = fmtHm(safeStartMin);
+      const endTimeStr = fmtHm(safeEndMin);
 
       let createdCount = 0;
       for (let i = 0; i < topics.length; i++) {
@@ -125,7 +133,7 @@ export function GoalsTimeblockPanel({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             blockDate: iso,
-            startTime: planTime,
+            startTime: startTimeStr,
             endTime: endTimeStr,
             title: `Ôn thi: ${topics[i]}`,
           }),
@@ -217,7 +225,7 @@ export function GoalsTimeblockPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: goalTitle.trim(),
-          targetValue: goalTarget,
+          targetValue: Math.max(1, Math.round(goalTarget) || 100),
           unit: goalUnit.trim() || "%",
           deadline: goalDeadline || null,
         }),
