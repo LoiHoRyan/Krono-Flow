@@ -2,9 +2,10 @@
 
 import { kfNotify } from "@/lib/notify";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Sparkles, Target, BookOpen, Palette, Check, ArrowRight, X } from "lucide-react";
-import {cn, safeSetItem } from "@/lib/utils";
+import { cn, safeSetItem } from "@/lib/utils";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 interface OnboardingModalProps {
   open: boolean;
@@ -39,14 +40,7 @@ export function OnboardingModal({
 }: OnboardingModalProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
   const [dailyGoal, setDailyGoal] = useState(120);
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([
     "Tiếng Anh / IELTS",
@@ -67,7 +61,7 @@ export function OnboardingModal({
   const finishOnboarding = async () => {
     setSaving(true);
     try {
-      await fetch("/api/user", {
+      const userRes = await fetch("/api/user", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -75,6 +69,10 @@ export function OnboardingModal({
           theme: chosenTheme,
         }),
       });
+      if (!userRes.ok) {
+        kfNotify("Không thể lưu thiết lập cá nhân. Vui lòng thử lại.", "warn");
+        return;
+      }
 
       const finalSubjects = Array.from(
         new Set(
@@ -84,7 +82,7 @@ export function OnboardingModal({
         )
       );
 
-      await Promise.all(
+      const subjectResults = await Promise.all(
         finalSubjects.slice(0, 6).map((name) => {
           const preset = STARTER_SUBJECTS.find((s) => s.name === name);
           return fetch("/api/subjects", {
@@ -98,10 +96,15 @@ export function OnboardingModal({
           });
         })
       );
+      const failedSubjects = subjectResults.filter((r) => !r.ok).length;
 
       onApplyTheme(chosenTheme);
       safeSetItem("kronoflow-onboarded", "1");
-      onNotify("Đã thiết lập không gian học tập KronoFlow cho bạn!");
+      if (failedSubjects > 0) {
+        kfNotify(`Đã lưu cài đặt, nhưng ${failedSubjects} môn học chưa tạo được.`, "warn");
+      } else {
+        onNotify("Đã thiết lập không gian học tập KronoFlow cho bạn!");
+      }
       onRefresh();
       onClose();
     } catch {

@@ -54,7 +54,7 @@ export async function POST() {
     });
 
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Không thể khởi tạo dữ liệu mẫu lúc này." }, { status: 500 });
   }
 }

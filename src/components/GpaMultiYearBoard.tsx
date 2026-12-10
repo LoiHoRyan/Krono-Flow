@@ -290,7 +290,14 @@ export function GpaMultiYearBoard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ score10: clamped }),
       });
-      if (res.ok) onRefresh?.();
+      if (!res.ok) {
+        kfNotify("Không thể lưu điểm tổng kết lên máy chủ.", "warn");
+        return;
+      }
+      kfNotify(`Đã lưu điểm ${g.courseName}: ${clamped}đ`);
+      onRefresh?.();
+    } catch {
+      kfNotify("Lỗi kết nối khi lưu điểm học phần.", "warn");
     } finally {
       setSavingScore(false);
     }
@@ -372,16 +379,20 @@ export function GpaMultiYearBoard({
   }, [grades, metaMap]);
 
   const simulated = useMemo(() => {
+    const safeRetake = Number.isFinite(retakeScore) ? Math.min(10, Math.max(0, retakeScore)) : 0;
+    const safeFutureScore = Number.isFinite(futureScore10)
+      ? Math.min(10, Math.max(0, futureScore10))
+      : 0;
     const modified = grades.map((g) =>
-      g.id === retakeId ? { ...g, score10: Math.min(10, Math.max(0, retakeScore)) } : g
+      g.id === retakeId ? { ...g, score10: safeRetake } : g
     );
     const base = computeWeightedStats(modified, metaMap, scaleMode);
-    const addCr = Math.max(0, futureCredits);
+    const addCr = Number.isFinite(futureCredits) ? Math.min(120, Math.max(0, futureCredits)) : 0;
     const totCr = base.credits + addCr;
     if (totCr <= 0) return { gpa4: 0, gpa10: 0, delta: 0 };
-    const newGpa10 = (base.gpa10 * base.credits + futureScore10 * addCr) / totCr;
+    const newGpa10 = (base.gpa10 * base.credits + safeFutureScore * addCr) / totCr;
     const newGpa4 =
-      (base.gpa4 * base.credits + toGpa4Exact(futureScore10, scaleMode) * addCr) / totCr;
+      (base.gpa4 * base.credits + toGpa4Exact(safeFutureScore, scaleMode) * addCr) / totCr;
     return {
       gpa10: newGpa10,
       gpa4: newGpa4,
@@ -398,8 +409,8 @@ export function GpaMultiYearBoard({
       const exNum = newExam.trim() !== "" ? Number(newExam) : null;
       const wFin = newFinalWeight / 100;
       const computedTk10 =
-        qt !== null && exNum !== null && !isNaN(exNum)
-          ? Number((qt * (1 - wFin) + exNum * wFin).toFixed(4))
+        qt !== null && exNum !== null && Number.isFinite(exNum)
+          ? Math.min(10, Math.max(0, Number((qt * (1 - wFin) + exNum * wFin).toFixed(4))))
           : 0;
       const semesterLabel = `${newHk} - Năm học ${newYear}`;
       const res = await fetch("/api/grades", {
@@ -407,7 +418,7 @@ export function GpaMultiYearBoard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           courseName: newCourse.trim(),
-          credits: Math.max(1, newCredits),
+          credits: Math.min(20, Math.max(1, Math.round(Number(newCredits) || 1))),
           score10: computedTk10,
           semester: semesterLabel,
         }),
@@ -420,7 +431,7 @@ export function GpaMultiYearBoard({
             ...metaMap,
             [createdId]: {
               components: newComps,
-              finalExamScore: exNum !== null && !isNaN(exNum) ? exNum : null,
+              finalExamScore: exNum !== null && Number.isFinite(exNum) ? exNum : null,
               finalWeightPct: newFinalWeight,
               excludeFromGpa: isDefaultExcludedCourse(newCourse.trim()),
             },
@@ -429,8 +440,13 @@ export function GpaMultiYearBoard({
         setNewCourse("");
         setNewExam("");
         setAddOpen(false);
+        kfNotify("Đã thêm học phần mới vào bảng điểm!");
         onRefresh?.();
+      } else {
+        kfNotify("Không thể thêm học phần. Kiểm tra lại tên môn và số tín chỉ.", "warn");
       }
+    } catch {
+      kfNotify("Lỗi kết nối khi thêm học phần.", "warn");
     } finally {
       setAddingCourse(false);
     }
@@ -447,9 +463,14 @@ export function GpaMultiYearBoard({
       );
       const nextMeta = { ...metaMap };
       let added = 0;
+      let skipped = 0;
+      let failed = 0;
       for (const row of parsedImportRows) {
         const k = `${row.semester.trim().toLowerCase()}||${row.courseName.trim().toLowerCase()}`;
-        if (existingKeys.has(k)) continue;
+        if (existingKeys.has(k)) {
+          skipped += 1;
+          continue;
+        }
         const res = await fetch("/api/grades", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -461,6 +482,7 @@ export function GpaMultiYearBoard({
           }),
         });
         if (res.ok) {
+          existingKeys.add(k);
           const json = await res.json().catch(() => ({}));
           const createdId = json?.data?.id as string | undefined;
           if (createdId) {
@@ -476,24 +498,39 @@ export function GpaMultiYearBoard({
             };
           }
           added += 1;
+        } else {
+          failed += 1;
         }
       }
-      persistMeta(nextMeta);
-      setImportText("");
-      setImportOpen(false);
-      onRefresh?.();
-      kfNotify(`Đã nhập thành công ${added} học phần mới từ bảng điểm!`);
+      if (added > 0) {
+        persistMeta(nextMeta);
+        setImportText("");
+        setImportOpen(false);
+        onRefresh?.();
+        const extra = failed > 0 ? ` (${failed} dòng lỗi)` : "";
+        kfNotify(`Đã nhập thành công ${added} học phần mới từ bảng điểm!${extra}`);
+      } else if (failed > 0) {
+        kfNotify(`Không thể nhập ${failed} học phần từ bảng điểm. Vui lòng thử lại.`, "warn");
+      } else if (skipped > 0) {
+        kfNotify(`Tất cả ${skipped} học phần trong bảng điểm đều đã có sẵn.`, "info");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi nhập bảng điểm.", "warn");
     } finally {
       setImporting(false);
     }
   };
 
   const exportTranscriptCsv = () => {
+    const csvCell = (val: string) => {
+      const safe = /^[=+\-@\t\r]/.test(val) ? `'${val}` : val;
+      return `"${safe.replaceAll('"', '""')}"`;
+    };
     const header = "Nam hoc,Hoc ky,Mon hoc,Tin chi,Tinh GPA,Diem TK 10,Diem TK 4 (thuc),Diem chu\n";
     const rows = grades
       .map((g) => {
         const m = getCourseMeta(g);
-        return `"${extractAcademicYear(g.semester)}","${g.semester.replaceAll('"', '""')}","${g.courseName.replaceAll('"', '""')}",${g.credits},"${m.excludeFromGpa ? "Khong" : "Co"}",${g.score10},${fmtExact(toGpa4Exact(g.score10, scaleMode), precision)},${toLetter(g.score10, scaleMode)}`;
+        return `${csvCell(extractAcademicYear(g.semester))},${csvCell(g.semester)},${csvCell(g.courseName)},${g.credits},${csvCell(m.excludeFromGpa ? "Khong" : "Co")},${g.score10},${fmtExact(toGpa4Exact(g.score10, scaleMode), precision)},${csvCell(toLetter(g.score10, scaleMode))}`;
       })
       .join("\n");
     const summary = `\n"TONG KET TICH LUY","","",${overall.credits},"",${fmtExact(overall.gpa10, precision)},${fmtExact(overall.gpa4, precision)},"${rank.label}"`;
