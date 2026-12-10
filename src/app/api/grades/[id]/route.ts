@@ -39,7 +39,8 @@ export async function PATCH(
     .set(parsed.data)
     .where(and(eq(grades.id, id), eq(grades.userId, user.id)))
     .returning();
-  return NextResponse.json({ data: updated ?? null });
+  if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ data: updated });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
   }

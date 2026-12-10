@@ -30,6 +30,9 @@ export async function PATCH(
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
+    if (Object.keys(parsed.data).length === 0) {
+      return NextResponse.json({ error: "Không có dữ liệu cần cập nhật." }, { status: 400 });
+    }
     const [updated] = await db
       .update(studyNotes)
       .set({ ...parsed.data, updatedAt: new Date() })
