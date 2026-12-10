@@ -106,7 +106,7 @@ type BlockNode =
   | { type: "line"; text: string };
 
 function splitBlocks(content: string): BlockNode[] {
-  const lines = content.split("\n");
+  const lines = content.replaceAll("\r\n", "\n").split("\n");
   const blocks: BlockNode[] = [];
   let inCode = false;
   let codeLang = "";
@@ -153,6 +153,13 @@ export function MarkdownView({ content }: { content: string }) {
         if (!trimmed) return <div key={idx} className="h-1" />;
         if (trimmed === "---" || trimmed === "***") {
           return <hr key={idx} className="my-2 border-[var(--border-subtle)]" />;
+        }
+        if (trimmed.startsWith("#### ")) {
+          return (
+            <h6 key={idx} className="pt-0.5 text-xs font-medium text-[var(--text-primary)]">
+              {renderInline(trimmed.slice(5))}
+            </h6>
+          );
         }
         if (trimmed.startsWith("### ")) {
           return (

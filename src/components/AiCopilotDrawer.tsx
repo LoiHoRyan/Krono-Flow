@@ -72,7 +72,11 @@ export function AiCopilotDrawer({
   const [savingMistakes, setSavingMistakes] = useState(false);
 
   const handleGenerateQuiz = async () => {
-    if (!quizTopic.trim()) return;
+    const cleanTopic = quizTopic.trim();
+    if (cleanTopic.length < 2) {
+      kfNotify("Vui lòng nhập chủ đề ôn tập tối thiểu 2 ký tự.", "warn");
+      return;
+    }
     setQuizLoading(true);
     setQuizSubmitted(false);
     setQuizAnswers({});
@@ -82,13 +86,13 @@ export function AiCopilotDrawer({
       const res = await fetch("/api/ai/quiz", {
         method: "POST",
         headers,
-        body: JSON.stringify({ topic: quizTopic.trim(), count: quizCount }),
+        body: JSON.stringify({ topic: cleanTopic, count: quizCount }),
       });
+      const json = await res.json().catch(() => ({}));
       if (res.ok) {
-        const json = await res.json().catch(() => ({}));
         setQuizData(json.data?.questions ?? []);
       } else {
-        kfNotify("Không thể tạo đề thi thử lúc này.", "warn");
+        kfNotify(json.error || "Không thể tạo đề thi thử lúc này.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi tạo đề thi thử.", "warn");
