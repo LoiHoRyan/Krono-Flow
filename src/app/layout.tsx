@@ -8,6 +8,7 @@ import {
   IBM_Plex_Mono,
 } from "next/font/google";
 import "./globals.css";
+import { getSiteBaseUrl } from "@/lib/site-url";
 
 const newsreader = Newsreader({
   subsets: ["latin", "vietnamese"],
@@ -42,9 +43,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const appBaseUrl =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+const appBaseUrl = getSiteBaseUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(appBaseUrl),

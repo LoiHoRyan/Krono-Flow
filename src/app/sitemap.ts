@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { getSiteBaseUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://kronoflow.vercel.app").replace(/\/+$/, "");
+  const baseUrl = getSiteBaseUrl();
   return [
     {
       url: baseUrl,

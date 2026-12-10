@@ -89,8 +89,21 @@ export function CheatSheetModal({
     try {
       const raw = localStorage.getItem("kronoflow-cheatsheets");
       if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) setItems(parsed);
+        const parsed = JSON.parse(raw) as SnippetItem[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          if (!localStorage.getItem("kronoflow-cheatsheets-polyglot-v1")) {
+            const existingIds = new Set(parsed.map((x) => x.id));
+            const additions = DEFAULT_SNIPPETS.filter((d) => !existingIds.has(d.id));
+            const merged = [...parsed, ...additions];
+            setItems(merged);
+            safeSetItem("kronoflow-cheatsheets", JSON.stringify(merged));
+            safeSetItem("kronoflow-cheatsheets-polyglot-v1", "1");
+          } else {
+            setItems(parsed);
+          }
+        }
+      } else {
+        safeSetItem("kronoflow-cheatsheets-polyglot-v1", "1");
       }
     } catch {
       // ignore
