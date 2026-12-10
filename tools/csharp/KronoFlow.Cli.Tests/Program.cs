@@ -186,6 +186,30 @@ static void TestExpenseBudgetAnalyzer()
     AssertTrue(over.OverBudget, "Expense above cap must flag OverBudget");
 }
 
+static void TestFocusTargetAuditor()
+{
+    var doc = new BackupDocument
+    {
+        Subjects =
+        [
+            new SubjectDto { Id = "s1", Name = "DSA", TargetHours = 10 },
+            new SubjectDto { Id = "s2", Name = "Database", TargetHours = 4 },
+        ],
+        Sessions =
+        [
+            new SessionDto { SubjectId = "s1", Status = "completed", ActualMinutes = 120 },
+            new SessionDto { SubjectId = "s1", Status = "aborted", ActualMinutes = 50 },
+            new SessionDto { SubjectId = "s2", Status = "completed", ActualMinutes = 240 },
+        ],
+    };
+
+    var rows = FocusTargetAuditor.AuditSubjects(doc);
+    AssertTrue(rows.Count == 2, "Must audit 2 subjects");
+    AssertTrue(rows[0].SubjectName == "DSA", "Lowest completion must sort first");
+    AssertTrue(Math.Abs(rows[0].CompletedHours - 2.0) < 0.01, "DSA completed must ignore aborted sessions");
+    AssertTrue(Math.Abs(rows[1].CompletionPercent - 100.0) < 0.01, "Database must be 100%");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
@@ -193,6 +217,7 @@ TestStreakAnalyzerWithFrozenDates();
 TestMarkdownReportExporter();
 TestExamPrepPlanner();
 TestExpenseBudgetAnalyzer();
+TestFocusTargetAuditor();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (7 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (8 suites).");
 Debug.Assert(true);

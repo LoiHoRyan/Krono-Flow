@@ -55,6 +55,7 @@ internal static class Program
             "report" => HandleReport(doc, args.Skip(2).ToArray()),
             "plan" => HandlePlan(doc, args.Skip(2).ToArray()),
             "budget" => HandleBudget(doc, args.Skip(2).ToArray()),
+            "focus" => HandleFocus(doc),
             _ => UnknownCommand(command),
         };
     }
@@ -192,6 +193,24 @@ internal static class Program
         return report.OverBudget ? 1 : 0;
     }
 
+    private static int HandleFocus(BackupDocument doc)
+    {
+        var items = FocusTargetAuditor.AuditSubjects(doc);
+        if (items.Count == 0)
+        {
+            Console.WriteLine("No subjects found in backup.");
+            return 0;
+        }
+        Console.WriteLine($"Subject Focus Targets ({items.Count}):");
+        foreach (var item in items)
+        {
+            Console.WriteLine(FormattableString.Invariant(
+                $"  - {item.SubjectName}: {item.CompletedHours:F2}h / {item.TargetHours}h ({item.CompletionPercent:F1}%, {item.RemainingHours:F2}h remaining)"
+            ));
+        }
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -210,6 +229,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli report <backup.json> [report.md]");
         Console.WriteLine("  KronoFlow.Cli plan <backup.json> [totalHours]");
         Console.WriteLine("  KronoFlow.Cli budget <backup.json> [monthlyCapVnd]");
+        Console.WriteLine("  KronoFlow.Cli focus <backup.json>");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

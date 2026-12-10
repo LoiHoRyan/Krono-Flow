@@ -13,6 +13,7 @@ import focus_coach as fc  # noqa: E402
 import schedule_conflict as sc  # noqa: E402
 import gpa_report_html as grh  # noqa: E402
 import exam_readiness as er  # noqa: E402
+import playlist_m3u as pm3u  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -243,6 +244,29 @@ class ExamReadinessTests(unittest.TestCase):
 
     def test_empty_exams_returns_empty_list(self) -> None:
         self.assertEqual(er.assess_exam_readiness({"exams": []}), [])
+
+
+class PlaylistM3uTests(unittest.TestCase):
+    def test_deduplicate_and_filter_mood(self) -> None:
+        payload = {
+            "mediaLinks": [
+                {"title": "Lofi 1", "url": "https://youtu.be/abc12345678", "mood": "study"},
+                {"title": "Lofi Dup", "url": "https://youtu.be/abc12345678/", "mood": "study"},
+                {"title": "Coding Synth", "url": "https://soundcloud.com/artist/mix", "mood": "code"},
+                {"title": "Unsafe", "url": "ftp://example.com/file.mp3", "mood": "study"},
+            ]
+        }
+        entries = pm3u.extract_playlist_entries(payload)
+        self.assertEqual(len(entries), 2)
+        self.assertEqual(entries[0].platform, "youtube")
+        self.assertEqual(entries[1].platform, "soundcloud")
+        m3u = pm3u.render_m3u8(entries, mood_filter="code")
+        self.assertIn("soundcloud.com", m3u)
+        self.assertNotIn("youtu.be", m3u)
+
+    def test_detect_platform_variants(self) -> None:
+        self.assertEqual(pm3u.detect_platform("https://cdn.site/track.mp3?t=1"), "audio")
+        self.assertEqual(pm3u.detect_platform("https://open.spotify.com/playlist/123"), "spotify")
 
 
 if __name__ == "__main__":
