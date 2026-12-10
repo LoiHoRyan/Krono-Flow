@@ -41,8 +41,14 @@ const CLI_SUITE: {
         cmd: "python tools/python/schedule_conflict.py kronoflow-backup.json",
       },
       {
+        id: "py-html",
+        name: "gpa_report_html.py",
+        desc: "Xuất bảng điểm và tổng kết học tập dạng HTML sẵn sàng in PDF (chống XSS).",
+        cmd: "python tools/python/gpa_report_html.py kronoflow-backup.json -o study-report.html",
+      },
+      {
         id: "py-tests",
-        name: "SM-2 & Unit Test Suite (11 tests)",
+        name: "SM-2 & Unit Test Suite (12 tests)",
         desc: "Chạy toàn bộ bộ kiểm thử Python chuẩn unittest và bộ mô phỏng SM-2.",
         cmd: "python -m unittest discover -s tools/python/tests -v",
       },
@@ -54,8 +60,8 @@ const CLI_SUITE: {
     tools: [
       {
         id: "cpp-build",
-        name: "Biên dịch & chạy toàn bộ CTest (6 suites)",
-        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2 cùng 3 bộ unit test C++20.",
+        name: "Biên dịch & chạy toàn bộ CTest (8 suites)",
+        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2, streak_calc cùng 4 bộ unit test C++20.",
         cmd: "cmake -S tools/cpp -B tools/cpp/build && cmake --build tools/cpp/build && ctest --test-dir tools/cpp/build --output-on-failure",
       },
       {
@@ -69,6 +75,12 @@ const CLI_SUITE: {
         name: "flashcard_sm2 (Min-Heap Forecast)",
         desc: "Dự báo số lượng thẻ cần ôn trong 14 ngày bằng std::priority_queue.",
         cmd: "./tools/cpp/build/flashcard_sm2",
+      },
+      {
+        id: "cpp-streak",
+        name: "streak_calc (Streak & XP Calculator)",
+        desc: "Tính chuỗi ngày liên tục có ngày đóng băng và cấp độ XP bằng công thức lịch civil-days.",
+        cmd: "./tools/cpp/build/streak_calc",
       },
     ],
   },
@@ -84,14 +96,14 @@ const CLI_SUITE: {
       },
       {
         id: "cs-report",
-        name: "KronoFlow.Cli report",
-        desc: "Xuất báo cáo học tập Markdown gồm bảng điểm từng kỳ và danh sách việc ưu tiên cao.",
-        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- report kronoflow-backup.json study-report.md",
+        name: "KronoFlow.Cli report & plan",
+        desc: "Xuất báo cáo học tập Markdown hoặc chia quỹ giờ ôn tập cho các kỳ thi sắp tới.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- plan kronoflow-backup.json 12",
       },
       {
         id: "cs-tests",
-        name: "KronoFlow.Cli.Tests (5 suites)",
-        desc: "Chạy kiểm thử GPA, kiểm tra trùng lịch, xuất .ics, StreakAnalyzer và MarkdownReportExporter.",
+        name: "KronoFlow.Cli.Tests (6 suites)",
+        desc: "Chạy kiểm thử GPA, kiểm tra trùng lịch, .ics, StreakAnalyzer, MarkdownReportExporter và ExamPrepPlanner.",
         cmd: "dotnet run --project tools/csharp/KronoFlow.Cli.Tests",
       },
     ],

@@ -130,6 +130,7 @@ export function ScheduleGpaPanel({
     const now = new Date();
     const ymd = getLocalDateIso(now).replaceAll("-", "");
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KronoFlow//Timetable//VI"];
+    const escIcs = (s: string) => s.replaceAll("\\", "\\\\").replaceAll(";", "\\;").replaceAll(",", "\\,");
     for (const sl of slots) {
       const st = sl.startTime.replace(":", "") + "00";
       const et = sl.endTime.replace(":", "") + "00";
@@ -139,8 +140,8 @@ export function ScheduleGpaPanel({
       lines.push(`DTSTART:${ymd}T${st}`);
       lines.push(`DTEND:${ymd}T${et}`);
       lines.push(`RRULE:FREQ=WEEKLY;BYDAY=${byday}`);
-      lines.push(`SUMMARY:${sl.title}`);
-      if (sl.location) lines.push(`LOCATION:${sl.location}`);
+      lines.push(`SUMMARY:${escIcs(sl.title)}`);
+      if (sl.location) lines.push(`LOCATION:${escIcs(sl.location)}`);
       lines.push("END:VEVENT");
     }
     lines.push("END:VCALENDAR");
@@ -151,6 +152,7 @@ export function ScheduleGpaPanel({
     a.download = "kronoflow-timetable.ics";
     a.click();
     URL.revokeObjectURL(url);
+    kfNotify("Đã xuất thời khóa biểu .ics!");
   };
   const [attRecords, setAttRecords] = useState<
     { id: string; course: string; total: number; absent: number }[]
@@ -270,7 +272,7 @@ export function ScheduleGpaPanel({
     const rows = grades
       .map((g) => {
         const c = toGpa4(g.score10);
-        return `"${g.courseName.replaceAll('"', '""')}","${g.semester}",${g.credits},${g.score10},${c.letter},${c.gpa4}`;
+        return `"${g.courseName.replaceAll('"', '""')}","${g.semester.replaceAll('"', '""')}",${g.credits},${g.score10},${c.letter},${c.gpa4}`;
       })
       .join("\n");
     const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
@@ -280,6 +282,7 @@ export function ScheduleGpaPanel({
     a.download = `kronoflow-gpa-${getLocalDateIso()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    kfNotify("Đã xuất bảng điểm CSV!");
   };
 
   const handleDeleteGrade = async (id: string) => {
