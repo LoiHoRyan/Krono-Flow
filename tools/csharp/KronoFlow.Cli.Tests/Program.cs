@@ -161,12 +161,38 @@ static void TestExamPrepPlanner()
     AssertTrue(plan[0].AllocatedMinutes > plan[1].AllocatedMinutes, "Closer exam must get more hours");
 }
 
+static void TestExpenseBudgetAnalyzer()
+{
+    var doc = new BackupDocument
+    {
+        Expenses =
+        [
+            new ExpenseDto { Amount = 6_000_000, Kind = "income", Category = "Allowance" },
+            new ExpenseDto { Amount = 1_500_000, Kind = "expense", Category = "Food" },
+            new ExpenseDto { Amount = 500_000, Kind = "expense", Category = "Food" },
+            new ExpenseDto { Amount = 1_000_000, Kind = "expense", Category = "Study" },
+            new ExpenseDto { Amount = -200, Kind = "expense", Category = "Noise" },
+        ],
+    };
+
+    var rep = ExpenseBudgetAnalyzer.Analyze(doc, 4_000_000);
+    AssertTrue(Math.Abs(rep.TotalIncomeVnd - 6_000_000) < 0.01, "Income must total 6,000,000 VND");
+    AssertTrue(Math.Abs(rep.TotalExpenseVnd - 3_000_000) < 0.01, "Expense must total 3,000,000 VND");
+    AssertTrue(Math.Abs(rep.UtilizationPercent - 75.0) < 0.01, "Utilization must be 75%");
+    AssertTrue(!rep.OverBudget, "Expense under cap must not be flagged over budget");
+    AssertTrue(rep.Categories.Count == 2 && rep.Categories[0].Category == "Food", "Top category must be Food");
+
+    var over = ExpenseBudgetAnalyzer.Analyze(doc, 2_500_000);
+    AssertTrue(over.OverBudget, "Expense above cap must flag OverBudget");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
 TestStreakAnalyzerWithFrozenDates();
 TestMarkdownReportExporter();
 TestExamPrepPlanner();
+TestExpenseBudgetAnalyzer();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (6 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (7 suites).");
 Debug.Assert(true);

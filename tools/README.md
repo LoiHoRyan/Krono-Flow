@@ -13,17 +13,19 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
 - `focus_coach.py` — Pomodoro completion discipline scorer and cadence advisor.
 - `schedule_conflict.py` — Timetable, TimeBlock, and cross-schedule overlap detector.
 - `gpa_report_html.py` — Generates a print-ready HTML transcript & study report from backup JSON.
+- `exam_readiness.py` — Evaluates upcoming exam readiness (0–100 score, risk tier, daily study targets).
   ```bash
   python tools/python/sm2_scheduler.py --self-test
   python tools/python/grade_predictor.py --self-test
   python tools/python/focus_coach.py --self-test
   python tools/python/schedule_conflict.py --self-test
   python tools/python/gpa_report_html.py --self-test
+  python tools/python/exam_readiness.py --self-test
   python -m unittest discover -s tools/python/tests -v
   ```
 
 ## C++20 (`tools/cpp/`)
-- `study_scheduler.hpp`, `study_scheduler.cpp`, `pomodoro_stats.hpp`, `flashcard_sm2.hpp`, `streak_calc.hpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, 0/1 knapsack sprint packer, SM-2 review forecaster, and streak/XP metrics (`8 CTest targets`).
+- `study_scheduler.hpp`, `study_scheduler.cpp`, `pomodoro_stats.hpp`, `flashcard_sm2.hpp`, `streak_calc.hpp`, `budget_planner.hpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, 0/1 knapsack sprint packer, SM-2 review forecaster, streak/XP calculator, and 50/30/20 budget forecaster (`10 CTest targets`).
   ```bash
   cmake -S tools/cpp -B tools/cpp/build
   cmake --build tools/cpp/build
@@ -39,6 +41,7 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   dotnet run --project tools/csharp/KronoFlow.Cli -- streak kronoflow-backup.json
   dotnet run --project tools/csharp/KronoFlow.Cli -- report kronoflow-backup.json study-report.md
   dotnet run --project tools/csharp/KronoFlow.Cli -- plan kronoflow-backup.json 12
+  dotnet run --project tools/csharp/KronoFlow.Cli -- budget kronoflow-backup.json 5000000
   ```
 
 ## SQL & Shell (`db/sql/`, `scripts/`)

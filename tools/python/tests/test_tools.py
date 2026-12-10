@@ -12,6 +12,7 @@ import grade_predictor as gp  # noqa: E402
 import focus_coach as fc  # noqa: E402
 import schedule_conflict as sc  # noqa: E402
 import gpa_report_html as grh  # noqa: E402
+import exam_readiness as er  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -207,6 +208,41 @@ class HtmlReportTests(unittest.TestCase):
         self.assertIn("Ho Phuc &lt;Loi&gt;", doc)
         self.assertNotIn("<img src=x", doc)
         self.assertIn("4.00", doc)
+
+
+class ExamReadinessTests(unittest.TestCase):
+    def test_critical_vs_on_track_classification(self) -> None:
+        payload = {
+            "subjects": [
+                {"id": "s1", "name": "Systems"},
+                {"id": "s2", "name": "Literature"},
+            ],
+            "exams": [
+                {"title": "Systems Final", "examDate": "2026-12-12"},
+                {"title": "Literature Final", "examDate": "2026-12-28"},
+                {"title": "Past Quiz", "examDate": "2026-12-02"},
+            ],
+            "todos": [
+                {"subjectId": "s1", "title": "Systems kernel lab", "isCompleted": False},
+                {"subjectId": "s1", "title": "Systems cache worksheet", "isCompleted": False},
+            ],
+            "flashcards": [
+                {"subjectId": "s1", "front": "TLB hit ratio?", "back": "...", "mastery": 1},
+                {"subjectId": "s2", "front": "Poetry meter?", "back": "...", "mastery": 5},
+            ],
+            "sessions": [
+                {"subjectId": "s1", "status": "completed", "actualMinutes": 20},
+                {"subjectId": "s2", "status": "completed", "actualMinutes": 200},
+            ],
+        }
+        items = er.assess_exam_readiness(payload, today=date(2026, 12, 10))
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0].risk_level, "CRITICAL")
+        self.assertEqual(items[1].risk_level, "ON_TRACK")
+        self.assertGreater(items[0].recommended_daily_minutes, items[1].recommended_daily_minutes)
+
+    def test_empty_exams_returns_empty_list(self) -> None:
+        self.assertEqual(er.assess_exam_readiness({"exams": []}), [])
 
 
 if __name__ == "__main__":

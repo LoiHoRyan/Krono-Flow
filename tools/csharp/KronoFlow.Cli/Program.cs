@@ -54,6 +54,7 @@ internal static class Program
             "streak" => HandleStreak(doc),
             "report" => HandleReport(doc, args.Skip(2).ToArray()),
             "plan" => HandlePlan(doc, args.Skip(2).ToArray()),
+            "budget" => HandleBudget(doc, args.Skip(2).ToArray()),
             _ => UnknownCommand(command),
         };
     }
@@ -164,6 +165,33 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleBudget(BackupDocument doc, string[] extraArgs)
+    {
+        double? capOverride = null;
+        if (extraArgs.Length >= 1 &&
+            double.TryParse(extraArgs[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed) &&
+            parsed > 0)
+        {
+            capOverride = parsed;
+        }
+
+        var report = ExpenseBudgetAnalyzer.Analyze(doc, capOverride);
+        Console.WriteLine(ExpenseBudgetAnalyzer.FormatSummary(report));
+        if (report.TotalIncomeVnd > 0)
+        {
+            Console.WriteLine(FormattableString.Invariant(
+                $"  Net Balance: {report.NetBalanceVnd:N0} VND | Savings Rate: {report.SavingsRatePercent:F1}%"
+            ));
+        }
+        foreach (var cat in report.Categories)
+        {
+            Console.WriteLine(FormattableString.Invariant(
+                $"  - {cat.Category}: {cat.TotalVnd:N0} VND ({cat.SharePercent:F1}%)"
+            ));
+        }
+        return report.OverBudget ? 1 : 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -181,6 +209,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli streak <backup.json>");
         Console.WriteLine("  KronoFlow.Cli report <backup.json> [report.md]");
         Console.WriteLine("  KronoFlow.Cli plan <backup.json> [totalHours]");
+        Console.WriteLine("  KronoFlow.Cli budget <backup.json> [monthlyCapVnd]");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

@@ -47,8 +47,14 @@ const CLI_SUITE: {
         cmd: "python tools/python/gpa_report_html.py kronoflow-backup.json -o study-report.html",
       },
       {
+        id: "py-exam",
+        name: "exam_readiness.py",
+        desc: "Chấm điểm sẵn sàng kỳ thi (0-100), phân loại rủi ro CRITICAL/WATCH và mục tiêu phút/ngày.",
+        cmd: "python tools/python/exam_readiness.py kronoflow-backup.json",
+      },
+      {
         id: "py-tests",
-        name: "SM-2 & Unit Test Suite (12 tests)",
+        name: "SM-2 & Unit Test Suite (14 tests)",
         desc: "Chạy toàn bộ bộ kiểm thử Python chuẩn unittest và bộ mô phỏng SM-2.",
         cmd: "python -m unittest discover -s tools/python/tests -v",
       },
@@ -60,8 +66,8 @@ const CLI_SUITE: {
     tools: [
       {
         id: "cpp-build",
-        name: "Biên dịch & chạy toàn bộ CTest (8 suites)",
-        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2, streak_calc cùng 4 bộ unit test C++20.",
+        name: "Biên dịch & chạy toàn bộ CTest (10 suites)",
+        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2, streak_calc, budget_planner cùng 5 bộ unit test C++20.",
         cmd: "cmake -S tools/cpp -B tools/cpp/build && cmake --build tools/cpp/build && ctest --test-dir tools/cpp/build --output-on-failure",
       },
       {
@@ -96,14 +102,14 @@ const CLI_SUITE: {
       },
       {
         id: "cs-report",
-        name: "KronoFlow.Cli report & plan",
-        desc: "Xuất báo cáo học tập Markdown hoặc chia quỹ giờ ôn tập cho các kỳ thi sắp tới.",
-        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- plan kronoflow-backup.json 12",
+        name: "KronoFlow.Cli report, plan & budget",
+        desc: "Xuất báo cáo Markdown, chia quỹ giờ ôn thi hoặc phân tích ngân sách chi tiêu tháng.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- budget kronoflow-backup.json 5000000",
       },
       {
         id: "cs-tests",
-        name: "KronoFlow.Cli.Tests (6 suites)",
-        desc: "Chạy kiểm thử GPA, kiểm tra trùng lịch, .ics, StreakAnalyzer, MarkdownReportExporter và ExamPrepPlanner.",
+        name: "KronoFlow.Cli.Tests (7 suites)",
+        desc: "Chạy kiểm thử GPA, kiểm tra trùng lịch, .ics, StreakAnalyzer, MarkdownReportExporter, ExamPrepPlanner và ExpenseBudgetAnalyzer.",
         cmd: "dotnet run --project tools/csharp/KronoFlow.Cli.Tests",
       },
     ],

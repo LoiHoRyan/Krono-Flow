@@ -23,6 +23,10 @@ add_executable(streak_calc
     streak_calc.cpp
 )
 
+add_executable(budget_planner
+    budget_planner.cpp
+)
+
 add_executable(test_scheduler
     tests/test_scheduler.cpp
     study_scheduler.cpp
@@ -40,24 +44,32 @@ add_executable(test_streak_calc
     tests/test_streak_calc.cpp
 )
 
+add_executable(test_budget_planner
+    tests/test_budget_planner.cpp
+)
+
 if(MSVC)
     target_compile_options(kronoflow_scheduler PRIVATE /W4)
     target_compile_options(pomodoro_stats PRIVATE /W4)
     target_compile_options(flashcard_sm2 PRIVATE /W4)
     target_compile_options(streak_calc PRIVATE /W4)
+    target_compile_options(budget_planner PRIVATE /W4)
     target_compile_options(test_scheduler PRIVATE /W4)
     target_compile_options(test_pomodoro_stats PRIVATE /W4)
     target_compile_options(test_flashcard_sm2 PRIVATE /W4)
     target_compile_options(test_streak_calc PRIVATE /W4)
+    target_compile_options(test_budget_planner PRIVATE /W4)
 else()
     target_compile_options(kronoflow_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(flashcard_sm2 PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(streak_calc PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(budget_planner PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_flashcard_sm2 PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_streak_calc PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(test_budget_planner PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 enable_testing()
@@ -65,7 +77,9 @@ add_test(NAME scheduler_unit_tests COMMAND test_scheduler)
 add_test(NAME pomodoro_stats_unit_tests COMMAND test_pomodoro_stats)
 add_test(NAME flashcard_sm2_unit_tests COMMAND test_flashcard_sm2)
 add_test(NAME streak_calc_unit_tests COMMAND test_streak_calc)
+add_test(NAME budget_planner_unit_tests COMMAND test_budget_planner)
 add_test(NAME scheduler_cli_self_test COMMAND kronoflow_scheduler --self-test)
 add_test(NAME pomodoro_stats_self_test COMMAND pomodoro_stats --self-test)
 add_test(NAME flashcard_sm2_self_test COMMAND flashcard_sm2 --self-test)
 add_test(NAME streak_calc_cli_self_test COMMAND streak_calc --self-test)
+add_test(NAME budget_planner_self_test COMMAND budget_planner --self-test)
