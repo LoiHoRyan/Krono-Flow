@@ -1008,9 +1008,21 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       } else if (e.altKey && e.key.toLowerCase() === "c") {
         e.preventDefault();
         setCodePolyglotOpen((v) => !v);
-      } else if (e.altKey && e.key.toLowerCase() === "m") {
+      } else if (e.altKey && e.shiftKey && e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        dispatchMediaCommand({ type: "toggleMute" });
+      } else if (e.altKey && !e.shiftKey && e.key.toLowerCase() === "m") {
         e.preventDefault();
         setMediaOpen((v) => !v);
+      } else if (e.altKey && e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        dispatchMediaCommand({ type: "togglePlay" });
+      } else if (e.altKey && e.key === "[") {
+        e.preventDefault();
+        dispatchMediaCommand({ type: "prev" });
+      } else if (e.altKey && e.key === "]") {
+        e.preventDefault();
+        dispatchMediaCommand({ type: "next" });
       } else if (e.altKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
         const el = document.querySelector<HTMLInputElement>('main input[type="text"]');
@@ -1094,6 +1106,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
             else if (act === "standby") setStandbyOpen(true);
             else if (act === "polyglot") setCodePolyglotOpen(true);
             else if (act === "media") setMediaOpen((v) => !v);
+            else if (act === "mediaplay") dispatchMediaCommand({ type: "togglePlay" });
+            else if (act === "mediamute") dispatchMediaCommand({ type: "toggleMute" });
             else if (act === "ai") setAiOpen(true);
             else if (act === "quick") setQuickOpen(true);
             else if (act === "pad") setPadOpen((v) => !v);

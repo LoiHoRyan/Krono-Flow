@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
-
 import { Keyboard, Play, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 interface ShortcutItem {
   id: string;
@@ -18,6 +17,9 @@ const SHORTCUTS: ShortcutItem[] = [
   { id: "spotlight", keys: "Alt + K", vi: "Tìm kiếm Toàn cục (Ghi chú, Thẻ, Kỳ thi)", en: "Global Spotlight Search", group: "tools", clickable: true },
   { id: "dock", keys: "Alt + T", vi: "Mở Ngăn kéo Công cụ Học tập (Study Dock)", en: "Open Study Dock Drawer", group: "tools", clickable: true },
   { id: "media", keys: "Alt + M", vi: "Bật / Tắt Trình phát Nhạc Tập trung", en: "Toggle Focus Media Player", group: "tools", clickable: true },
+  { id: "mediaplay", keys: "Alt + P", vi: "Phát / Tạm dừng nhạc đang phát", en: "Play / Pause active media", group: "tools", clickable: true },
+  { id: "mediamute", keys: "Alt + Shift + M", vi: "Tắt âm / Mở âm trình phát nhạc", en: "Mute / Unmute media audio", group: "tools", clickable: true },
+  { id: "mediatrack", keys: "Alt + [ / ]", vi: "Bài trước / Qua bài trong trình phát nhạc", en: "Previous / Next media track", group: "tools" },
   { id: "standby", keys: "Alt + S", vi: "Mở Đồng hồ Bàn học & Đếm ngược Kỳ thi", en: "Open Standby Clock & Exam Wall", group: "tools", clickable: true },
   { id: "polyglot", keys: "Alt + C", vi: "Mở Polyglot Lab (C++ · C# · Python · TS)", en: "Open Polyglot Lab (C++ · C# · Python · TS)", group: "tools", clickable: true },
   { id: "focusinput", keys: "Alt + F", vi: "Đưa con trỏ vào ô nhập chính của tab hiện tại", en: "Focus main input in active tab", group: "nav" },
@@ -49,14 +51,7 @@ export function ShortcutsModal({
   onTrigger?: (actionId: string) => void;
 }) {
   const { lang } = useLang();
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
