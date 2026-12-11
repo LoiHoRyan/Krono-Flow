@@ -14,6 +14,7 @@ import schedule_conflict as sc  # noqa: E402
 import gpa_report_html as grh  # noqa: E402
 import exam_readiness as er  # noqa: E402
 import playlist_m3u as pm3u  # noqa: E402
+import workload_balancer as wb  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -267,6 +268,24 @@ class PlaylistM3uTests(unittest.TestCase):
     def test_detect_platform_variants(self) -> None:
         self.assertEqual(pm3u.detect_platform("https://cdn.site/track.mp3?t=1"), "audio")
         self.assertEqual(pm3u.detect_platform("https://open.spotify.com/playlist/123"), "spotify")
+
+
+class WorkloadBalancerTests(unittest.TestCase):
+    def test_edf_distribution_and_overload_detection(self) -> None:
+        payload = {
+            "user": {"dailyGoalMinutes": 60},
+            "todos": [
+                {"title": "Urgent Lab", "priority": "high", "isCompleted": False, "dueDate": "2026-12-11"},
+                {"title": "Project Slide", "priority": "high", "isCompleted": False, "dueDate": "2026-12-11"},
+                {"title": "Done item", "priority": "high", "isCompleted": True, "dueDate": "2026-12-11"},
+            ],
+            "exams": [{"title": "DB Midterm", "examDate": "2026-12-14"}],
+        }
+        plan = wb.balance_workload(payload, today=date(2026, 12, 11), days=4)
+        self.assertEqual(len(plan), 4)
+        self.assertTrue(plan[0].overloaded)
+        self.assertEqual(plan[0].planned_minutes, 120)
+        self.assertEqual(sum(d.planned_minutes for d in plan), 210)
 
 
 if __name__ == "__main__":

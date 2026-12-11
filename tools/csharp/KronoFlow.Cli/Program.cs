@@ -56,6 +56,7 @@ internal static class Program
             "plan" => HandlePlan(doc, args.Skip(2).ToArray()),
             "budget" => HandleBudget(doc, args.Skip(2).ToArray()),
             "focus" => HandleFocus(doc),
+            "mistakes" => HandleMistakes(doc),
             _ => UnknownCommand(command),
         };
     }
@@ -211,6 +212,19 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleMistakes(BackupDocument doc)
+    {
+        var rep = MistakeNotebookAnalyzer.Analyze(doc);
+        Console.WriteLine(FormattableString.Invariant(
+            $"Mistakes: {rep.TotalMistakes} total | {rep.ResolvedCount} resolved ({rep.ResolutionRatePercent:F1}%) | {rep.UnresolvedCount} pending"
+        ));
+        foreach (var h in rep.Hotspots)
+        {
+            Console.WriteLine($"  - {h.SubjectName}: {h.UnresolvedCount} unresolved");
+        }
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -230,6 +244,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli plan <backup.json> [totalHours]");
         Console.WriteLine("  KronoFlow.Cli budget <backup.json> [monthlyCapVnd]");
         Console.WriteLine("  KronoFlow.Cli focus <backup.json>");
+        Console.WriteLine("  KronoFlow.Cli mistakes <backup.json>");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

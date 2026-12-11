@@ -36,6 +36,9 @@ public sealed class BackupDocument
 
     [JsonPropertyName("expenses")]
     public List<ExpenseDto> Expenses { get; set; } = [];
+
+    [JsonPropertyName("mistakes")]
+    public List<MistakeDto> Mistakes { get; set; } = [];
 }
 
 public sealed class UserProfileDto
@@ -192,4 +195,19 @@ public sealed class ExpenseDto
 
     [JsonPropertyName("category")]
     public string Category { get; set; } = "Other";
+}
+
+public sealed class MistakeDto
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    [JsonPropertyName("subjectId")]
+    public string? SubjectId { get; set; }
+
+    [JsonPropertyName("question")]
+    public string Question { get; set; } = "";
+
+    [JsonPropertyName("resolved")]
+    public bool Resolved { get; set; }
 }

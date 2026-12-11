@@ -48,13 +48,13 @@ const CLI_SUITE: {
       },
       {
         id: "py-exam",
-        name: "exam_readiness.py & playlist_m3u.py",
-        desc: "Chấm điểm sẵn sàng kỳ thi (0-100) hoặc xuất playlist tập trung chuẩn M3U8.",
-        cmd: "python tools/python/playlist_m3u.py kronoflow-backup.json -o focus.m3u8",
+        name: "exam_readiness, playlist_m3u & workload_balancer",
+        desc: "Chấm điểm kỳ thi, xuất M3U8 hoặc cân bằng khối lượng ôn tập EDF theo tuần.",
+        cmd: "python tools/python/workload_balancer.py kronoflow-backup.json --days 7",
       },
       {
         id: "py-tests",
-        name: "SM-2 & Unit Test Suite (16 tests)",
+        name: "SM-2 & Unit Test Suite (17 tests)",
         desc: "Chạy toàn bộ bộ kiểm thử Python chuẩn unittest và bộ mô phỏng SM-2.",
         cmd: "python -m unittest discover -s tools/python/tests -v",
       },
@@ -66,8 +66,8 @@ const CLI_SUITE: {
     tools: [
       {
         id: "cpp-build",
-        name: "Biên dịch & chạy toàn bộ CTest (12 suites)",
-        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2, streak_calc, budget_planner, playlist_shuffle cùng 6 bộ unit test C++20.",
+        name: "Biên dịch & chạy toàn bộ CTest (14 suites)",
+        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2, streak_calc, budget_planner, playlist_shuffle, spaced_leitner cùng 7 bộ test C++20.",
         cmd: "cmake -S tools/cpp -B tools/cpp/build && cmake --build tools/cpp/build && ctest --test-dir tools/cpp/build --output-on-failure",
       },
       {
@@ -102,14 +102,14 @@ const CLI_SUITE: {
       },
       {
         id: "cs-report",
-        name: "KronoFlow.Cli report, plan, budget & focus",
-        desc: "Xuất Markdown, chia quỹ ôn thi, phân tích chi tiêu tháng hoặc đối soát mục tiêu giờ học từng môn.",
-        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- focus kronoflow-backup.json",
+        name: "KronoFlow.Cli report, plan, budget, focus & mistakes",
+        desc: "Xuất Markdown, chia quỹ ôn thi, phân tích chi tiêu tháng, giờ học môn hoặc sổ lỗi sai.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- mistakes kronoflow-backup.json",
       },
       {
         id: "cs-tests",
-        name: "KronoFlow.Cli.Tests (8 suites)",
-        desc: "Chạy toàn bộ 8 bộ kiểm thử GPA, lịch, .ics, Streak, Markdown, ExamPrep, ExpenseBudget và FocusTarget.",
+        name: "KronoFlow.Cli.Tests (9 suites)",
+        desc: "Chạy toàn bộ 9 bộ kiểm thử GPA, lịch, .ics, Streak, Markdown, ExamPrep, ExpenseBudget, FocusTarget và MistakeNotebook.",
         cmd: "dotnet run --project tools/csharp/KronoFlow.Cli.Tests",
       },
     ],

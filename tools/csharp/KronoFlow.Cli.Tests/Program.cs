@@ -210,6 +210,25 @@ static void TestFocusTargetAuditor()
     AssertTrue(Math.Abs(rows[1].CompletionPercent - 100.0) < 0.01, "Database must be 100%");
 }
 
+static void TestMistakeNotebookAnalyzer()
+{
+    var doc = new BackupDocument
+    {
+        Subjects = [new SubjectDto { Id = "s1", Name = "Linear Algebra" }],
+        Mistakes =
+        [
+            new MistakeDto { Id = "m1", SubjectId = "s1", Question = "Eigenvalue sign flip", Resolved = false },
+            new MistakeDto { Id = "m2", SubjectId = "s1", Question = "Rank-nullity check", Resolved = false },
+            new MistakeDto { Id = "m3", SubjectId = null, Question = "Time off-by-one", Resolved = true },
+        ],
+    };
+
+    var rep = MistakeNotebookAnalyzer.Analyze(doc);
+    AssertTrue(rep.TotalMistakes == 3 && rep.UnresolvedCount == 2, "Must count 2 unresolved mistakes");
+    AssertTrue(Math.Abs(rep.ResolutionRatePercent - 33.3) < 0.2, "Resolution rate must be ~33.3%");
+    AssertTrue(rep.Hotspots.Count == 1 && rep.Hotspots[0].SubjectName == "Linear Algebra", "Top hotspot must be Linear Algebra");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
@@ -218,6 +237,7 @@ TestMarkdownReportExporter();
 TestExamPrepPlanner();
 TestExpenseBudgetAnalyzer();
 TestFocusTargetAuditor();
+TestMistakeNotebookAnalyzer();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (8 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (9 suites).");
 Debug.Assert(true);
