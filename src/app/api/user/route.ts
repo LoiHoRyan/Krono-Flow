@@ -17,7 +17,15 @@ const updateUserSchema = z.object({
     .nullable()
     .optional(),
   fontStyle: z.enum(["editorial", "studio", "soft", "sans", "serif", "mono"]).optional(),
-  wallpaper: z.string().trim().max(500).optional(),
+  wallpaper: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (v) => v === "" || /^[a-z0-9_-]+$/i.test(v) || /^https?:\/\/[^\s"'()<>]+$/i.test(v),
+      "Wallpaper không hợp lệ"
+    )
+    .optional(),
   avatarUrl: z
     .string()
     .max(150000)
@@ -37,10 +45,14 @@ const updateUserSchema = z.object({
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getAuthenticatedUser();
-  if (!user) return NextResponse.json({ data: null }, { status: 200 });
-  const { passwordHash: _pw, ...safeUser } = user;
-  return NextResponse.json({ data: safeUser });
+  try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ data: null }, { status: 200 });
+    const { passwordHash: _pw, ...safeUser } = user;
+    return NextResponse.json({ data: safeUser });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
+  }
 }
 
 export async function PATCH(req: Request) {
@@ -90,7 +102,7 @@ export async function PATCH(req: Request) {
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
     const { passwordHash: _pw, ...safeUser } = updated;
     return NextResponse.json({ data: safeUser });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }
