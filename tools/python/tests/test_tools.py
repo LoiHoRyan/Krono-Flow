@@ -19,6 +19,7 @@ import note_flashcard_extractor as nfe  # noqa: E402
 import study_consistency as scons  # noqa: E402
 import pomodoro_goal_sim as pgs  # noqa: E402
 import backup_diff as bdiff  # noqa: E402
+import pomodoro_heatmatrix as phm  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -394,6 +395,28 @@ class BackupDiffTests(unittest.TestCase):
         self.assertEqual(rep.delta_focus_minutes, 45)
         self.assertEqual(rep.delta_completed_todos, 1)
         self.assertEqual(rep.delta_flashcards, 2)
+
+
+class PomodoroHeatMatrixTests(unittest.TestCase):
+    def test_vn_timezone_bucket_peak_and_aborted_filter(self) -> None:
+        payload = {
+            "sessions": [
+                {"status": "completed", "actualMinutes": 50, "startedAt": "2026-12-07T02:00:00Z"},  # Mon 09:00 VN
+                {"status": "completed", "actualMinutes": 40, "startedAt": "2026-12-07T03:00:00Z"},  # Mon 10:00 VN
+                {"status": "completed", "actualMinutes": 35, "startedAt": "2026-12-08T13:00:00Z"},  # Tue 20:00 VN
+                {"status": "aborted", "actualMinutes": 99, "startedAt": "2026-12-08T14:00:00Z"},
+            ]
+        }
+        rep = phm.build_heatmatrix(payload)
+        self.assertEqual(rep.total_minutes, 125)
+        self.assertEqual(rep.peak_day, "Mon")
+        self.assertEqual(rep.peak_bucket, "Morning")
+        self.assertEqual(rep.peak_minutes, 90)
+
+    def test_empty_sessions_heatmatrix(self) -> None:
+        rep = phm.build_heatmatrix({"sessions": []})
+        self.assertEqual(rep.total_minutes, 0)
+        self.assertEqual(rep.peak_day, "None")
 
 
 if __name__ == "__main__":

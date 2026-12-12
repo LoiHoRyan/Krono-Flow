@@ -61,6 +61,7 @@ internal static class Program
             "consistency" => HandleConsistency(doc),
             "project" => HandleProject(doc, args.Skip(2).ToArray()),
             "diff" => HandleDiff(doc, args.Skip(2).ToArray()),
+            "heat" => HandleHeat(doc),
             _ => UnknownCommand(command),
         };
     }
@@ -302,6 +303,13 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleHeat(BackupDocument doc)
+    {
+        var rep = FocusHeatMatrixAnalyzer.Analyze(doc);
+        Console.WriteLine($"Focus Heatmatrix: {rep.TotalMinutes} min total | Peak: {rep.PeakDay} {rep.PeakBucket} ({rep.PeakMinutes}m)");
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -326,6 +334,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli consistency <backup.json>");
         Console.WriteLine("  KronoFlow.Cli project <backup.json> [dailyMinutes]");
         Console.WriteLine("  KronoFlow.Cli diff <before.json> <after.json>");
+        Console.WriteLine("  KronoFlow.Cli heat <backup.json>");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

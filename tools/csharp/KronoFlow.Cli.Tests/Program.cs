@@ -324,6 +324,25 @@ static void TestBackupDiffService()
     AssertTrue(d.DeltaFlashcards == 1 && d.DeltaNotes == 1, "Must track +1 flashcard and +1 note");
 }
 
+static void TestFocusHeatMatrixAnalyzer()
+{
+    var doc = new BackupDocument
+    {
+        Sessions =
+        [
+            new SessionDto { Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-07T02:00:00Z" },
+            new SessionDto { Status = "completed", ActualMinutes = 40, StartedAt = "2026-12-07T03:00:00Z" },
+            new SessionDto { Status = "completed", ActualMinutes = 35, StartedAt = "2026-12-09T13:00:00Z" },
+            new SessionDto { Status = "aborted", ActualMinutes = 90, StartedAt = "2026-12-09T14:00:00Z" },
+        ],
+    };
+
+    var rep = FocusHeatMatrixAnalyzer.Analyze(doc);
+    AssertTrue(rep.TotalMinutes == 125, "Must sum 125 completed minutes");
+    AssertTrue(rep.PeakDay == "Monday" && rep.PeakBucket == "Morning", "Peak must be Monday Morning");
+    AssertTrue(rep.PeakMinutes == 90, "Peak slot must equal 90 minutes");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
@@ -337,6 +356,7 @@ TestFlashcardAnkiExporter();
 TestWeeklyConsistencyAnalyzer();
 TestSubjectGoalProjector();
 TestBackupDiffService();
+TestFocusHeatMatrixAnalyzer();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (13 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (14 suites).");
 Debug.Assert(true);
