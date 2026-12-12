@@ -2816,18 +2816,25 @@ export function NotesFlashcardsPanel({
                   type="button"
                   onClick={async () => {
                     if (!selCardFront.trim() || !selCardBack.trim()) return;
-                    const res = await fetch("/api/flashcards", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        front: selCardFront.trim().slice(0, 400),
-                        back: selCardBack.trim().slice(0, 1000),
-                        subjectId: readingNote.subjectId ?? null,
-                      }),
-                    });
-                    if (res.ok) {
-                      setSelCardOpen(false);
-                      onRefresh();
+                    try {
+                      const res = await fetch("/api/flashcards", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          front: selCardFront.trim().slice(0, 400),
+                          back: selCardBack.trim().slice(0, 1000),
+                          subjectId: readingNote.subjectId ?? null,
+                        }),
+                      });
+                      if (res.ok) {
+                        setSelCardOpen(false);
+                        kfNotify("Đã lưu thẻ Flashcard từ đoạn bôi đen!");
+                        onRefresh();
+                      } else {
+                        kfNotify("Không thể lưu thẻ Flashcard lúc này.", "warn");
+                      }
+                    } catch {
+                      kfNotify("Lỗi kết nối khi lưu thẻ Flashcard.", "warn");
                     }
                   }}
                   className="btn-primary rounded-lg px-3 py-1 text-xs font-medium"
@@ -2837,9 +2844,21 @@ export function NotesFlashcardsPanel({
               </div>
             )}
             <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
-              <h3 className="text-xl font-medium">
-                {readingNote.title}
-              </h3>
+              <div>
+                <h3 className="text-xl font-medium">
+                  {readingNote.title}
+                </h3>
+                {(() => {
+                  const prose = readingNote.content.replace(/```[\s\S]*?```/g, " ");
+                  const words = prose.trim() ? prose.trim().split(/\s+/).filter(Boolean).length : 0;
+                  const readMins = words > 0 ? Math.max(1, Math.ceil(words / 200)) : 0;
+                  return (
+                    <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                      {words} từ · ~{readMins} phút đọc
+                    </p>
+                  );
+                })()}
+              </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
