@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ checked: true });
   }
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }

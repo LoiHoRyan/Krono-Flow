@@ -207,10 +207,17 @@ export function AnalyticsPanel({
   };
 
   const handleExportSessionsCsv = () => {
+    if (sessions.length === 0) {
+      kfNotify(lang === "vi" ? "Chưa có phiên học nào để xuất CSV." : "No study sessions to export.", "info");
+      return;
+    }
     const subNames = new Map(subjects.map((s) => [s.id, s.name]));
     const escapeCsv = (val: string) => {
-      const safe = val.replaceAll('"', '""');
-      return safe.includes(",") || safe.includes("\n") || safe.includes('"') ? `"${safe}"` : safe;
+      const guarded = /^[=+\-@\t\r]/.test(val) ? `'${val}` : val;
+      const safe = guarded.replaceAll('"', '""');
+      return safe.includes(",") || safe.includes("\n") || safe.includes('"') || safe.startsWith("'")
+        ? `"${safe}"`
+        : safe;
     };
     const lines = ["date,subject,planned,actual,status"];
     for (const s of sessions) {

@@ -35,11 +35,8 @@ export async function GET() {
     }));
 
     return NextResponse.json({ data: enriched });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi tải lộ trình" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi tải lộ trình." }, { status: 500 });
   }
 }
 
@@ -88,10 +85,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ data: created }, { status: 201 });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi tạo lộ trình" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi tạo lộ trình." }, { status: 500 });
   }
 }

@@ -20,11 +20,8 @@ export async function GET() {
       .limit(50);
 
     return NextResponse.json({ data: rows });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi tải phiên học" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi tải phiên học." }, { status: 500 });
   }
 }
 
@@ -57,11 +54,8 @@ export async function POST(req: Request) {
       .returning();
 
     return NextResponse.json({ data: created }, { status: 201 });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi tạo phiên học" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi tạo phiên học." }, { status: 500 });
   }
 }
 
@@ -71,10 +65,7 @@ export async function DELETE() {
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     await db.delete(studySessions).where(eq(studySessions.userId, user.id));
     return NextResponse.json({ data: { cleared: true } });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi xóa toàn bộ lịch sử phiên" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi xóa toàn bộ lịch sử phiên." }, { status: 500 });
   }
 }

@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     await setSessionCookie(created.id);
     const { passwordHash: _pw, ...safeUser } = created;
     return NextResponse.json({ data: safeUser }, { status: 201 });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }

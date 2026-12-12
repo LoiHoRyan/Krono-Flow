@@ -18,11 +18,8 @@ export async function GET() {
       .where(eq(subjects.userId, user.id))
       .orderBy(desc(subjects.createdAt));
     return NextResponse.json({ data: list });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi tải môn học" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi tải môn học." }, { status: 500 });
   }
 }
 
@@ -53,10 +50,7 @@ export async function POST(req: Request) {
       .returning();
 
     return NextResponse.json({ data: created }, { status: 201 });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi tạo môn học" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi tạo môn học." }, { status: 500 });
   }
 }
