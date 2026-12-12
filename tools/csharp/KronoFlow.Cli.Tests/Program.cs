@@ -271,6 +271,30 @@ static void TestWeeklyConsistencyAnalyzer()
     AssertTrue(rep.ConsistencyScore >= 95, "Even 7-day spread must score >= 95");
 }
 
+static void TestSubjectGoalProjector()
+{
+    var doc = new BackupDocument
+    {
+        User = new UserProfileDto { DailyGoalMinutes = 100 },
+        Subjects =
+        [
+            new SubjectDto { Id = "s1", Name = "Algorithms", TargetHours = 10 },
+            new SubjectDto { Id = "s2", Name = "SQL", TargetHours = 2 },
+        ],
+        Sessions =
+        [
+            new SessionDto { SubjectId = "s1", Status = "completed", ActualMinutes = 100 },
+            new SessionDto { SubjectId = "s2", Status = "completed", ActualMinutes = 120 },
+        ],
+    };
+
+    var rows = SubjectGoalProjector.Project(doc);
+    AssertTrue(rows.Count == 2, "Must project 2 subjects");
+    AssertTrue(rows[0].SubjectName == "Algorithms" && rows[0].RemainingMinutes == 500, "Algorithms must have 500m remaining");
+    AssertTrue(rows[0].RemainingPomodoros == 20 && rows[0].EstimatedDays == 5, "Algorithms must project 20 Pomodoros / 5 days");
+    AssertTrue(rows[1].RemainingMinutes == 0, "SQL must be complete");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
@@ -282,6 +306,7 @@ TestFocusTargetAuditor();
 TestMistakeNotebookAnalyzer();
 TestFlashcardAnkiExporter();
 TestWeeklyConsistencyAnalyzer();
+TestSubjectGoalProjector();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (11 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (12 suites).");
 Debug.Assert(true);

@@ -17,6 +17,7 @@ import playlist_m3u as pm3u  # noqa: E402
 import workload_balancer as wb  # noqa: E402
 import note_flashcard_extractor as nfe  # noqa: E402
 import study_consistency as scons  # noqa: E402
+import pomodoro_goal_sim as pgs  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -338,6 +339,35 @@ class StudyConsistencyTests(unittest.TestCase):
         rep = scons.analyze_consistency(payload)
         self.assertEqual(rep.total_sessions, 1)
         self.assertEqual(rep.total_minutes, 30)
+
+
+class PomodoroGoalSimTests(unittest.TestCase):
+    def test_projection_accounts_for_completion_rate(self) -> None:
+        payload = {
+            "user": {"dailyGoalMinutes": 100},
+            "subjects": [
+                {"id": "s1", "name": "OS", "targetHours": 5},
+                {"id": "s2", "name": "English", "targetHours": 1},
+            ],
+            "sessions": [
+                {"subjectId": "s1", "status": "completed", "actualMinutes": 100},
+                {"subjectId": "s1", "status": "aborted", "actualMinutes": 10},
+                {"subjectId": "s2", "status": "completed", "actualMinutes": 60},
+                {"subjectId": "s2", "status": "completed", "actualMinutes": 20},
+            ],
+        }
+        rate, items = pgs.simulate_subject_goals(payload)
+        self.assertEqual(rate, 75.0)
+        self.assertEqual(items[0].subject_name, "OS")
+        self.assertEqual(items[0].remaining_minutes, 200)
+        self.assertEqual(items[0].remaining_pomodoros, 8)
+        self.assertEqual(items[0].estimated_days, 3)
+        self.assertEqual(items[1].remaining_minutes, 0)
+
+    def test_empty_subjects_returns_empty_list(self) -> None:
+        rate, items = pgs.simulate_subject_goals({"subjects": [], "sessions": []})
+        self.assertEqual(rate, 100.0)
+        self.assertEqual(items, [])
 
 
 if __name__ == "__main__":

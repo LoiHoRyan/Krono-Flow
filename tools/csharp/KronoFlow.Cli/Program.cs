@@ -59,6 +59,7 @@ internal static class Program
             "mistakes" => HandleMistakes(doc),
             "anki" => HandleAnki(doc, args.Skip(2).ToArray()),
             "consistency" => HandleConsistency(doc),
+            "project" => HandleProject(doc, args.Skip(2).ToArray()),
             _ => UnknownCommand(command),
         };
     }
@@ -256,6 +257,25 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleProject(BackupDocument doc, string[] extraArgs)
+    {
+        int? overrideMins = extraArgs.Length >= 1 && int.TryParse(extraArgs[0], out int m) && m > 0 ? m : null;
+        var items = SubjectGoalProjector.Project(doc, overrideMins);
+        if (items.Count == 0)
+        {
+            Console.WriteLine("No subjects found in backup.");
+            return 0;
+        }
+        Console.WriteLine($"Subject Goal Projections ({items.Count}):");
+        foreach (var item in items)
+        {
+            Console.WriteLine(FormattableString.Invariant(
+                $"  - {item.SubjectName}: {item.RemainingMinutes}m left ({item.RemainingPomodoros} Pomodoros, ~{item.EstimatedDays} day(s))"
+            ));
+        }
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -278,6 +298,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli mistakes <backup.json>");
         Console.WriteLine("  KronoFlow.Cli anki <backup.json> [deck.tsv] [--due-only]");
         Console.WriteLine("  KronoFlow.Cli consistency <backup.json>");
+        Console.WriteLine("  KronoFlow.Cli project <backup.json> [dailyMinutes]");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 
