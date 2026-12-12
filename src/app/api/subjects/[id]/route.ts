@@ -27,10 +27,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Không tìm thấy môn học" }, { status: 404 });
     }
     return NextResponse.json({ data: deleted });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi xóa môn học" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi xóa môn học." }, { status: 500 });
   }
 }

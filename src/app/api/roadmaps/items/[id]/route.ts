@@ -64,10 +64,7 @@ export async function PATCH(
     }
 
     return NextResponse.json({ data: updated });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi cập nhật lộ trình" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi cập nhật lộ trình." }, { status: 500 });
   }
 }

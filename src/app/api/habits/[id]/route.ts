@@ -18,9 +18,13 @@ export async function DELETE(
     if (!isUuid(id)) {
       return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
     }
-  await db.delete(habits).where(and(eq(habits.id, id), eq(habits.userId, user.id)));
+  const [deleted] = await db
+    .delete(habits)
+    .where(and(eq(habits.id, id), eq(habits.userId, user.id)))
+    .returning({ id: habits.id });
+  if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ ok: true });
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }

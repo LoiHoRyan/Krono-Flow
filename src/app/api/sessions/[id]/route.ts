@@ -51,11 +51,8 @@ export async function PATCH(
     }
 
     return NextResponse.json({ data: updated });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi cập nhật phiên học" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi cập nhật phiên học." }, { status: 500 });
   }
 }
 
@@ -79,10 +76,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Không tìm thấy phiên học" }, { status: 404 });
     }
     return NextResponse.json({ data: { id: deleted.id } });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Lỗi xóa phiên học" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Lỗi xóa phiên học." }, { status: 500 });
   }
 }

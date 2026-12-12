@@ -41,8 +41,8 @@ export async function PATCH(
     .returning();
   if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ data: updated });
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }
 
@@ -57,11 +57,13 @@ export async function DELETE(
   if (!isUuid(id)) {
     return NextResponse.json({ error: "ID không hợp lệ." }, { status: 400 });
   }
-  await db
+  const [deleted] = await db
     .delete(grades)
-    .where(and(eq(grades.id, id), eq(grades.userId, user.id)));
+    .where(and(eq(grades.id, id), eq(grades.userId, user.id)))
+    .returning({ id: grades.id });
+  if (!deleted) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ ok: true });
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }
