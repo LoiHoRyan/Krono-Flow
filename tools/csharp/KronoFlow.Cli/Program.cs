@@ -58,6 +58,7 @@ internal static class Program
             "focus" => HandleFocus(doc),
             "mistakes" => HandleMistakes(doc),
             "anki" => HandleAnki(doc, args.Skip(2).ToArray()),
+            "consistency" => HandleConsistency(doc),
             _ => UnknownCommand(command),
         };
     }
@@ -243,6 +244,18 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleConsistency(BackupDocument doc)
+    {
+        var rep = WeeklyConsistencyAnalyzer.Analyze(doc);
+        Console.WriteLine(FormattableString.Invariant(
+            $"Consistency Score: {rep.ConsistencyScore}/100 | Active Days: {rep.ActiveDays} | Total: {rep.TotalMinutes} min"
+        ));
+        Console.WriteLine(FormattableString.Invariant(
+            $"  Weekday: {rep.WeekdayMinutes} min | Weekend: {rep.WeekendMinutes} min | Busiest: {rep.BusiestDayOfWeek}"
+        ));
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -264,6 +277,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli focus <backup.json>");
         Console.WriteLine("  KronoFlow.Cli mistakes <backup.json>");
         Console.WriteLine("  KronoFlow.Cli anki <backup.json> [deck.tsv] [--due-only]");
+        Console.WriteLine("  KronoFlow.Cli consistency <backup.json>");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

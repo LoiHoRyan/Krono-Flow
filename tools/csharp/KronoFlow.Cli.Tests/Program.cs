@@ -248,6 +248,29 @@ static void TestFlashcardAnkiExporter()
     AssertTrue(!weakTsv.Contains("Mastered Card", StringComparison.Ordinal), "Weak-only mode must skip mastery > 2");
 }
 
+static void TestWeeklyConsistencyAnalyzer()
+{
+    var doc = new BackupDocument
+    {
+        Sessions =
+        [
+            new SessionDto { Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-07T08:00:00Z" },
+            new SessionDto { Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-08T08:00:00Z" },
+            new SessionDto { Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-09T08:00:00Z" },
+            new SessionDto { Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-10T08:00:00Z" },
+            new SessionDto { Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-11T08:00:00Z" },
+            new SessionDto { Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-12T08:00:00Z" },
+            new SessionDto { Status = "completed", ActualMinutes = 50, StartedAt = "2026-12-13T08:00:00Z" },
+            new SessionDto { Status = "aborted", ActualMinutes = 90, StartedAt = "2026-12-13T09:00:00Z" },
+        ],
+    };
+
+    var rep = WeeklyConsistencyAnalyzer.Analyze(doc);
+    AssertTrue(rep.CompletedSessions == 7 && rep.ActiveDays == 7, "Must count 7 completed active days");
+    AssertTrue(rep.TotalMinutes == 350, "Must ignore aborted sessions");
+    AssertTrue(rep.ConsistencyScore >= 95, "Even 7-day spread must score >= 95");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
@@ -258,6 +281,7 @@ TestExpenseBudgetAnalyzer();
 TestFocusTargetAuditor();
 TestMistakeNotebookAnalyzer();
 TestFlashcardAnkiExporter();
+TestWeeklyConsistencyAnalyzer();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (10 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (11 suites).");
 Debug.Assert(true);

@@ -16,6 +16,7 @@ import exam_readiness as er  # noqa: E402
 import playlist_m3u as pm3u  # noqa: E402
 import workload_balancer as wb  # noqa: E402
 import note_flashcard_extractor as nfe  # noqa: E402
+import study_consistency as scons  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -308,6 +309,35 @@ class NoteFlashcardExtractorTests(unittest.TestCase):
         cards = [nfe.ExtractedCard(front="A\tB", back="C\tD", source="OS Lab")]
         tsv = nfe.render_anki_tsv(cards)
         self.assertIn("A B\tC D\tkronoflow::os-lab", tsv)
+
+
+class StudyConsistencyTests(unittest.TestCase):
+    def test_even_week_scores_high_and_empty_scores_zero(self) -> None:
+        empty = scons.analyze_consistency({"sessions": []})
+        self.assertEqual(empty.consistency_score, 0)
+        self.assertEqual(empty.busiest_day, "None")
+
+        even_payload = {
+            "sessions": [
+                {"status": "completed", "actualMinutes": 45, "startedAt": f"2026-12-0{d}T09:00:00Z"}
+                for d in range(1, 8)
+            ]
+        }
+        rep = scons.analyze_consistency(even_payload)
+        self.assertEqual(rep.active_days, 7)
+        self.assertEqual(rep.total_minutes, 315)
+        self.assertGreaterEqual(rep.consistency_score, 95)
+
+    def test_ignores_aborted_sessions(self) -> None:
+        payload = {
+            "sessions": [
+                {"status": "aborted", "actualMinutes": 60, "startedAt": "2026-12-10T09:00:00Z"},
+                {"status": "completed", "actualMinutes": 30, "startedAt": "2026-12-10T10:00:00Z"},
+            ]
+        }
+        rep = scons.analyze_consistency(payload)
+        self.assertEqual(rep.total_sessions, 1)
+        self.assertEqual(rep.total_minutes, 30)
 
 
 if __name__ == "__main__":

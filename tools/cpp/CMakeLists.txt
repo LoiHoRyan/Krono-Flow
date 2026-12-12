@@ -39,6 +39,10 @@ add_executable(pomodoro_coach
     pomodoro_coach.cpp
 )
 
+add_executable(exam_countdown
+    exam_countdown.cpp
+)
+
 add_executable(test_scheduler
     tests/test_scheduler.cpp
     study_scheduler.cpp
@@ -72,6 +76,10 @@ add_executable(test_pomodoro_coach
     tests/test_pomodoro_coach.cpp
 )
 
+add_executable(test_exam_countdown
+    tests/test_exam_countdown.cpp
+)
+
 if(MSVC)
     target_compile_options(kronoflow_scheduler PRIVATE /W4)
     target_compile_options(pomodoro_stats PRIVATE /W4)
@@ -81,6 +89,7 @@ if(MSVC)
     target_compile_options(playlist_shuffle PRIVATE /W4)
     target_compile_options(spaced_leitner PRIVATE /W4)
     target_compile_options(pomodoro_coach PRIVATE /W4)
+    target_compile_options(exam_countdown PRIVATE /W4)
     target_compile_options(test_scheduler PRIVATE /W4)
     target_compile_options(test_pomodoro_stats PRIVATE /W4)
     target_compile_options(test_flashcard_sm2 PRIVATE /W4)
@@ -89,6 +98,7 @@ if(MSVC)
     target_compile_options(test_playlist_shuffle PRIVATE /W4)
     target_compile_options(test_spaced_leitner PRIVATE /W4)
     target_compile_options(test_pomodoro_coach PRIVATE /W4)
+    target_compile_options(test_exam_countdown PRIVATE /W4)
 else()
     target_compile_options(kronoflow_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
@@ -98,6 +108,7 @@ else()
     target_compile_options(playlist_shuffle PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(spaced_leitner PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(pomodoro_coach PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(exam_countdown PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_flashcard_sm2 PRIVATE -Wall -Wextra -Wpedantic)
@@ -106,6 +117,7 @@ else()
     target_compile_options(test_playlist_shuffle PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_spaced_leitner PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_pomodoro_coach PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(test_exam_countdown PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 enable_testing()
@@ -117,6 +129,7 @@ add_test(NAME budget_planner_unit_tests COMMAND test_budget_planner)
 add_test(NAME playlist_shuffle_unit_tests COMMAND test_playlist_shuffle)
 add_test(NAME spaced_leitner_unit_tests COMMAND test_spaced_leitner)
 add_test(NAME pomodoro_coach_unit_tests COMMAND test_pomodoro_coach)
+add_test(NAME exam_countdown_unit_tests COMMAND test_exam_countdown)
 add_test(NAME scheduler_cli_self_test COMMAND kronoflow_scheduler --self-test)
 add_test(NAME pomodoro_stats_self_test COMMAND pomodoro_stats --self-test)
 add_test(NAME flashcard_sm2_self_test COMMAND flashcard_sm2 --self-test)
@@ -125,3 +138,4 @@ add_test(NAME budget_planner_self_test COMMAND budget_planner --self-test)
 add_test(NAME playlist_shuffle_self_test COMMAND playlist_shuffle --self-test)
 add_test(NAME spaced_leitner_self_test COMMAND spaced_leitner --self-test)
 add_test(NAME pomodoro_coach_self_test COMMAND pomodoro_coach --self-test)
+add_test(NAME exam_countdown_self_test COMMAND exam_countdown --self-test)
