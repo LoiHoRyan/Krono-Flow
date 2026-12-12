@@ -78,7 +78,7 @@ Chỉ trả về JSON hợp lệ dạng mảng: [{"front": "câu hỏi", "back":
     }
 
     return NextResponse.json({ data: generated, saved: Boolean(saveImmediately) });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }

@@ -404,7 +404,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ restored: count });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Không thể khôi phục bản sao lưu lúc này." }, { status: 500 });
   }
 }
