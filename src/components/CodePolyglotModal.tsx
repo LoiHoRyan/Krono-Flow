@@ -48,13 +48,13 @@ const CLI_SUITE: {
       },
       {
         id: "py-exam",
-        name: "exam_readiness, playlist, workload, notes2cards, consistency & goal_sim",
-        desc: "Chấm điểm kỳ thi, xuất M3U8, cân bằng EDF, tách thẻ Markdown, độ đều đặn hoặc dự báo ngày hoàn thành.",
-        cmd: "python tools/python/pomodoro_goal_sim.py kronoflow-backup.json",
+        name: "exam_readiness, playlist, workload, notes2cards, consistency & diff",
+        desc: "Chấm điểm kỳ thi, xuất M3U8, cân bằng EDF, tách thẻ Markdown, độ đều đặn hoặc so sánh 2 bản sao lưu.",
+        cmd: "python tools/python/backup_diff.py before.json after.json",
       },
       {
         id: "py-tests",
-        name: "SM-2 & Unit Test Suite (23 tests)",
+        name: "SM-2 & Unit Test Suite (24 tests)",
         desc: "Chạy toàn bộ bộ kiểm thử Python chuẩn unittest và bộ mô phỏng SM-2.",
         cmd: "python -m unittest discover -s tools/python/tests -v",
       },
@@ -66,8 +66,8 @@ const CLI_SUITE: {
     tools: [
       {
         id: "cpp-build",
-        name: "Biên dịch & chạy toàn bộ CTest (20 suites)",
-        desc: "Build toàn bộ 10 tiện ích C++20 (scheduler, stats, sm2, streak, budget, shuffle, leitner, coach, countdown, gpa) cùng 10 bộ test.",
+        name: "Biên dịch & chạy toàn bộ CTest (22 suites)",
+        desc: "Build toàn bộ 11 tiện ích C++20 (scheduler, stats, sm2, streak, budget, shuffle, leitner, coach, countdown, gpa, wordcount) cùng 11 bộ test.",
         cmd: "cmake -S tools/cpp -B tools/cpp/build && cmake --build tools/cpp/build && ctest --test-dir tools/cpp/build --output-on-failure",
       },
       {
@@ -102,14 +102,14 @@ const CLI_SUITE: {
       },
       {
         id: "cs-report",
-        name: "KronoFlow.Cli report, plan, budget, focus, mistakes, anki, consistency & project",
-        desc: "Xuất Markdown, chia quỹ ôn thi, chi tiêu, mục tiêu môn, lỗi sai, Anki TSV, độ đều đặn hoặc dự báo ngày xong.",
-        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- project kronoflow-backup.json 120",
+        name: "KronoFlow.Cli report, plan, budget, focus, mistakes, anki, consistency, project & diff",
+        desc: "Xuất Markdown, chia quỹ ôn thi, chi tiêu, mục tiêu, lỗi sai, Anki TSV, độ đều đặn, dự báo hoặc so sánh 2 bản backup.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- diff before.json after.json",
       },
       {
         id: "cs-tests",
-        name: "KronoFlow.Cli.Tests (12 suites)",
-        desc: "Chạy toàn bộ 12 bộ kiểm thử GPA, lịch, .ics, Streak, Markdown, ExamPrep, ExpenseBudget, FocusTarget, MistakeNotebook, AnkiExporter, Consistency và GoalProjector.",
+        name: "KronoFlow.Cli.Tests (13 suites)",
+        desc: "Chạy toàn bộ 13 bộ kiểm thử GPA, lịch, .ics, Streak, Markdown, ExamPrep, ExpenseBudget, FocusTarget, MistakeNotebook, AnkiExporter, Consistency, GoalProjector và BackupDiff.",
         cmd: "dotnet run --project tools/csharp/KronoFlow.Cli.Tests",
       },
     ],

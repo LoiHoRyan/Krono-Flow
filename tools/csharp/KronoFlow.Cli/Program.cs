@@ -60,6 +60,7 @@ internal static class Program
             "anki" => HandleAnki(doc, args.Skip(2).ToArray()),
             "consistency" => HandleConsistency(doc),
             "project" => HandleProject(doc, args.Skip(2).ToArray()),
+            "diff" => HandleDiff(doc, args.Skip(2).ToArray()),
             _ => UnknownCommand(command),
         };
     }
@@ -276,6 +277,31 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleDiff(BackupDocument before, string[] extraArgs)
+    {
+        if (extraArgs.Length < 1 || !File.Exists(extraArgs[0]))
+        {
+            Console.Error.WriteLine("Usage: KronoFlow.Cli diff <before.json> <after.json>");
+            return 2;
+        }
+        var after = JsonSerializer.Deserialize<BackupDocument>(File.ReadAllText(extraArgs[0]));
+        if (after is null)
+        {
+            Console.Error.WriteLine("Error: empty comparison JSON document.");
+            return 1;
+        }
+        var d = BackupDiffService.Compare(before, after);
+        Console.WriteLine("Backup Progress Diff:");
+        Console.WriteLine($"  Subjects:           {BackupDiffService.FormatSigned(d.DeltaSubjects)}");
+        Console.WriteLine($"  Completed Sessions: {BackupDiffService.FormatSigned(d.DeltaCompletedSessions)}");
+        Console.WriteLine($"  Focus Minutes:      {BackupDiffService.FormatSigned(d.DeltaFocusMinutes)}");
+        Console.WriteLine($"  Completed Todos:    {BackupDiffService.FormatSigned(d.DeltaCompletedTodos)}");
+        Console.WriteLine($"  Flashcards:         {BackupDiffService.FormatSigned(d.DeltaFlashcards)}");
+        Console.WriteLine($"  Notes:              {BackupDiffService.FormatSigned(d.DeltaNotes)}");
+        Console.WriteLine($"  Grades:             {BackupDiffService.FormatSigned(d.DeltaGrades)}");
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -299,6 +325,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli anki <backup.json> [deck.tsv] [--due-only]");
         Console.WriteLine("  KronoFlow.Cli consistency <backup.json>");
         Console.WriteLine("  KronoFlow.Cli project <backup.json> [dailyMinutes]");
+        Console.WriteLine("  KronoFlow.Cli diff <before.json> <after.json>");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

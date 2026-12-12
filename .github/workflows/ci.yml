@@ -46,6 +46,7 @@ jobs:
           python tools/python/note_flashcard_extractor.py --self-test
           python tools/python/study_consistency.py --self-test
           python tools/python/pomodoro_goal_sim.py --self-test
+          python tools/python/backup_diff.py --self-test
           python -m unittest discover -s tools/python/tests -v
 
       - name: Build and test C++20 utilities

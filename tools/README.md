@@ -19,6 +19,7 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
 - `note_flashcard_extractor.py` — Extracts `Q:/A:`, `**Term**: Def`, and `::` flashcards from Markdown notes into JSON or Anki TSV.
 - `study_consistency.py` — Computes weekday/weekend balance, active days, and 0–100 consistency score.
 - `pomodoro_goal_sim.py` — Projects remaining Pomodoro blocks and days per subject `targetHours`.
+- `backup_diff.py` — Compares two KronoFlow JSON backup snapshots and reports progress deltas.
   ```bash
   python tools/python/sm2_scheduler.py --self-test
   python tools/python/grade_predictor.py --self-test
@@ -31,11 +32,12 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   python tools/python/note_flashcard_extractor.py --self-test
   python tools/python/study_consistency.py --self-test
   python tools/python/pomodoro_goal_sim.py --self-test
+  python tools/python/backup_diff.py --self-test
   python -m unittest discover -s tools/python/tests -v
   ```
 
 ## C++20 (`tools/cpp/`)
-- `study_scheduler.hpp`, `study_scheduler.cpp`, `pomodoro_stats.hpp`, `flashcard_sm2.hpp`, `streak_calc.hpp`, `budget_planner.hpp`, `playlist_shuffle.hpp`, `spaced_leitner.hpp`, `pomodoro_coach.hpp`, `exam_countdown.hpp`, `grade_gpa.hpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, 0/1 knapsack sprint packer, SM-2 & Leitner 5-box review forecasters, streak/XP calculator, 50/30/20 budget forecaster, seeded Pomodoro playlist packer, interruption cadence coach, civil-date exam countdown, and exact linear/step GPA engine (`20 CTest targets`).
+- `study_scheduler.hpp`, `study_scheduler.cpp`, `pomodoro_stats.hpp`, `flashcard_sm2.hpp`, `streak_calc.hpp`, `budget_planner.hpp`, `playlist_shuffle.hpp`, `spaced_leitner.hpp`, `pomodoro_coach.hpp`, `exam_countdown.hpp`, `grade_gpa.hpp`, `note_wordcount.hpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, 0/1 knapsack sprint packer, SM-2 & Leitner 5-box review forecasters, streak/XP calculator, 50/30/20 budget forecaster, seeded Pomodoro playlist packer, interruption cadence coach, civil-date exam countdown, exact linear/step GPA engine, and Markdown reading-time analyzer (`22 CTest targets`).
   ```bash
   cmake -S tools/cpp -B tools/cpp/build
   cmake --build tools/cpp/build
@@ -57,6 +59,7 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   dotnet run --project tools/csharp/KronoFlow.Cli -- anki kronoflow-backup.json deck.tsv --due-only
   dotnet run --project tools/csharp/KronoFlow.Cli -- consistency kronoflow-backup.json
   dotnet run --project tools/csharp/KronoFlow.Cli -- project kronoflow-backup.json 120
+  dotnet run --project tools/csharp/KronoFlow.Cli -- diff before.json after.json
   ```
 
 ## SQL & Shell (`db/sql/`, `scripts/`)

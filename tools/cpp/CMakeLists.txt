@@ -47,6 +47,10 @@ add_executable(grade_gpa
     grade_gpa.cpp
 )
 
+add_executable(note_wordcount
+    note_wordcount.cpp
+)
+
 add_executable(test_scheduler
     tests/test_scheduler.cpp
     study_scheduler.cpp
@@ -88,6 +92,10 @@ add_executable(test_grade_gpa
     tests/test_grade_gpa.cpp
 )
 
+add_executable(test_note_wordcount
+    tests/test_note_wordcount.cpp
+)
+
 if(MSVC)
     target_compile_options(kronoflow_scheduler PRIVATE /W4)
     target_compile_options(pomodoro_stats PRIVATE /W4)
@@ -99,6 +107,7 @@ if(MSVC)
     target_compile_options(pomodoro_coach PRIVATE /W4)
     target_compile_options(exam_countdown PRIVATE /W4)
     target_compile_options(grade_gpa PRIVATE /W4)
+    target_compile_options(note_wordcount PRIVATE /W4)
     target_compile_options(test_scheduler PRIVATE /W4)
     target_compile_options(test_pomodoro_stats PRIVATE /W4)
     target_compile_options(test_flashcard_sm2 PRIVATE /W4)
@@ -109,6 +118,7 @@ if(MSVC)
     target_compile_options(test_pomodoro_coach PRIVATE /W4)
     target_compile_options(test_exam_countdown PRIVATE /W4)
     target_compile_options(test_grade_gpa PRIVATE /W4)
+    target_compile_options(test_note_wordcount PRIVATE /W4)
 else()
     target_compile_options(kronoflow_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
@@ -120,6 +130,7 @@ else()
     target_compile_options(pomodoro_coach PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(exam_countdown PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(grade_gpa PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(note_wordcount PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_flashcard_sm2 PRIVATE -Wall -Wextra -Wpedantic)
@@ -130,6 +141,7 @@ else()
     target_compile_options(test_pomodoro_coach PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_exam_countdown PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_grade_gpa PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(test_note_wordcount PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 enable_testing()
@@ -143,6 +155,7 @@ add_test(NAME spaced_leitner_unit_tests COMMAND test_spaced_leitner)
 add_test(NAME pomodoro_coach_unit_tests COMMAND test_pomodoro_coach)
 add_test(NAME exam_countdown_unit_tests COMMAND test_exam_countdown)
 add_test(NAME grade_gpa_unit_tests COMMAND test_grade_gpa)
+add_test(NAME note_wordcount_unit_tests COMMAND test_note_wordcount)
 add_test(NAME scheduler_cli_self_test COMMAND kronoflow_scheduler --self-test)
 add_test(NAME pomodoro_stats_self_test COMMAND pomodoro_stats --self-test)
 add_test(NAME flashcard_sm2_self_test COMMAND flashcard_sm2 --self-test)
@@ -153,3 +166,4 @@ add_test(NAME spaced_leitner_self_test COMMAND spaced_leitner --self-test)
 add_test(NAME pomodoro_coach_self_test COMMAND pomodoro_coach --self-test)
 add_test(NAME exam_countdown_self_test COMMAND exam_countdown --self-test)
 add_test(NAME grade_gpa_self_test COMMAND grade_gpa --self-test)
+add_test(NAME note_wordcount_self_test COMMAND note_wordcount --self-test)

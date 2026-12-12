@@ -18,6 +18,7 @@ import workload_balancer as wb  # noqa: E402
 import note_flashcard_extractor as nfe  # noqa: E402
 import study_consistency as scons  # noqa: E402
 import pomodoro_goal_sim as pgs  # noqa: E402
+import backup_diff as bdiff  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -368,6 +369,31 @@ class PomodoroGoalSimTests(unittest.TestCase):
         rate, items = pgs.simulate_subject_goals({"subjects": [], "sessions": []})
         self.assertEqual(rate, 100.0)
         self.assertEqual(items, [])
+
+
+class BackupDiffTests(unittest.TestCase):
+    def test_diff_tracks_focus_todos_and_cards(self) -> None:
+        before = {
+            "subjects": [{"id": "s1"}],
+            "sessions": [{"status": "completed", "actualMinutes": 25}],
+            "todos": [{"isCompleted": False}],
+            "flashcards": [],
+        }
+        after = {
+            "subjects": [{"id": "s1"}, {"id": "s2"}],
+            "sessions": [
+                {"status": "completed", "actualMinutes": 25},
+                {"status": "completed", "actualMinutes": 45},
+            ],
+            "todos": [{"isCompleted": True}],
+            "flashcards": [{"id": "c1"}, {"id": "c2"}],
+        }
+        rep = bdiff.diff_backups(before, after)
+        self.assertEqual(rep.delta_subjects, 1)
+        self.assertEqual(rep.delta_completed_sessions, 1)
+        self.assertEqual(rep.delta_focus_minutes, 45)
+        self.assertEqual(rep.delta_completed_todos, 1)
+        self.assertEqual(rep.delta_flashcards, 2)
 
 
 if __name__ == "__main__":

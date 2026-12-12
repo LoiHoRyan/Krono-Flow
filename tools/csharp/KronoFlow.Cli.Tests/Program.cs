@@ -295,6 +295,35 @@ static void TestSubjectGoalProjector()
     AssertTrue(rows[1].RemainingMinutes == 0, "SQL must be complete");
 }
 
+static void TestBackupDiffService()
+{
+    var before = new BackupDocument
+    {
+        Subjects = [new SubjectDto { Id = "s1", Name = "DSA" }],
+        Sessions = [new SessionDto { Status = "completed", ActualMinutes = 25 }],
+        Todos = [new TodoDto { IsCompleted = false }],
+        Flashcards = [new FlashcardDto { Front = "Q1", Back = "A1" }],
+    };
+    var after = new BackupDocument
+    {
+        Subjects = [new SubjectDto { Id = "s1", Name = "DSA" }, new SubjectDto { Id = "s2", Name = "OS" }],
+        Sessions =
+        [
+            new SessionDto { Status = "completed", ActualMinutes = 25 },
+            new SessionDto { Status = "completed", ActualMinutes = 45 },
+            new SessionDto { Status = "aborted", ActualMinutes = 15 },
+        ],
+        Todos = [new TodoDto { IsCompleted = true }],
+        Flashcards = [new FlashcardDto { Front = "Q1", Back = "A1" }, new FlashcardDto { Front = "Q2", Back = "A2" }],
+        Notes = [new NoteDto { Title = "Summary", Content = "..." }],
+    };
+
+    var d = BackupDiffService.Compare(before, after);
+    AssertTrue(d.DeltaSubjects == 1 && d.DeltaCompletedSessions == 1, "Must track +1 subject and +1 completed session");
+    AssertTrue(d.DeltaFocusMinutes == 45 && d.DeltaCompletedTodos == 1, "Must track +45 focus min and +1 todo");
+    AssertTrue(d.DeltaFlashcards == 1 && d.DeltaNotes == 1, "Must track +1 flashcard and +1 note");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
@@ -307,6 +336,7 @@ TestMistakeNotebookAnalyzer();
 TestFlashcardAnkiExporter();
 TestWeeklyConsistencyAnalyzer();
 TestSubjectGoalProjector();
+TestBackupDiffService();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (12 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (13 suites).");
 Debug.Assert(true);
