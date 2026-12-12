@@ -229,6 +229,25 @@ static void TestMistakeNotebookAnalyzer()
     AssertTrue(rep.Hotspots.Count == 1 && rep.Hotspots[0].SubjectName == "Linear Algebra", "Top hotspot must be Linear Algebra");
 }
 
+static void TestFlashcardAnkiExporter()
+{
+    var doc = new BackupDocument
+    {
+        Flashcards =
+        [
+            new FlashcardDto { Front = "Line1\nLine2\tX", Back = "Answer", Mastery = 1 },
+            new FlashcardDto { Front = "Mastered Card", Back = "Done", Mastery = 5 },
+        ],
+    };
+
+    string allTsv = FlashcardAnkiExporter.ExportTsv(doc, weakOnly: false);
+    AssertTrue(allTsv.Contains("Line1<br>Line2 X\tAnswer\tkronoflow mastery-box-1", StringComparison.Ordinal), "Must sanitize newlines and tabs");
+    AssertTrue(allTsv.Contains("Mastered Card", StringComparison.Ordinal), "All mode must include mastered card");
+
+    string weakTsv = FlashcardAnkiExporter.ExportTsv(doc, weakOnly: true);
+    AssertTrue(!weakTsv.Contains("Mastered Card", StringComparison.Ordinal), "Weak-only mode must skip mastery > 2");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
@@ -238,6 +257,7 @@ TestExamPrepPlanner();
 TestExpenseBudgetAnalyzer();
 TestFocusTargetAuditor();
 TestMistakeNotebookAnalyzer();
+TestFlashcardAnkiExporter();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (9 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (10 suites).");
 Debug.Assert(true);

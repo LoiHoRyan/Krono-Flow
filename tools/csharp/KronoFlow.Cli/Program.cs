@@ -57,6 +57,7 @@ internal static class Program
             "budget" => HandleBudget(doc, args.Skip(2).ToArray()),
             "focus" => HandleFocus(doc),
             "mistakes" => HandleMistakes(doc),
+            "anki" => HandleAnki(doc, args.Skip(2).ToArray()),
             _ => UnknownCommand(command),
         };
     }
@@ -225,6 +226,23 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleAnki(BackupDocument doc, string[] extraArgs)
+    {
+        bool weakOnly = extraArgs.Contains("--due-only", StringComparer.OrdinalIgnoreCase);
+        string? outPath = extraArgs.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
+        string tsv = FlashcardAnkiExporter.ExportTsv(doc, weakOnly);
+        if (!string.IsNullOrWhiteSpace(outPath))
+        {
+            File.WriteAllText(outPath, tsv);
+            Console.WriteLine($"Exported Anki TSV deck to {outPath}");
+        }
+        else
+        {
+            Console.Write(tsv);
+        }
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -245,6 +263,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli budget <backup.json> [monthlyCapVnd]");
         Console.WriteLine("  KronoFlow.Cli focus <backup.json>");
         Console.WriteLine("  KronoFlow.Cli mistakes <backup.json>");
+        Console.WriteLine("  KronoFlow.Cli anki <backup.json> [deck.tsv] [--due-only]");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

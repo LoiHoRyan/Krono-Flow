@@ -15,6 +15,7 @@ import gpa_report_html as grh  # noqa: E402
 import exam_readiness as er  # noqa: E402
 import playlist_m3u as pm3u  # noqa: E402
 import workload_balancer as wb  # noqa: E402
+import note_flashcard_extractor as nfe  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -286,6 +287,27 @@ class WorkloadBalancerTests(unittest.TestCase):
         self.assertTrue(plan[0].overloaded)
         self.assertEqual(plan[0].planned_minutes, 120)
         self.assertEqual(sum(d.planned_minutes for d in plan), 210)
+
+
+class NoteFlashcardExtractorTests(unittest.TestCase):
+    def test_extracts_qa_bold_and_double_colon_deduped(self) -> None:
+        md = (
+            "- **ACID**: Atomicity, Consistency, Isolation, Durability\n"
+            "- **acid**: Duplicate lowercase ignored\n"
+            "LIFO :: Last In First Out\n"
+            "Q: What port is HTTPS?\n"
+            "A: 443\n"
+        )
+        cards = nfe.extract_cards_from_markdown(md, source="DB Notes")
+        self.assertEqual(len(cards), 3)
+        self.assertEqual(cards[0].front, "ACID")
+        self.assertEqual(cards[1].front, "LIFO")
+        self.assertEqual(cards[2].back, "443")
+
+    def test_render_anki_tsv_replaces_tabs(self) -> None:
+        cards = [nfe.ExtractedCard(front="A\tB", back="C\tD", source="OS Lab")]
+        tsv = nfe.render_anki_tsv(cards)
+        self.assertIn("A B\tC D\tkronoflow::os-lab", tsv)
 
 
 if __name__ == "__main__":

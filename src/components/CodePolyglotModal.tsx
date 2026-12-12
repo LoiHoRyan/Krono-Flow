@@ -48,13 +48,13 @@ const CLI_SUITE: {
       },
       {
         id: "py-exam",
-        name: "exam_readiness, playlist_m3u & workload_balancer",
-        desc: "Chấm điểm kỳ thi, xuất M3U8 hoặc cân bằng khối lượng ôn tập EDF theo tuần.",
-        cmd: "python tools/python/workload_balancer.py kronoflow-backup.json --days 7",
+        name: "exam_readiness, playlist_m3u, workload & notes2cards",
+        desc: "Chấm điểm kỳ thi, xuất M3U8, cân bằng EDF hoặc tách flashcard từ ghi chú Markdown.",
+        cmd: "python tools/python/note_flashcard_extractor.py kronoflow-backup.json -o anki.tsv",
       },
       {
         id: "py-tests",
-        name: "SM-2 & Unit Test Suite (17 tests)",
+        name: "SM-2 & Unit Test Suite (19 tests)",
         desc: "Chạy toàn bộ bộ kiểm thử Python chuẩn unittest và bộ mô phỏng SM-2.",
         cmd: "python -m unittest discover -s tools/python/tests -v",
       },
@@ -66,8 +66,8 @@ const CLI_SUITE: {
     tools: [
       {
         id: "cpp-build",
-        name: "Biên dịch & chạy toàn bộ CTest (14 suites)",
-        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2, streak_calc, budget_planner, playlist_shuffle, spaced_leitner cùng 7 bộ test C++20.",
+        name: "Biên dịch & chạy toàn bộ CTest (16 suites)",
+        desc: "Build kronoflow_scheduler, pomodoro_stats, flashcard_sm2, streak_calc, budget_planner, playlist_shuffle, spaced_leitner, pomodoro_coach cùng 8 bộ test C++20.",
         cmd: "cmake -S tools/cpp -B tools/cpp/build && cmake --build tools/cpp/build && ctest --test-dir tools/cpp/build --output-on-failure",
       },
       {
@@ -102,14 +102,14 @@ const CLI_SUITE: {
       },
       {
         id: "cs-report",
-        name: "KronoFlow.Cli report, plan, budget, focus & mistakes",
-        desc: "Xuất Markdown, chia quỹ ôn thi, phân tích chi tiêu tháng, giờ học môn hoặc sổ lỗi sai.",
-        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- mistakes kronoflow-backup.json",
+        name: "KronoFlow.Cli report, plan, budget, focus, mistakes & anki",
+        desc: "Xuất Markdown, chia quỹ ôn thi, phân tích chi tiêu, mục tiêu môn, lỗi sai hoặc xuất Anki TSV.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- anki kronoflow-backup.json deck.tsv --due-only",
       },
       {
         id: "cs-tests",
-        name: "KronoFlow.Cli.Tests (9 suites)",
-        desc: "Chạy toàn bộ 9 bộ kiểm thử GPA, lịch, .ics, Streak, Markdown, ExamPrep, ExpenseBudget, FocusTarget và MistakeNotebook.",
+        name: "KronoFlow.Cli.Tests (10 suites)",
+        desc: "Chạy toàn bộ 10 bộ kiểm thử GPA, lịch, .ics, Streak, Markdown, ExamPrep, ExpenseBudget, FocusTarget, MistakeNotebook và AnkiExporter.",
         cmd: "dotnet run --project tools/csharp/KronoFlow.Cli.Tests",
       },
     ],
