@@ -1867,6 +1867,10 @@ export function MediaPlayerWidget({
                   <button
                     type="button"
                     onClick={() => {
+                      if (savedLinks.length === 0) {
+                        kfNotify("Chưa có liên kết nhạc nào để xuất.", "info");
+                        return;
+                      }
                       const blob = new Blob([JSON.stringify(savedLinks, null, 2)], { type: "application/json" });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement("a");
@@ -1879,6 +1883,35 @@ export function MediaPlayerWidget({
                     className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-semibold hover:border-[var(--accent)]"
                   >
                     Xuất JSON
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (savedLinks.length === 0) {
+                        kfNotify("Chưa có liên kết nhạc nào để xuất M3U8.", "info");
+                        return;
+                      }
+                      const m3uLines = [
+                        "#EXTM3U",
+                        "#PLAYLIST:KronoFlow Study Focus",
+                        ...savedLinks.flatMap((it) => [
+                          `#EXTINF:-1,[${it.platform}] ${it.title.replace(/[\r\n]+/g, " ").trim()}`,
+                          ensureExternalUrl(it.url),
+                        ]),
+                      ];
+                      const blob = new Blob([m3uLines.join("\n") + "\n"], { type: "audio/x-mpegurl;charset=utf-8" });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = `kronoflow-focus-${getLocalDateIso()}.m3u8`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      kfNotify(`Đã xuất playlist ${savedLinks.length} bài chuẩn .m3u8 (mở bằng VLC/mpv)!`);
+                    }}
+                    title="Xuất danh sách phát chuẩn .m3u8 để mở bằng VLC hoặc mpv"
+                    className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-semibold hover:border-[var(--accent)]"
+                  >
+                    Xuất .m3u8
                   </button>
                   <label className="cursor-pointer rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-semibold hover:border-[var(--accent)]">
                     Nhập JSON
