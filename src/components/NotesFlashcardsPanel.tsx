@@ -151,9 +151,15 @@ export function NotesFlashcardsPanel({
   }, [subTab, tfSec]);
 
   const exportFlashcardsCsv = () => {
-    const rows = flashcards
-      .map((c) => `"${c.front.replaceAll('"', '""')}","${c.back.replaceAll('"', '""')}"`)
-      .join("\n");
+    if (flashcards.length === 0) {
+      kfNotify("Chưa có thẻ Flashcard nào để xuất CSV.", "info");
+      return;
+    }
+    const csvCell = (val: string) => {
+      const safe = /^[=+\-@\t\r]/.test(val) ? `'${val}` : val;
+      return `"${safe.replaceAll('"', '""')}"`;
+    };
+    const rows = flashcards.map((c) => `${csvCell(c.front)},${csvCell(c.back)}`).join("\n");
     const blob = new Blob(["\uFEFFFront,Back\n" + rows], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -161,6 +167,7 @@ export function NotesFlashcardsPanel({
     a.download = `kronoflow-flashcards-${getLocalDateIso()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    kfNotify(`Đã xuất ${flashcards.length} thẻ Flashcard ra CSV!`);
   };
   const [matchTiles, setMatchTiles] = useState<{ id: string; cardId: string; side: "front" | "back"; text: string }[]>([]);
   const [matchPicked, setMatchPicked] = useState<string | null>(null);
@@ -499,6 +506,78 @@ export function NotesFlashcardsPanel({
       kfNotify("Lỗi kết nối khi tạo đề cương ôn tập.", "warn");
     } finally {
       setGuideLoading(false);
+    }
+  };
+
+  const handleExtractNoteCards = async (note: NoteRecord) => {
+    const existingFronts = new Set(flashcards.map((c) => c.front.trim().toLowerCase()));
+    const extracted: { front: string; back: string }[] = [];
+    const seen = new Set<string>();
+    const addPair = (fRaw: string, bRaw: string) => {
+      const front = fRaw.replace(/\s+/g, " ").trim().slice(0, 400);
+      const back = bRaw.replace(/\s+/g, " ").trim().slice(0, 1000);
+      if (!front || !back) return;
+      const k = front.toLowerCase();
+      if (existingFronts.has(k) || seen.has(k)) return;
+      seen.add(k);
+      extracted.push({ front, back });
+    };
+
+    let pendingQ: string | null = null;
+    for (const rawLine of note.content.split(/\r?\n/)) {
+      const trimmed = rawLine.trim();
+      const qMatch = trimmed.match(/^(?:Q|Question|Hỏi)\s*:\s*(.+)$/i);
+      if (qMatch && qMatch[1]) {
+        pendingQ = qMatch[1];
+        continue;
+      }
+      const aMatch = trimmed.match(/^(?:A|Answer|Đáp án|Trả lời)\s*:\s*(.+)$/i);
+      if (aMatch && aMatch[1] && pendingQ) {
+        addPair(pendingQ, aMatch[1]);
+        pendingQ = null;
+        continue;
+      }
+      if (!trimmed) pendingQ = null;
+
+      const boldMatch = rawLine.match(/^\s*[-*]\s+\*\*(.+?)\*\*\s*[:\-]\s*(.+?)\s*$/);
+      if (boldMatch && boldMatch[1] && boldMatch[2]) {
+        addPair(boldMatch[1], boldMatch[2]);
+        continue;
+      }
+      const colonMatch = rawLine.match(/^\s*(?:[-*]\s+)?(.+?)\s*::\s*(.+?)\s*$/);
+      if (colonMatch && colonMatch[1] && colonMatch[2]) {
+        addPair(colonMatch[1], colonMatch[2]);
+      }
+    }
+
+    if (extracted.length === 0) {
+      kfNotify("Chưa thấy mẫu Q:/A:, **Thuật ngữ**: Định nghĩa hoặc A :: B mới trong ghi chú này.", "info");
+      return;
+    }
+
+    try {
+      let okCount = 0;
+      for (const pair of extracted.slice(0, 20)) {
+        const res = await fetch("/api/flashcards", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            front: pair.front,
+            back: pair.back,
+            subjectId: note.subjectId ?? null,
+          }),
+        });
+        if (res.ok) okCount += 1;
+      }
+      if (okCount > 0) {
+        playUiTick("check");
+        onRefresh();
+        kfNotify(`Đã tách và lưu ${okCount} Flashcard từ ghi chú!`);
+      } else {
+        kfNotify("Không thể lưu các thẻ vừa tách.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi tách Flashcard từ ghi chú.", "warn");
     }
   };
 
@@ -2873,6 +2952,14 @@ export function NotesFlashcardsPanel({
                   className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs"
                 >
                   → Flashcard
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExtractNoteCards(readingNote)}
+                  title="Tự động tách Q:/A:, **Term**: Def hoặc A :: B thành nhiều Flashcards"
+                  className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  Tách Q&amp;A
                 </button>
                 <button
                   type="button"
