@@ -32,8 +32,8 @@ export async function GET() {
     dates: logs.filter((l) => l.habitId === h.id).map((l) => l.logDate),
   }));
   return NextResponse.json({ data });
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }
 
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     .values({ userId: user.id, title: parsed.data.title, color: parsed.data.color })
     .returning();
   return NextResponse.json({ data: { ...created, dates: [] } }, { status: 201 });
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }

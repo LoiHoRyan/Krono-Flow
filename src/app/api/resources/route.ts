@@ -29,8 +29,8 @@ export async function GET() {
     .where(eq(resources.userId, user.id))
     .orderBy(desc(resources.createdAt));
   return NextResponse.json({ data: rows });
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }
 
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     })
     .returning();
   return NextResponse.json({ data: created }, { status: 201 });
-  } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Lỗi máy chủ nội bộ." }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ." }, { status: 500 });
   }
 }

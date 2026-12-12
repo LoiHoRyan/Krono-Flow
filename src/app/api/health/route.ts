@@ -21,14 +21,14 @@ export async function GET() {
       },
       { headers: NO_STORE_HEADERS }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
         status: "error",
         database: "disconnected",
         latencyMs: Date.now() - startedAt,
         timestamp: new Date().toISOString(),
-        message: error instanceof Error ? error.message : "Database error",
+        message: "Database connection failed",
       },
       { status: 500, headers: NO_STORE_HEADERS }
     );
