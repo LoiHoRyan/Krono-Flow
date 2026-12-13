@@ -20,6 +20,7 @@ import study_consistency as scons  # noqa: E402
 import pomodoro_goal_sim as pgs  # noqa: E402
 import backup_diff as bdiff  # noqa: E402
 import pomodoro_heatmatrix as phm  # noqa: E402
+import habit_streak_audit as hsa  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -417,6 +418,49 @@ class PomodoroHeatMatrixTests(unittest.TestCase):
         rep = phm.build_heatmatrix({"sessions": []})
         self.assertEqual(rep.total_minutes, 0)
         self.assertEqual(rep.peak_day, "None")
+
+
+class HabitStreakAuditTests(unittest.TestCase):
+    def test_streaks_adherence_and_weakest_habit(self) -> None:
+        payload = {
+            "habits": [
+                {
+                    "title": "Read 20 pages",
+                    "dates": [
+                        "2024-02-27",
+                        "2024-02-28",
+                        "2024-02-29",
+                        "2024-03-01",
+                        "2024-03-01",
+                        "bad-date",
+                    ],
+                },
+                {
+                    "title": "Morning workout",
+                    "dates": ["2024-02-10", "2024-02-28", "2024-02-29"],
+                },
+            ]
+        }
+        rep = hsa.audit_habits(payload, today=date(2024, 3, 1))
+        self.assertEqual(rep.total_habits, 2)
+        self.assertEqual(rep.habits[0].current_streak, 4)
+        self.assertEqual(rep.habits[0].longest_streak, 4)
+        self.assertEqual(rep.habits[0].total_checkins, 4)
+        self.assertEqual(rep.habits[0].adherence_7d_pct, 57.1)
+        self.assertEqual(rep.habits[0].adherence_30d_pct, 13.3)
+        # Grace day: logged through yesterday (2024-02-29) keeps 2-day streak alive
+        self.assertEqual(rep.habits[1].current_streak, 2)
+        self.assertEqual(rep.habits[1].longest_streak, 2)
+        self.assertEqual(rep.habits[1].adherence_7d_pct, 28.6)
+        self.assertEqual(rep.weakest_habit, "Morning workout")
+        self.assertGreater(rep.overall_score, 0.0)
+
+    def test_empty_habits_audit(self) -> None:
+        rep = hsa.audit_habits({"habits": []}, today=date(2026, 12, 10))
+        self.assertEqual(rep.total_habits, 0)
+        self.assertEqual(rep.overall_score, 0.0)
+        self.assertIsNone(rep.weakest_habit)
+        self.assertEqual(rep.habits, [])
 
 
 if __name__ == "__main__":
