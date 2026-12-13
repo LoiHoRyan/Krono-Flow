@@ -1,6 +1,7 @@
 "use client";
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { getLocalDateIso } from "@/lib/utils";
 
@@ -42,14 +43,7 @@ export function StudyWhiteboardModal({
     setHistoryLen(0);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 

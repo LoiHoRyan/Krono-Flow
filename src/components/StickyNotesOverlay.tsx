@@ -1,6 +1,7 @@
 "use client";
 
 import { safeSetItem } from "@/lib/utils";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { useEffect, useRef, useState } from "react";
 import { Copy, GripHorizontal, Palette, Plus, RotateCcw, StickyNote, Trash2, X } from "lucide-react";
@@ -34,6 +35,8 @@ export function StickyNotesOverlay({
   const [dragging, setDragging] = useState(false);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const dragOff = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
+
+  useEscapeKey(open, onClose);
 
   useEffect(() => {
     try {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, Maximize2, Minimize2, Sun, X } from "lucide-react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 const STANDBY_QUOTES = [
   "Tập trung sâu 1 giờ hơn 4 giờ học bị phân tâm.",
@@ -73,14 +74,7 @@ export function StandbyClockModal({
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
