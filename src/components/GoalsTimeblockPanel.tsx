@@ -94,14 +94,26 @@ export function GoalsTimeblockPanel({
   const [planTime, setPlanTime] = useState("19:30");
   const [planTopics, setPlanTopics] = useState("");
   const [generatingPlan, setGeneratingPlan] = useState(false);
+  const [addingBlock, setAddingBlock] = useState(false);
+  const [addingGoal, setAddingGoal] = useState(false);
+  const [togglingBlockId, setTogglingBlockId] = useState<string | null>(null);
+  const [steppingGoalId, setSteppingGoalId] = useState<string | null>(null);
 
   const handleGeneratePlan = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (generatingPlan) return;
     const topics = planTopics
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
-    if (!planExamDate || topics.length === 0) return;
+    if (!planExamDate) {
+      kfNotify("Vui lòng chọn ngày thi trước khi rải lịch.", "warn");
+      return;
+    }
+    if (topics.length === 0) {
+      kfNotify("Vui lòng nhập ít nhất 1 chương hoặc chủ đề cần ôn.", "warn");
+      return;
+    }
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const [ey, em, ed] = planExamDate.split("-").map(Number);
@@ -142,7 +154,11 @@ export function GoalsTimeblockPanel({
       }
       if (createdCount > 0) {
         setPlanTopics("");
-        onNotify(`Đã tự động rải ${createdCount} buổi ôn thi vào Lịch!`);
+        if (createdCount < topics.length) {
+          kfNotify(`Đã rải ${createdCount}/${topics.length} buổi ôn thi (một số buổi không lưu được).`, "warn");
+        } else {
+          onNotify(`Đã tự động rải ${createdCount} buổi ôn thi vào Lịch!`);
+        }
         onRefresh();
       } else {
         kfNotify("Không thể tạo kế hoạch ôn thi lúc này.", "warn");
@@ -154,13 +170,36 @@ export function GoalsTimeblockPanel({
     }
   };
 
+  const dayBlocks = timeBlocks
+    .filter((b) => b.blockDate === selectedDate)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
   const handleAddBlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!blockTitle.trim()) return;
+    if (addingBlock) return;
+    const cleanTitle = blockTitle.trim();
+    if (!cleanTitle) {
+      kfNotify("Vui lòng nhập nội dung khung giờ.", "warn");
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(selectedDate)) {
+      kfNotify("Ngày chọn không hợp lệ.", "warn");
+      return;
+    }
     if (endTime <= startTime) {
       kfNotify("Giờ kết thúc phải sau giờ bắt đầu.", "warn");
       return;
     }
+    const overlap = dayBlocks.find((b) => !(endTime <= b.startTime || startTime >= b.endTime));
+    if (
+      overlap &&
+      !(await kfConfirm(
+        `Khung ${startTime}–${endTime} bị trùng với "${overlap.title}" (${overlap.startTime}–${overlap.endTime}). Bạn vẫn muốn thêm?`
+      ))
+    ) {
+      return;
+    }
+    setAddingBlock(true);
     try {
       const res = await fetch("/api/timeblocks", {
         method: "POST",
@@ -169,7 +208,7 @@ export function GoalsTimeblockPanel({
           blockDate: selectedDate,
           startTime,
           endTime,
-          title: blockTitle.trim(),
+          title: cleanTitle,
         }),
       });
       if (res.ok) {
@@ -177,14 +216,19 @@ export function GoalsTimeblockPanel({
         onNotify(lang === "vi" ? "Đã thêm khung giờ tập trung!" : "Time block added!");
         onRefresh();
       } else {
-        kfNotify("Không thể thêm khung giờ lúc này.", "warn");
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể thêm khung giờ lúc này.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi thêm khung giờ.", "warn");
+    } finally {
+      setAddingBlock(false);
     }
   };
 
   const toggleBlock = async (b: TimeBlockRecord) => {
+    if (togglingBlockId === b.id) return;
+    setTogglingBlockId(b.id);
     try {
       const res = await fetch(`/api/timeblocks/${b.id}`, {
         method: "PATCH",
@@ -198,6 +242,8 @@ export function GoalsTimeblockPanel({
       onRefresh();
     } catch {
       kfNotify("Lỗi kết nối khi cập nhật khung giờ.", "warn");
+    } finally {
+      setTogglingBlockId(null);
     }
   };
 
@@ -218,14 +264,25 @@ export function GoalsTimeblockPanel({
 
   const handleAddGoal = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!goalTitle.trim()) return;
+    if (addingGoal) return;
+    const cleanTitle = goalTitle.trim();
+    if (!cleanTitle) {
+      kfNotify("Vui lòng nhập tên mục tiêu.", "warn");
+      return;
+    }
+    const safeTarget = Math.round(Number(goalTarget));
+    if (!Number.isFinite(safeTarget) || safeTarget < 1) {
+      kfNotify("Giá trị mục tiêu phải từ 1 trở lên.", "warn");
+      return;
+    }
+    setAddingGoal(true);
     try {
       const res = await fetch("/api/goals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: goalTitle.trim(),
-          targetValue: Math.max(1, Math.round(goalTarget) || 100),
+          title: cleanTitle,
+          targetValue: safeTarget,
           unit: goalUnit.trim() || "%",
           deadline: goalDeadline || null,
         }),
@@ -236,15 +293,21 @@ export function GoalsTimeblockPanel({
         onNotify(lang === "vi" ? "Đã tạo mục tiêu mới!" : "Goal created!");
         onRefresh();
       } else {
-        kfNotify("Không thể tạo mục tiêu lúc này.", "warn");
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể tạo mục tiêu lúc này.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi tạo mục tiêu.", "warn");
+    } finally {
+      setAddingGoal(false);
     }
   };
 
   const stepGoal = async (g: GoalRecord, delta: number) => {
+    if (steppingGoalId === g.id) return;
     const nextVal = Math.max(0, Math.min(g.targetValue, g.currentValue + delta));
+    if (nextVal === g.currentValue) return;
+    setSteppingGoalId(g.id);
     try {
       const res = await fetch(`/api/goals/${g.id}`, {
         method: "PATCH",
@@ -258,6 +321,8 @@ export function GoalsTimeblockPanel({
       onRefresh();
     } catch {
       kfNotify("Lỗi kết nối khi cập nhật mục tiêu.", "warn");
+    } finally {
+      setSteppingGoalId(null);
     }
   };
 
@@ -276,7 +341,11 @@ export function GoalsTimeblockPanel({
     }
   };
 
-  const dayBlocks = timeBlocks.filter((b) => b.blockDate === selectedDate);
+  const doneBlockCount = dayBlocks.filter((b) => b.isDone).length;
+  const earlyBlocks = dayBlocks.filter((b) => {
+    const h = Number(b.startTime.slice(0, 2));
+    return Number.isFinite(h) && h < 6;
+  });
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
@@ -327,6 +396,11 @@ export function GoalsTimeblockPanel({
             <h3 className="text-base font-medium text-[var(--text-primary)]">
               {lang === "vi" ? "Chặn khung giờ trong ngày (Time Blocking)" : "Daily Time Blocking"}
             </h3>
+            {dayBlocks.length > 0 && (
+              <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
+                {doneBlockCount}/{dayBlocks.length}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-1.5">
             <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px]">
@@ -397,15 +471,59 @@ export function GoalsTimeblockPanel({
           />
           <button
             type="submit"
-            className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium"
+            disabled={addingBlock}
+            className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
-            {lang === "vi" ? "Thêm" : "Add"}
+            {addingBlock ? "Đang thêm..." : lang === "vi" ? "Thêm" : "Add"}
           </button>
         </form>
 
         {tbView === "grid" ? (
           <div className="mt-4 max-h-[380px] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2">
+            {earlyBlocks.length > 0 && (
+              <div className="relative flex min-h-[38px] items-start gap-2.5 border-b border-[var(--border-subtle)]/60 py-1.5">
+                <span className="w-11 shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
+                  00–05h
+                </span>
+                <div className="flex flex-1 flex-wrap gap-1.5">
+                  {earlyBlocks.map((b) => (
+                    <div
+                      key={b.id}
+                      className="flex flex-1 min-w-[160px] items-center justify-between gap-2 rounded-lg border-l-4 px-2.5 py-1.5 text-xs shadow-xs"
+                      style={{
+                        borderLeftColor: b.color || "var(--accent)",
+                        backgroundColor: "var(--bg-surface)",
+                      }}
+                    >
+                      <button
+                        type="button"
+                        disabled={togglingBlockId === b.id}
+                        onClick={() => toggleBlock(b)}
+                        className={cn(
+                          "truncate text-left font-medium",
+                          b.isDone
+                            ? "line-through text-[var(--text-muted)]"
+                            : "text-[var(--text-primary)]"
+                        )}
+                      >
+                        <span className="mr-1.5 font-mono text-[10px] text-[var(--accent)]">
+                          {b.startTime}–{b.endTime}
+                        </span>
+                        {b.title}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteBlock(b.id)}
+                        className="text-[var(--text-muted)] hover:text-rose-500"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             {Array.from({ length: 18 }, (_, i) => i + 6).map((hr) => {
               const hrStr = String(hr).padStart(2, "0");
               const slotBlocks = dayBlocks.filter((b) => b.startTime.startsWith(hrStr + ":"));
@@ -552,12 +670,20 @@ export function GoalsTimeblockPanel({
             className="w-16 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-primary)]"
             placeholder="Đơn vị"
           />
+          <input
+            type="date"
+            value={goalDeadline}
+            onChange={(e) => setGoalDeadline(e.target.value)}
+            title="Hạn hoàn thành (tùy chọn)"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-secondary)]"
+          />
           <button
             type="submit"
-            className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium"
+            disabled={addingGoal}
+            className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
-            {lang === "vi" ? "Tạo" : "Create"}
+            {addingGoal ? "Đang tạo..." : lang === "vi" ? "Tạo" : "Create"}
           </button>
         </form>
 
@@ -617,21 +743,38 @@ export function GoalsTimeblockPanel({
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="mt-2.5 flex gap-1.5">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    {pct >= 100 && (
+                      <span className="rounded-lg bg-emerald-500/15 px-2 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        Hoàn thành ✓
+                      </span>
+                    )}
                     <button
                       type="button"
+                      disabled={steppingGoalId === g.id || g.currentValue >= g.targetValue}
                       onClick={() => stepGoal(g, 1)}
-                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] hover:border-[var(--accent)]"
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-40"
                     >
                       +1 {g.unit}
                     </button>
                     {step > 1 && (
                       <button
                         type="button"
+                        disabled={steppingGoalId === g.id || g.currentValue >= g.targetValue}
                         onClick={() => stepGoal(g, step)}
-                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--accent)] hover:border-[var(--accent)]"
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--accent)] hover:border-[var(--accent)] disabled:opacity-40"
                       >
                         +{step} {g.unit}
+                      </button>
+                    )}
+                    {g.currentValue > 0 && (
+                      <button
+                        type="button"
+                        disabled={steppingGoalId === g.id}
+                        onClick={() => stepGoal(g, -1)}
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-40"
+                      >
+                        -1
                       </button>
                     )}
                   </div>

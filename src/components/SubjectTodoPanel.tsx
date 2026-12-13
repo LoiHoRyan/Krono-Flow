@@ -57,6 +57,11 @@ const PRIORITY_BADGE: Record<TodoItem["priority"], string> = {
   low: "bg-zinc-500/10 text-[var(--text-muted)] border-[var(--border-subtle)]",
 };
 
+function escapeCsvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
 export function SubjectTodoPanel({
   subjects,
   todos,
@@ -88,6 +93,11 @@ export function SubjectTodoPanel({
   const [newSubText, setNewSubText] = useState("");
   const [selectedTodoIds, setSelectedTodoIds] = useState<string[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [addingSubject, setAddingSubject] = useState(false);
+  const [addingTodo, setAddingTodo] = useState(false);
+  const [rollingOver, setRollingOver] = useState(false);
+  const [clearingDone, setClearingDone] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [todoLinks, setTodoLinks] = useState<Record<string, string>>({});
   const [groupBySub, setGroupBySub] = useState(false);
 
@@ -112,18 +122,32 @@ export function SubjectTodoPanel({
   };
 
   const duplicateTodo = async (todo: TodoItem) => {
-    await fetch("/api/todos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: `${todo.title} (bản sao)`,
-        priority: todo.priority,
-        subjectId: todo.subjectId ?? undefined,
-        dueDate: todo.dueDate ?? undefined,
-      }),
-    });
-    playUiTick("flip");
-    onRefresh();
+    if (duplicatingId === todo.id) return;
+    setDuplicatingId(todo.id);
+    try {
+      const res = await fetch("/api/todos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: `${todo.title} (bản sao)`,
+          priority: todo.priority,
+          subjectId: todo.subjectId ?? undefined,
+          dueDate: todo.dueDate ?? undefined,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể nhân bản công việc lúc này.", "warn");
+        return;
+      }
+      playUiTick("flip");
+      kfNotify("Đã nhân bản công việc.");
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi nhân bản công việc.", "warn");
+    } finally {
+      setDuplicatingId(null);
+    }
   };
 
   const toggleSelectTodo = (id: string) => {
@@ -132,30 +156,61 @@ export function SubjectTodoPanel({
     );
   };
 
+  const activeSelectedIds = selectedTodoIds.filter((id) => todos.some((t) => t.id === id));
+
   const runBulkTodos = async (action: "done" | "tomorrow" | "delete") => {
-    if (selectedTodoIds.length === 0) return;
+    if (activeSelectedIds.length === 0 || bulkBusy) return;
+    if (
+      action === "delete" &&
+      !(await kfConfirm(`Bạn có chắc muốn xóa ${activeSelectedIds.length} công việc đã chọn không?`))
+    ) {
+      return;
+    }
     setBulkBusy(true);
     try {
-      const tomorrowIso = getLocalDateIso(new Date(Date.now() + 86400000));
-      await Promise.all(
-        selectedTodoIds.map((id) => {
-          if (action === "delete") return fetch(`/api/todos/${id}`, { method: "DELETE" });
-          if (action === "done")
-            return fetch(`/api/todos/${id}`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ status: "done", isCompleted: true }),
-            });
-          return fetch(`/api/todos/${id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ dueDate: tomorrowIso }),
-          });
+      const tomorrowIso = `${getLocalDateIso(new Date(Date.now() + 86400000))}T12:00:00.000Z`;
+      const results = await Promise.all(
+        activeSelectedIds.map(async (id) => {
+          try {
+            const res =
+              action === "delete"
+                ? await fetch(`/api/todos/${id}`, { method: "DELETE" })
+                : action === "done"
+                ? await fetch(`/api/todos/${id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: "done", isCompleted: true }),
+                  })
+                : await fetch(`/api/todos/${id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dueDate: tomorrowIso }),
+                  });
+            return res.ok;
+          } catch {
+            return false;
+          }
         })
       );
-      setSelectedTodoIds([]);
-      playUiTick("check");
-      onRefresh();
+      const okCount = results.filter(Boolean).length;
+      const failCount = results.length - okCount;
+      if (okCount > 0) {
+        setSelectedTodoIds([]);
+        playUiTick("check");
+        kfNotify(
+          failCount > 0
+            ? `Đã cập nhật ${okCount}/${results.length} công việc (${failCount} việc lỗi).`
+            : action === "delete"
+            ? `Đã xóa ${okCount} công việc.`
+            : action === "done"
+            ? `Đã đánh dấu hoàn thành ${okCount} công việc.`
+            : `Đã dời ${okCount} công việc sang ngày mai.`,
+          failCount > 0 ? "warn" : "success"
+        );
+        onRefresh();
+      } else {
+        kfNotify("Không thể thực hiện thao tác hàng loạt lúc này.", "warn");
+      }
     } finally {
       setBulkBusy(false);
     }
@@ -351,21 +406,29 @@ export function SubjectTodoPanel({
 
   const handleAddSubject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!subjectName.trim()) return;
-    const dupSub = subjects.find((s) => normalizeVi(s.name) === normalizeVi(subjectName.trim()));
+    if (addingSubject) return;
+    const cleanName = subjectName.trim();
+    if (!cleanName) {
+      kfNotify("Vui lòng nhập tên môn học.", "warn");
+      return;
+    }
+    const safeHours = Math.max(1, Math.min(500, Math.round(Number(targetHours) || 20)));
+    const dupSub = subjects.find((s) => normalizeVi(s.name) === normalizeVi(cleanName));
     if (dupSub && !(await kfConfirm(`Môn "${dupSub.name}" đã tồn tại. Bạn vẫn muốn tạo thêm?`))) return;
+    setAddingSubject(true);
     try {
       const res = await fetch("/api/subjects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: subjectName.trim(),
+          name: cleanName,
           color: subjectColor,
-          targetHours,
+          targetHours: safeHours,
         }),
       });
       if (res.ok) {
         setSubjectName("");
+        setTargetHours(safeHours);
         kfNotify("Đã thêm môn học mới.");
         onRefresh();
       } else {
@@ -374,6 +437,8 @@ export function SubjectTodoPanel({
       }
     } catch {
       kfNotify("Lỗi kết nối khi thêm môn học.", "warn");
+    } finally {
+      setAddingSubject(false);
     }
   };
 
@@ -383,21 +448,34 @@ export function SubjectTodoPanel({
     const relSess = sessions.filter((s) => s.subjectId === id).length;
     const msg = `Xóa môn "${sub?.name ?? ""}"? Hiện có ${relTodos} công việc và ${relSess} phiên học gắn với môn này.`;
     if (!(await kfConfirm(msg))) return;
-    const res = await fetch(`/api/subjects/${id}`, { method: "DELETE" });
-    if (res.ok) kfNotify("Đã xóa môn học.");
-    else kfNotify("Không thể xóa môn học lúc này.", "warn");
-    onRefresh();
+    try {
+      const res = await fetch(`/api/subjects/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa môn học.");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa môn học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa môn học.", "warn");
+    }
   };
 
   const handleAddTodo = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!todoTitle.trim()) return;
+    if (addingTodo) return;
+    const cleanTitle = todoTitle.trim();
+    if (!cleanTitle) {
+      kfNotify("Vui lòng nhập tên công việc.", "warn");
+      return;
+    }
+    setAddingTodo(true);
     try {
       const res = await fetch("/api/todos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: todoTitle.trim(),
+          title: cleanTitle,
           subjectId: todoSubjectId || null,
           priority,
           dueDate: todoDue ? `${todoDue}T12:00:00.000Z` : null,
@@ -413,6 +491,8 @@ export function SubjectTodoPanel({
       }
     } catch {
       kfNotify("Lỗi kết nối khi thêm công việc.", "warn");
+    } finally {
+      setAddingTodo(false);
     }
   };
 
@@ -479,33 +559,39 @@ export function SubjectTodoPanel({
   );
 
   const rolloverOverdue = async () => {
+    if (rollingOver || overdueTodos.length === 0) return;
+    setRollingOver(true);
     const todayIso = `${nowIso}T12:00:00.000Z`;
     let moved = 0;
     let failed = 0;
-    for (const t of overdueTodos) {
-      try {
-        const res = await fetch(`/api/todos/${t.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dueDate: todayIso }),
-        });
-        if (res.ok) moved += 1;
-        else failed += 1;
-      } catch {
-        failed += 1;
+    try {
+      for (const t of overdueTodos) {
+        try {
+          const res = await fetch(`/api/todos/${t.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dueDate: todayIso }),
+          });
+          if (res.ok) moved += 1;
+          else failed += 1;
+        } catch {
+          failed += 1;
+        }
       }
+      if (moved > 0) {
+        kfNotify(
+          failed > 0
+            ? `Đã dời ${moved} việc sang hôm nay (${failed} việc lỗi).`
+            : `Đã dời ${moved} việc quá hạn sang hôm nay!`,
+          failed > 0 ? "warn" : "success"
+        );
+      } else if (failed > 0) {
+        kfNotify("Không thể dời việc quá hạn do lỗi kết nối.", "warn");
+      }
+      onRefresh();
+    } finally {
+      setRollingOver(false);
     }
-    if (moved > 0) {
-      kfNotify(
-        failed > 0
-          ? `Đã dời ${moved} việc sang hôm nay (${failed} việc lỗi).`
-          : `Đã dời ${moved} việc quá hạn sang hôm nay!`,
-        failed > 0 ? "warn" : "success"
-      );
-    } else if (failed > 0) {
-      kfNotify("Không thể dời việc quá hạn do lỗi kết nối.", "warn");
-    }
-    onRefresh();
   };
 
   const deleteTodo = async (id: string) => {
@@ -516,21 +602,30 @@ export function SubjectTodoPanel({
         kfNotify("Không thể xóa công việc lúc này.", "warn");
         return;
       }
+      setSelectedTodoIds((prev) => prev.filter((x) => x !== id));
       kfNotify("Đã xóa công việc.");
       onRefresh();
       if (target && onUndoableDelete) {
         onUndoableDelete(`Đã xóa việc "${target.title}"`, async () => {
-          await fetch("/api/todos", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              title: target.title,
-              priority: target.priority,
-              subjectId: target.subjectId ?? undefined,
-              dueDate: target.dueDate ?? undefined,
-            }),
-          });
-          onRefresh();
+          try {
+            const undoRes = await fetch("/api/todos", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                title: target.title,
+                priority: target.priority,
+                subjectId: target.subjectId ?? undefined,
+                dueDate: target.dueDate ?? undefined,
+              }),
+            });
+            if (!undoRes.ok) {
+              kfNotify("Không thể hoàn tác việc vừa xóa.", "warn");
+              return;
+            }
+            onRefresh();
+          } catch {
+            kfNotify("Lỗi kết nối khi hoàn tác công việc.", "warn");
+          }
         });
       }
     } catch {
@@ -648,10 +743,11 @@ export function SubjectTodoPanel({
                 <span className="text-[11px] text-[var(--text-muted)]">giờ</span>
                 <button
                   type="submit"
-                  className="btn-primary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium"
+                  disabled={addingSubject}
+                  className="btn-primary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Thêm
+                  {addingSubject ? "Đang lưu..." : "Thêm"}
                 </button>
               </div>
             </div>
@@ -676,7 +772,7 @@ export function SubjectTodoPanel({
                 .filter((s) => s.status === "completed" && s.subjectId === sub.id)
                 .reduce((acc, s) => acc + s.actualMinutes, 0);
               const loggedHours = +(loggedMins / 60).toFixed(1);
-              const pct = Math.min(100, Math.round((loggedHours / sub.targetHours) * 100));
+              const pct = Math.min(100, Math.round((loggedHours / Math.max(1, sub.targetHours)) * 100));
               const lastSubSess = sessions.find((s) => s.status === "completed" && s.subjectId === sub.id);
               const neglected =
                 !lastSubSess ||
@@ -752,9 +848,26 @@ export function SubjectTodoPanel({
 
         <section className="glass-card card-lift rounded-2xl p-6 lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-              Quản lý công việc ({todos.length})
-            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                Quản lý công việc ({todos.length})
+              </h3>
+              <span className="rounded-full bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                Chưa xong: {activeTodos.length}
+              </span>
+              {overdueTodos.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView("list");
+                    setFilter("overdue");
+                  }}
+                  className="rounded-full bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-600 hover:bg-rose-500/25 dark:text-rose-400"
+                >
+                  Quá hạn: {overdueTodos.length}
+                </button>
+              )}
+            </div>
 
             <div className="inline-flex rounded-lg bg-[var(--bg-elevated)] p-1 text-xs">
               <button
@@ -836,10 +949,11 @@ export function SubjectTodoPanel({
             </select>
             <button
               type="submit"
-              className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium"
+              disabled={addingTodo}
+              className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
-              Thêm
+              {addingTodo ? "Đang thêm..." : "Thêm"}
             </button>
           </form>
 
@@ -852,10 +966,11 @@ export function SubjectTodoPanel({
                   </span>
                   <button
                     type="button"
+                    disabled={rollingOver}
                     onClick={rolloverOverdue}
-                    className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-medium text-white"
+                    className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-medium text-white disabled:opacity-50"
                   >
-                    Dời hết về hôm nay
+                    {rollingOver ? "Đang dời..." : "Dời hết về hôm nay"}
                   </button>
                 </div>
               )}
@@ -944,15 +1059,43 @@ export function SubjectTodoPanel({
                 {todos.some((t) => t.isCompleted) && (
                   <button
                     type="button"
+                    disabled={clearingDone}
                     onClick={async () => {
+                      if (clearingDone) return;
                       const doneList = todos.filter((t) => t.isCompleted);
                       if (!(await kfConfirm(`Dọn sạch ${doneList.length} công việc đã hoàn thành?`))) return;
-                      await Promise.all(doneList.map((d) => fetch(`/api/todos/${d.id}`, { method: "DELETE" })));
-                      onRefresh();
+                      setClearingDone(true);
+                      try {
+                        const results = await Promise.all(
+                          doneList.map(async (d) => {
+                            try {
+                              const res = await fetch(`/api/todos/${d.id}`, { method: "DELETE" });
+                              return res.ok;
+                            } catch {
+                              return false;
+                            }
+                          })
+                        );
+                        const removed = results.filter(Boolean).length;
+                        const failed = results.length - removed;
+                        if (removed > 0) {
+                          kfNotify(
+                            failed > 0
+                              ? `Đã dọn ${removed}/${results.length} việc xong (${failed} việc lỗi).`
+                              : `Đã dọn sạch ${removed} công việc hoàn thành.`,
+                            failed > 0 ? "warn" : "success"
+                          );
+                          onRefresh();
+                        } else {
+                          kfNotify("Không thể dọn các việc đã xong lúc này.", "warn");
+                        }
+                      } finally {
+                        setClearingDone(false);
+                      }
                     }}
-                    className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-600 dark:text-rose-400"
+                    className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-600 disabled:opacity-50 dark:text-rose-400"
                   >
-                    Dọn việc đã xong
+                    {clearingDone ? "Đang dọn..." : "Dọn việc đã xong"}
                   </button>
                 )}
                 <button
@@ -1011,7 +1154,7 @@ export function SubjectTodoPanel({
                       const rows = todos
                         .map((t) => {
                           const sName = t.subjectId ? (subjectMap.get(t.subjectId)?.name ?? "") : "";
-                          return `"${t.title.replaceAll('"', '""')}","${sName.replaceAll('"', '""')}","${t.priority}","${t.dueDate?.slice(0, 10) ?? ""}","${t.isCompleted ? "Xong" : "Chua xong"}"`;
+                          return `${escapeCsvCell(t.title)},${escapeCsvCell(sName)},${escapeCsvCell(t.priority)},${escapeCsvCell(t.dueDate?.slice(0, 10) ?? "")},${escapeCsvCell(t.isCompleted ? "Xong" : "Chua xong")}`;
                         })
                         .join("\n");
                       const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
@@ -1040,10 +1183,10 @@ export function SubjectTodoPanel({
                 </div>
               </div>
 
-              {selectedTodoIds.length > 0 && (
+              {activeSelectedIds.length > 0 && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-2 text-xs">
                   <span className="font-semibold text-[var(--accent)]">
-                    Đang chọn {selectedTodoIds.length} việc
+                    Đang chọn {activeSelectedIds.length} việc
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     <button
@@ -1081,6 +1224,29 @@ export function SubjectTodoPanel({
                 </div>
               )}
               <ul className="zebra-list mt-3 space-y-2">
+                {filteredTodos.length === 0 && (
+                  <li className="rounded-xl border border-dashed border-[var(--border-subtle)] p-5 text-center text-xs text-[var(--text-muted)]">
+                    <span>
+                      {todos.length === 0
+                        ? "Chưa có công việc nào. Thêm đầu việc đầu tiên ở ô phía trên!"
+                        : "Không có công việc nào khớp bộ lọc hiện tại."}
+                    </span>
+                    {todos.length > 0 && (filter !== "all" || prioFilter !== "all" || hideCompleted || todoQuery.trim()) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFilter("all");
+                          setPrioFilter("all");
+                          setHideCompleted(false);
+                          setTodoQuery("");
+                        }}
+                        className="ml-2 font-medium text-[var(--accent)] hover:underline"
+                      >
+                        Xóa bộ lọc
+                      </button>
+                    )}
+                  </li>
+                )}
                 {filteredTodos.map((todo) => {
                   const sub = todo.subjectId ? subjectMap.get(todo.subjectId) : undefined;
                   return (
@@ -1142,6 +1308,14 @@ export function SubjectTodoPanel({
                               type="text"
                               value={editTodoTitle}
                               onChange={(e) => setEditTodoTitle(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  void saveTodoEdit(todo.id);
+                                } else if (e.key === "Escape") {
+                                  setEditingTodoId(null);
+                                }
+                              }}
                               className="w-32 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-xs"
                             />
                             <button
@@ -1150,6 +1324,13 @@ export function SubjectTodoPanel({
                               className="rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] text-white"
                             >
                               Lưu
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingTodoId(null)}
+                              className="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]"
+                            >
+                              Hủy
                             </button>
                           </div>
                         ) : (
@@ -1244,9 +1425,10 @@ export function SubjectTodoPanel({
                         )}
                         <button
                           type="button"
+                          disabled={duplicatingId === todo.id}
                           onClick={() => duplicateTodo(todo)}
                           title="Nhân bản công việc này"
-                          className="text-[var(--text-muted)] hover:text-[var(--accent)]"
+                          className="text-[var(--text-muted)] hover:text-[var(--accent)] disabled:opacity-40"
                         >
                           <Copy className="h-3.5 w-3.5" />
                         </button>
