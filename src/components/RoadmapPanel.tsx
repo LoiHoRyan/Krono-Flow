@@ -36,6 +36,9 @@ export function RoadmapPanel({
   const [wideMode, setWideMode] = useState(false);
   const [catFilter, setCatFilter] = useState("Tất cả");
   const [submitting, setSubmitting] = useState(false);
+  const [importingJson, setImportingJson] = useState(false);
+  const [updatingItemId, setUpdatingItemId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +68,8 @@ export function RoadmapPanel({
         kfNotify("Đã tạo lộ trình mới!");
         onRefresh();
       } else {
-        kfNotify("Không thể tạo lộ trình lúc này.", "warn");
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể tạo lộ trình lúc này.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi tạo lộ trình.", "warn");
@@ -87,7 +91,8 @@ export function RoadmapPanel({
         kfNotify(`Đã nạp mẫu "${tpl.title}"!`);
         onRefresh();
       } else {
-        kfNotify("Không thể nạp mẫu lộ trình.", "warn");
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể nạp mẫu lộ trình.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi nạp mẫu.", "warn");
@@ -97,7 +102,8 @@ export function RoadmapPanel({
   };
 
   const cycleItemStatus = async (item: RoadmapItemRecord) => {
-    playUiTick("check");
+    if (updatingItemId === item.id) return;
+    setUpdatingItemId(item.id);
     const order: RoadmapItemRecord["status"][] = ["todo", "in_progress", "done"];
     const next = order[(order.indexOf(item.status) + 1) % order.length] ?? "todo";
     try {
@@ -106,25 +112,37 @@ export function RoadmapPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: next }),
       });
-      if (!res.ok) kfNotify("Không thể cập nhật trạng thái bước học.", "warn");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể cập nhật trạng thái bước học.", "warn");
+        return;
+      }
+      playUiTick("check");
       onRefresh();
     } catch {
       kfNotify("Lỗi kết nối khi cập nhật lộ trình.", "warn");
+    } finally {
+      setUpdatingItemId(null);
     }
   };
 
   const handleDeleteRoadmap = async (id: string, rmTitle: string) => {
+    if (deletingId === id) return;
     if (!(await kfConfirm(`Bạn có chắc muốn xóa lộ trình "${rmTitle}" không?`))) return;
+    setDeletingId(id);
     try {
       const res = await fetch(`/api/roadmaps/${id}`, { method: "DELETE" });
       if (res.ok) {
         kfNotify(`Đã xóa lộ trình "${rmTitle}".`);
         onRefresh();
       } else {
-        kfNotify("Không thể xóa lộ trình.", "warn");
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể xóa lộ trình.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi xóa lộ trình.", "warn");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -134,25 +152,43 @@ export function RoadmapPanel({
       category: rm.category,
       items: rm.items.map((i) => ({ title: i.title, estimatedMinutes: i.estimatedMinutes })),
     };
+    const slug = rm.title.toLowerCase().replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "kronoflow";
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `roadmap-${rm.title.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.json`;
+    a.download = `roadmap-${slug}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    kfNotify(`Đã xuất lộ trình "${rm.title}" (.json).`);
   };
 
   const handleImportSingle = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
+    if (!file || importingJson) return;
+    setImportingJson(true);
     try {
-      const json = JSON.parse(await file.text());
+      const parsed = JSON.parse(await file.text()) as {
+        title?: unknown;
+        category?: unknown;
+        items?: unknown;
+      };
+      if (
+        !parsed ||
+        typeof parsed !== "object" ||
+        typeof parsed.title !== "string" ||
+        !parsed.title.trim() ||
+        !Array.isArray(parsed.items) ||
+        parsed.items.length === 0
+      ) {
+        kfNotify("Tệp JSON cần có tên lộ trình (`title`) và danh sách chặng học (`items`) không rỗng.", "warn");
+        return;
+      }
       const res = await fetch("/api/roadmaps", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(json),
+        body: JSON.stringify(parsed),
       });
       if (res.ok) {
         kfNotify("Đã nhập lộ trình JSON thành công!");
@@ -163,8 +199,17 @@ export function RoadmapPanel({
       }
     } catch {
       kfNotify("Không thể đọc tệp JSON lộ trình (sai định dạng).", "warn");
+    } finally {
+      setImportingJson(false);
     }
   };
+
+  const categories = Array.from(new Set(roadmaps.map((r) => r.category)));
+  const effectiveCatFilter =
+    catFilter === "Tất cả" || categories.includes(catFilter) ? catFilter : "Tất cả";
+  const visibleRoadmaps = roadmaps.filter(
+    (r) => effectiveCatFilter === "Tất cả" || r.category === effectiveCatFilter
+  );
 
   return (
     <div className="space-y-6">
@@ -180,8 +225,9 @@ export function RoadmapPanel({
             <button
               key={tpl.title}
               type="button"
+              disabled={submitting}
               onClick={() => handleImportTemplate(tpl)}
-              className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3.5 text-left transition hover:border-[var(--accent)]"
+              className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3.5 text-left transition hover:border-[var(--accent)] disabled:opacity-50"
             >
               <div>
                 <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
@@ -207,8 +253,8 @@ export function RoadmapPanel({
           </h3>
           <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]">
             <Upload className="h-3.5 w-3.5 text-[var(--accent)]" />
-            Nhập lộ trình (.json)
-            <input type="file" accept=".json" onChange={handleImportSingle} className="hidden" />
+            {importingJson ? "Đang nhập..." : "Nhập lộ trình (.json)"}
+            <input type="file" accept=".json" disabled={importingJson} onChange={handleImportSingle} className="hidden" />
           </label>
         </div>
         <form onSubmit={handleCreate} className="mt-4 grid gap-3">
@@ -228,23 +274,24 @@ export function RoadmapPanel({
           />
           <button
             type="submit"
-            className="accent-gradient inline-flex w-fit items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white"
+            disabled={submitting}
+            className="accent-gradient inline-flex w-fit items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
-            Tạo lộ trình
+            {submitting ? "Đang tạo..." : "Tạo lộ trình"}
           </button>
         </form>
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5 text-xs">
-          {["Tất cả", ...Array.from(new Set(roadmaps.map((r) => r.category)))].map((cat) => (
+          {["Tất cả", ...categories].map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCatFilter(cat)}
               className={
-                catFilter === cat
+                effectiveCatFilter === cat
                   ? "rounded-xl bg-[var(--accent-soft)] px-3 py-1 font-medium text-[var(--accent)]"
                   : "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[var(--text-secondary)]"
               }
@@ -262,8 +309,15 @@ export function RoadmapPanel({
           {wideMode ? "Thu về 2 cột" : "Chế độ đọc rộng (1 cột)"}
         </button>
       </div>
+      {visibleRoadmaps.length === 0 ? (
+        <div className="glass-card rounded-2xl border border-dashed border-[var(--border-subtle)] p-8 text-center text-xs text-[var(--text-muted)]">
+          {roadmaps.length === 0
+            ? "Chưa có lộ trình học tập nào. Hãy chọn 1 trong 8 lộ trình mẫu ở trên hoặc tự tạo lộ trình cá nhân!"
+            : "Không có lộ trình nào trong danh mục này."}
+        </div>
+      ) : (
       <div className={wideMode ? "grid gap-4 grid-cols-1" : "grid gap-4 md:grid-cols-2"}>
-        {roadmaps.filter((r) => catFilter === "Tất cả" || r.category === catFilter).map((rm) => {
+        {visibleRoadmaps.map((rm) => {
           const doneCount = rm.items.filter((i) => i.status === "done").length;
           const pct = rm.items.length > 0 ? Math.round((doneCount / rm.items.length) * 100) : 0;
           const remainMins = rm.items
@@ -293,13 +347,15 @@ export function RoadmapPanel({
                           (it) => `- [${it.status === "done" ? "x" : " "}] ${it.title} (${it.estimatedMinutes}p)`
                         ),
                       ].join("\n");
+                      const slug = rm.title.toLowerCase().replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "kronoflow-roadmap";
                       const blob = new Blob([md], { type: "text/markdown;charset=utf-8;" });
                       const url = URL.createObjectURL(blob);
                       const a = document.createElement("a");
                       a.href = url;
-                      a.download = `${rm.title.toLowerCase().replaceAll(" ", "-")}.md`;
+                      a.download = `${slug}.md`;
                       a.click();
                       URL.revokeObjectURL(url);
+                      kfNotify(`Đã xuất lộ trình "${rm.title}" (.md).`);
                     }}
                     title="Xuất lộ trình ra Markdown checklist (.md)"
                     className="text-[var(--text-muted)] hover:text-[var(--accent)]"
@@ -316,9 +372,10 @@ export function RoadmapPanel({
                   </button>
                   <button
                     type="button"
+                    disabled={deletingId === rm.id}
                     onClick={() => handleDeleteRoadmap(rm.id, rm.title)}
                     title="Xóa lộ trình"
-                    className="text-[var(--text-muted)] hover:text-rose-500"
+                    className="text-[var(--text-muted)] hover:text-rose-500 disabled:opacity-40"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -342,8 +399,9 @@ export function RoadmapPanel({
                   <li key={item.id}>
                     <button
                       type="button"
+                      disabled={updatingItemId === item.id}
                       onClick={() => cycleItemStatus(item)}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-[var(--bg-elevated)]"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                     >
                       <span className="flex items-center gap-2">
                         {item.status === "done" ? (
@@ -374,6 +432,7 @@ export function RoadmapPanel({
           );
         })}
       </div>
+      )}
     </div>
   );
 }

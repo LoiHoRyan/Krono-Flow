@@ -103,6 +103,26 @@ const AMBIENT_META: { id: AmbientChannel; label: string; desc: string }[] = [
   { id: "ocean", label: "Sóng biển êm", desc: "Nhịp thở lên xuống nhẹ nhàng thư giãn" },
 ];
 
+function normalizeHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) return null;
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(trimmed)
+    ? `https://${trimmed}`
+    : "";
+  if (!candidate) return null;
+  try {
+    const u = new URL(candidate);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    if (!u.hostname || (!u.hostname.includes(".") && u.hostname !== "localhost")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
 function parseMediaLink(raw: string, loopOne: boolean): ParsedEmbed {
   const url = raw.trim();
   if (!url) {
@@ -403,6 +423,20 @@ export function MediaPlayerWidget({
     }
   }, [timer.isRunning, syncPomodoro]);
 
+  // Silence Pomodoro-synced ambient when session effects or audio are explicitly cleared
+  useEffect(() => {
+    if (!syncPomodoro) return;
+    const stopSyncedAmbient = () => {
+      setAmbientVol({ rain: 0, brown: 0, white: 0, ocean: 0 });
+    };
+    window.addEventListener("kronoflow-session-effects-clear", stopSyncedAmbient);
+    window.addEventListener("kronoflow-session-audio-stop", stopSyncedAmbient);
+    return () => {
+      window.removeEventListener("kronoflow-session-effects-clear", stopSyncedAmbient);
+      window.removeEventListener("kronoflow-session-audio-stop", stopSyncedAmbient);
+    };
+  }, [syncPomodoro]);
+
   // Sleep Auto-Stop timer (pure decrement; invokes stop outside state updater)
   useEffect(() => {
     if (sleepSecsLeft <= 0) return;
@@ -641,7 +675,12 @@ export function MediaPlayerWidget({
       el.pause();
       setPlaying(false);
     } else {
-      el.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+      el.play()
+        .then(() => setPlaying(true))
+        .catch(() => {
+          setPlaying(false);
+          kfNotify("Không thể phát tệp âm thanh này (trình duyệt chặn hoặc định dạng không hỗ trợ).", "warn");
+        });
     }
   };
 
@@ -677,20 +716,45 @@ export function MediaPlayerWidget({
   };
 
   const handleAddLink = (playNow: boolean) => {
-    const u = linkUrl.trim();
-    if (!u) return;
-    const parsed = parseMediaLink(u, loopLink);
+    const raw = linkUrl.trim();
+    if (!raw) {
+      kfNotify("Vui lòng dán đường dẫn nhạc hoặc video (YouTube, Spotify, SoundCloud, MP3...).", "warn");
+      return;
+    }
+    const normalized = normalizeHttpUrl(raw);
+    if (!normalized) {
+      kfNotify("Đường dẫn không hợp lệ. Vui lòng nhập URL bắt đầu bằng https:// hoặc http://.", "warn");
+      return;
+    }
+    const existing = savedLinks.find((item) => item.url === normalized);
+    if (existing) {
+      setLinkTitle("");
+      setLinkUrl("");
+      if (playNow) {
+        setActiveLink(existing);
+        kfNotify("Liên kết đã có trong danh sách — đang phát ngay!", "info");
+      } else {
+        kfNotify("Liên kết này đã có trong danh sách của bạn.", "info");
+      }
+      return;
+    }
+    const parsed = parseMediaLink(normalized, loopLink);
     const item: SavedMediaLink = {
       id: `lnk-${Date.now()}`,
-      title: linkTitle.trim() || `${parsed.label} — ${u.slice(0, 34)}`,
-      url: u,
+      title: linkTitle.trim() || `${parsed.label} — ${normalized.slice(0, 34)}`,
+      url: normalized,
       platform: parsed.platform,
       mood: linkMood,
     };
     persistLinks([item, ...savedLinks]);
     setLinkTitle("");
     setLinkUrl("");
-    if (playNow) setActiveLink(item);
+    if (playNow) {
+      setActiveLink(item);
+      kfNotify("Đã lưu và phát liên kết nhạc!");
+    } else {
+      kfNotify("Đã lưu liên kết nhạc vào danh sách!");
+    }
   };
 
   const addToQueue = (item: SavedMediaLink) => {
@@ -704,10 +768,17 @@ export function MediaPlayerWidget({
 
   const handleOnlineSearch = async (overrideQuery?: string, overrideFilter?: typeof searchFilter, overridePlatform?: typeof searchPlatform) => {
     const q = (overrideQuery ?? searchQuery).trim();
-    if (!q) return;
+    if (!q) {
+      kfNotify("Vui lòng nhập từ khóa hoặc dán đường dẫn để tìm kiếm.", "warn");
+      return;
+    }
     if (overrideQuery !== undefined) setSearchQuery(q);
     if (/^https?:\/\//i.test(q) || /(youtube\.com\/|youtu\.be\/|open\.spotify\.com\/|soundcloud\.com\/|tiktok\.com\/)/i.test(q)) {
-      const normalized = /^https?:\/\//i.test(q) ? q : `https://${q}`;
+      const normalized = normalizeHttpUrl(q);
+      if (!normalized) {
+        kfNotify("Đường dẫn nhạc không hợp lệ.", "warn");
+        return;
+      }
       const parsed = parseMediaLink(normalized, loopLink);
       const item: SavedMediaLink = {
         id: `direct-${Date.now()}`,
@@ -752,10 +823,12 @@ export function MediaPlayerWidget({
       } else {
         setSearchHits([]);
         setSearchError(true);
+        kfNotify("Không thể tìm kiếm trực tuyến lúc này. Vui lòng thử lại sau.", "warn");
       }
     } catch {
       setSearchHits([]);
       setSearchError(true);
+      kfNotify("Lỗi kết nối khi tìm kiếm nhạc trực tuyến.", "warn");
     } finally {
       setSearching(false);
     }
@@ -877,8 +950,14 @@ export function MediaPlayerWidget({
     if (activeLink) {
       const next = !embedPlaying;
       if (activeParsed?.directAudioUrl && directAudioRef.current) {
-        if (next) directAudioRef.current.play().catch(() => setEmbedPlaying(false));
-        else directAudioRef.current.pause();
+        if (next) {
+          directAudioRef.current.play().catch(() => {
+            setEmbedPlaying(false);
+            kfNotify("Không thể phát nguồn âm thanh trực tiếp này.", "warn");
+          });
+        } else {
+          directAudioRef.current.pause();
+        }
       } else if (activeParsed?.platform === "youtube") {
         postYtCommand(next ? "playVideo" : "pauseVideo");
       } else if (activeParsed?.platform === "soundcloud") {
@@ -1775,6 +1854,12 @@ export function MediaPlayerWidget({
                 <input
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddLink(true);
+                    }
+                  }}
                   placeholder="Dán link YouTube, Spotify, SoundCloud, TikTok, FB, MP3..."
                   className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
                 />
@@ -1782,6 +1867,12 @@ export function MediaPlayerWidget({
                   <input
                     value={linkTitle}
                     onChange={(e) => setLinkTitle(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddLink(true);
+                      }
+                    }}
                     placeholder="Tên gợi nhớ..."
                     className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
                   />

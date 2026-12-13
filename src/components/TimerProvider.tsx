@@ -134,12 +134,18 @@ export function TimerProvider({
   const internalWarmDispatchRef = useRef(false);
   const enteredFullscreenRef = useRef(false);
   const zenModeRef = useRef(false);
+  const ambientRef = useRef<AmbientType>("none");
+  const activeSceneRef = useRef<StudySceneId | null>(null);
+  const sessionWarmOverrideRef = useRef<number | null>(null);
   const ambientMixRef = useRef<Record<AmbientChannel, number>>(EMPTY_MIX);
 
   const stateRef = useRef({ customMinutes, notes, onSessionCompleted });
   stateRef.current = { customMinutes, notes, onSessionCompleted };
   customMinutesRef.current = customMinutes;
   zenModeRef.current = zenMode;
+  ambientRef.current = ambient;
+  activeSceneRef.current = activeScene;
+  sessionWarmOverrideRef.current = sessionWarmOverride;
   ambientMixRef.current = ambientMix;
 
   const dispatchWarmFilter = useCallback((value: string) => {
@@ -195,10 +201,25 @@ export function TimerProvider({
 
   const exitSessionEffects = useCallback(
     (opts?: { silent?: boolean }) => {
+      const hadActiveAudio =
+        ambientRef.current !== "none" ||
+        Object.values(ambientMixRef.current).some((v) => v > 0.01);
+      const hadActiveVisual =
+        activeSceneRef.current !== null ||
+        savedWarmFilterRef.current !== null ||
+        sessionWarmOverrideRef.current !== null ||
+        zenModeRef.current ||
+        (typeof document !== "undefined" && Boolean(document.fullscreenElement));
+      const hadAnyEffect = hadActiveAudio || hadActiveVisual;
+
       ambientEngine.stop();
+      ambientRef.current = "none";
+      ambientMixRef.current = EMPTY_MIX;
       setAmbient("none");
       setAmbientMix(EMPTY_MIX);
       restoreWarmFilter();
+      activeSceneRef.current = null;
+      sessionWarmOverrideRef.current = null;
       setActiveScene(null);
       if (zenModeRef.current || (typeof document !== "undefined" && Boolean(document.fullscreenElement))) {
         setZenMode(false);
@@ -206,8 +227,8 @@ export function TimerProvider({
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent("kronoflow-session-effects-clear"));
       }
-      if (!opts?.silent) {
-        kfNotify("Đã tắt hiệu ứng & âm thanh phiên học, khôi phục giao diện trước đó.", "info");
+      if (!opts?.silent && hadAnyEffect) {
+        kfNotify("Đã khôi phục màu màn hình & tắt âm thanh phiên", "info");
       }
     },
     [restoreWarmFilter, setZenMode]
