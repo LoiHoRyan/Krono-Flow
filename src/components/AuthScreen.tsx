@@ -17,11 +17,15 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
     setLoading(true);
     try {
       const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
-      const payload = mode === "login" ? { email, password } : { name, email, password };
+      const payload =
+        mode === "login"
+          ? { email: email.trim(), password }
+          : { name: name.trim(), email: email.trim(), password };
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -41,6 +45,7 @@ export function AuthScreen({ onSuccess }: { onSuccess: () => void }) {
   };
 
   const handleDemo = async () => {
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
