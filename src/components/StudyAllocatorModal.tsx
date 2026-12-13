@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BookMarked, Clock, Copy, Plus, Trash2, X } from "lucide-react";
 import { kfNotify } from "@/lib/notify";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import type { SubjectOption } from "./PomodoroTimer";
 
 interface FormulaItem {
@@ -50,14 +51,7 @@ export function StudyAllocatorModal({
     }
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
@@ -225,9 +219,13 @@ export function StudyAllocatorModal({
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(`${f.title}: ${f.body}`).catch(() => {});
-                            kfNotify("Đã sao chép công thức!");
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(`${f.title}: ${f.body}`);
+                              kfNotify("Đã sao chép công thức!");
+                            } catch {
+                              kfNotify("Không thể sao chép tự động.", "warn");
+                            }
                           }}
                           title="Sao chép"
                           className="text-[var(--text-muted)] hover:text-[var(--accent)]"

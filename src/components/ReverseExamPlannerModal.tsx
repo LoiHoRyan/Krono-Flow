@@ -3,7 +3,8 @@
 import { getLocalDateIso } from "@/lib/utils";
 import { kfNotify } from "@/lib/notify";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import { CalendarClock, CheckCircle2, Sparkles, X } from "lucide-react";
 import type { ExamRecord } from "./DashboardBento";
 
@@ -53,19 +54,16 @@ export function ReverseExamPlannerModal({
     });
   }, [chosenExam, chaptersRaw]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
   const handleApply = async () => {
-    if (saving || plannedTasks.length === 0) return;
+    if (saving) return;
+    if (!chosenExam || plannedTasks.length === 0) {
+      kfNotify("Vui lòng chọn kỳ thi và nhập ít nhất 1 chương ôn tập.", "warn");
+      return;
+    }
     setSaving(true);
     try {
       const results = await Promise.all(
