@@ -4,7 +4,7 @@ import { kfNotify, kfConfirm, kfPrompt } from "@/lib/notify";
 
 import { cn, ensureExternalUrl, getLocalDateIso, safeSetItem } from "@/lib/utils";
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import {
   Flame,
   Snowflake,
@@ -84,6 +84,95 @@ const QUOTES_EN = [
   "Consistency turns difficult goals into effortless habits.",
 ];
 
+const EXAM_PREP_STEPS = ["In đề cương", "Ôn công thức", "Xem Sổ Lỗi Sai", "Làm đề bấm giờ"];
+
+function parseValidDateMs(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+  const ts = new Date(raw).getTime();
+  return Number.isNaN(ts) ? null : ts;
+}
+
+const LiveHeroClock = memo(function LiveHeroClock({ lang }: { lang: string }) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const d = new Date(nowMs);
+  const nowClock = d.toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const weekOfMonth = Math.ceil(
+    (d.getDate() + new Date(d.getFullYear(), d.getMonth(), 1).getDay()) / 7
+  );
+
+  return (
+    <span
+      title={`Tuần ${weekOfMonth} của tháng · ${d.toLocaleDateString("vi-VN")}`}
+      className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 font-mono text-xs text-[var(--accent)]"
+    >
+      {nowClock}
+    </span>
+  );
+});
+
+const LiveExamSpotlight = memo(function LiveExamSpotlight({
+  exam,
+  lang,
+}: {
+  exam: ExamRecord;
+  lang: string;
+}) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const targetMs = parseValidDateMs(exam.examDate);
+  if (targetMs === null || targetMs <= nowMs) return null;
+
+  const spotlightDiff = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  const spDays = Math.floor(spotlightDiff / 86400);
+  const spHours = Math.floor((spotlightDiff % 86400) / 3600);
+  const spMins = Math.floor((spotlightDiff % 3600) / 60);
+  const spSecs = spotlightDiff % 60;
+
+  return (
+    <section className="glass-card card-lift flex flex-wrap items-center justify-between gap-4 border-amber-500/30 p-5">
+      <div>
+        <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">
+          {lang === "vi" ? "Sự kiện sắp tới gần nhất" : "Next Big Milestone"}
+        </span>
+        <h3 className="mt-1 text-base font-medium text-[var(--text-primary)]">{exam.title}</h3>
+      </div>
+      <div className="flex items-center gap-2 font-mono">
+        {[
+          { val: spDays, lbl: lang === "vi" ? "Ngày" : "D" },
+          { val: spHours, lbl: lang === "vi" ? "Giờ" : "H" },
+          { val: spMins, lbl: lang === "vi" ? "Phút" : "M" },
+          { val: spSecs, lbl: lang === "vi" ? "Giây" : "S" },
+        ].map((b) => (
+          <div
+            key={b.lbl}
+            className="flex min-w-[52px] flex-col items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5"
+          >
+            <span className="text-base font-bold tabular-nums text-[var(--accent)]">
+              {String(b.val).padStart(2, "0")}
+            </span>
+            <span className="text-[10px] text-[var(--text-muted)]">{b.lbl}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+});
+
 export function DashboardBento({
   user,
   subjects,
@@ -124,8 +213,17 @@ export function DashboardBento({
   const [coverPreset, setCoverPreset] = useState("none");
   const [copiedStandup, setCopiedStandup] = useState(false);
   const [editingGoal, setEditingGoal] = useState(false);
+  const [goalSaving, setGoalSaving] = useState(false);
+  const [freezeBusy, setFreezeBusy] = useState(false);
+  const [examSubmitting, setExamSubmitting] = useState(false);
+  const [deletingExamId, setDeletingExamId] = useState<string | null>(null);
+  const [savingGpaExamId, setSavingGpaExamId] = useState<string | null>(null);
+  const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
+  const [clearingSessions, setClearingSessions] = useState(false);
 
   const quickUpdateGoal = async (mins: number) => {
+    if (goalSaving) return;
+    setGoalSaving(true);
     setEditingGoal(false);
     try {
       const res = await fetch("/api/user", {
@@ -133,14 +231,21 @@ export function DashboardBento({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ dailyGoalMinutes: mins }),
       });
-      if (res.ok) onRefresh();
+      if (res.ok) {
+        kfNotify(`Đã cập nhật mục tiêu ngày: ${mins} phút!`, "success");
+        onRefresh();
+      } else {
+        kfNotify("Không thể cập nhật mục tiêu lúc này.", "warn");
+      }
     } catch {
-      // ignore
+      kfNotify("Lỗi kết nối khi cập nhật mục tiêu.", "warn");
+    } finally {
+      setGoalSaving(false);
     }
   };
   const [copiedAgenda, setCopiedAgenda] = useState(false);
 
-  const copyTodayAgenda = () => {
+  const copyTodayAgenda = async () => {
     const todayBlocks = timeBlocks.filter((b) => b.blockDate === todayKey);
     const openTodos = todos.filter((t) => !t.isCompleted).slice(0, 6);
     const lines = [`🗓 Lịch học ngày ${todayKey}`];
@@ -152,9 +257,16 @@ export function DashboardBento({
       lines.push("— Việc ưu tiên:");
       for (const td of openTodos) lines.push(`  • [ ] ${td.title}`);
     }
-    navigator.clipboard?.writeText(lines.join("\n")).catch(() => {});
-    setCopiedAgenda(true);
-    setTimeout(() => setCopiedAgenda(false), 1800);
+    if (todayBlocks.length === 0 && openTodos.length === 0) {
+      lines.push("— Hôm nay chưa có khung giờ hoặc việc tồn đọng.");
+    }
+    try {
+      await navigator.clipboard?.writeText(lines.join("\n"));
+      setCopiedAgenda(true);
+      setTimeout(() => setCopiedAgenda(false), 1800);
+    } catch {
+      kfNotify("Không thể sao chép lịch hôm nay vào bộ nhớ tạm.", "warn");
+    }
   };
   const [recallFlipped, setRecallFlipped] = useState(false);
   const [customQuotes, setCustomQuotes] = useState<string[]>([]);
@@ -166,14 +278,40 @@ export function DashboardBento({
   const [activityFilter, setActivityFilter] = useState<"all" | "sessions" | "todos">("all");
 
   const handleDeleteRecentSession = async (id: string) => {
-    const res = await fetch(`/api/sessions/${id}`, { method: "DELETE" });
-    if (res.ok) onRefresh();
+    if (deletingSessionId) return;
+    setDeletingSessionId(id);
+    try {
+      const res = await fetch(`/api/sessions/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa phiên học khỏi lịch sử.", "info");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa phiên học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa phiên học.", "warn");
+    } finally {
+      setDeletingSessionId(null);
+    }
   };
 
   const handleClearRecentSessions = async () => {
+    if (clearingSessions) return;
     if (!(await kfConfirm(`Xóa toàn bộ ${sessions.length} phiên học trong lịch sử?`))) return;
-    const res = await fetch("/api/sessions", { method: "DELETE" });
-    if (res.ok) onRefresh();
+    setClearingSessions(true);
+    try {
+      const res = await fetch("/api/sessions", { method: "DELETE" });
+      if (res.ok) {
+        kfNotify("Đã xóa toàn bộ lịch sử phiên học.", "info");
+        onRefresh();
+      } else {
+        kfNotify("Không thể xóa lịch sử phiên học lúc này.", "warn");
+      }
+    } catch {
+      kfNotify("Lỗi kết nối khi xóa lịch sử phiên học.", "warn");
+    } finally {
+      setClearingSessions(false);
+    }
   };
 
   useEffect(() => {
@@ -181,7 +319,6 @@ export function DashboardBento({
     if (savedEnd) setSemEndDate(savedEnd);
   }, []);
   const [examChecks, setExamChecks] = useState<Record<string, string[]>>({});
-  const EXAM_PREP_STEPS = ["In đề cương", "Ôn công thức", "Xem Sổ Lỗi Sai", "Làm đề bấm giờ"];
 
   useEffect(() => {
     try {
@@ -205,22 +342,6 @@ export function DashboardBento({
     if (saved && saved !== "dashboard") setLastContextTab(saved);
   }, []);
 
-  const nextClassToday = (() => {
-    const now = new Date();
-    const dow = now.getDay() === 0 ? 7 : now.getDay();
-    const nowM = now.getHours() * 60 + now.getMinutes();
-    const todaySlots = slots
-      .filter((s) => s.dayOfWeek === dow)
-      .map((s) => {
-        const [h, m] = s.startTime.split(":").map(Number);
-        const startM = (h ?? 0) * 60 + (m ?? 0);
-        return { ...s, startM, diffM: startM - nowM };
-      })
-      .filter((s) => s.diffM >= -15)
-      .sort((a, b) => a.startM - b.startM);
-    return todaySlots[0] ?? null;
-  })();
-
   useEffect(() => {
     try {
       const rawQ = localStorage.getItem("kronoflow-custom-quotes");
@@ -240,11 +361,14 @@ export function DashboardBento({
   };
 
   const handleMorningKickoff = async () => {
+    if (kickoffBusy) return;
     setKickoffBusy(true);
     try {
-      const overdue = todos.filter(
-        (t) => !t.isCompleted && Boolean(t.dueDate && getLocalDateIso(new Date(t.dueDate)) < todayKey)
-      );
+      const overdue = todos.filter((t) => {
+        if (t.isCompleted || !t.dueDate) return false;
+        const ts = parseValidDateMs(t.dueDate);
+        return ts !== null && getLocalDateIso(new Date(ts)) < todayKey;
+      });
       const todayNoonIso = `${todayKey}T12:00:00.000Z`;
       const results = await Promise.all(
         overdue.slice(0, 10).map(async (t) => {
@@ -272,6 +396,7 @@ export function DashboardBento({
   };
 
   const handleExamToGpa = async (ex: ExamRecord) => {
+    if (savingGpaExamId) return;
     const raw = await kfPrompt(`Nhập điểm hệ 10 đạt được cho "${ex.title}" (VD: 8.5):`, "8.5");
     if (!raw) return;
     const score = Number(raw.trim().replace(",", "."));
@@ -279,6 +404,7 @@ export function DashboardBento({
       kfNotify("Điểm hệ 10 phải là số từ 0 đến 10.", "warn");
       return;
     }
+    setSavingGpaExamId(ex.id);
     try {
       const res = await fetch("/api/grades", {
         method: "POST",
@@ -298,6 +424,8 @@ export function DashboardBento({
       }
     } catch {
       kfNotify("Lỗi kết nối khi lưu điểm GPA.", "warn");
+    } finally {
+      setSavingGpaExamId(null);
     }
   };
 
@@ -320,11 +448,15 @@ export function DashboardBento({
     safeSetItem("kronoflow-clean-dashboard", next ? "on" : "off");
   };
 
-  const copyDailyStandup = () => {
+  const copyDailyStandup = async () => {
     const summary = `📅 ${todayKey} | ⏱ Tập trung: ${todayMinutes}/${dailyGoal} phút (${goalPct}%) | ✅ Xong ${completedTodos} việc | 🔥 Chuỗi ${streak} ngày`;
-    navigator.clipboard?.writeText(summary).catch(() => {});
-    setCopiedStandup(true);
-    setTimeout(() => setCopiedStandup(false), 1800);
+    try {
+      await navigator.clipboard?.writeText(summary);
+      setCopiedStandup(true);
+      setTimeout(() => setCopiedStandup(false), 1800);
+    } catch {
+      kfNotify("Không thể sao chép tóm tắt ngày vào bộ nhớ tạm.", "warn");
+    }
   };
 
   useEffect(() => {
@@ -370,9 +502,11 @@ export function DashboardBento({
     });
   };
 
-  const calcSleepTimes = (wake: string) => {
-    const [hh, mm] = wake.split(":").map(Number);
-    const totalWake = (hh ?? 6) * 60 + (mm ?? 30);
+  const sleepOptions = useMemo(() => {
+    const [hh, mm] = wakeTime.split(":").map(Number);
+    const totalWake =
+      (typeof hh === "number" && Number.isFinite(hh) ? hh : 6) * 60 +
+      (typeof mm === "number" && Number.isFinite(mm) ? mm : 30);
     return [6, 5, 4].map((cycles) => {
       let bedMins = totalWake - cycles * 90 - 15;
       while (bedMins < 0) bedMins += 1440;
@@ -380,8 +514,7 @@ export function DashboardBento({
       const bm = String(bedMins % 60).padStart(2, "0");
       return { cycles, hours: (cycles * 1.5).toFixed(1), time: `${bh}:${bm}` };
     });
-  };
-  const sleepOptions = calcSleepTimes(wakeTime);
+  }, [wakeTime]);
 
   useEffect(() => {
     const key = `kronoflow-water-${getLocalDateIso()}`;
@@ -397,16 +530,12 @@ export function DashboardBento({
   };
 
   useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    const id = setInterval(() => setNowMs(Date.now()), 60000);
     return () => clearInterval(id);
   }, []);
 
-  const nowDate = new Date(nowMs);
-  const nowClock = nowDate.toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
+  const nowDate = useMemo(() => new Date(nowMs), [nowMs]);
+  const todayKey = useMemo(() => getLocalDateIso(nowDate), [nowDate]);
   const hour = nowDate.getHours();
   const greeting =
     lang === "vi"
@@ -421,43 +550,139 @@ export function DashboardBento({
       ? "Good afternoon"
       : "Good evening";
 
-  const completedSessions = sessions.filter((s) => s.status === "completed");
-  const totalMinutes = completedSessions.reduce((a, b) => a + b.actualMinutes, 0);
-  const completedTodos = todos.filter((t) => t.isCompleted).length;
-  const masteredCards = flashcards.filter((c) => c.mastery >= 3).length;
-  const levelInfo = computeLevelInfo(totalMinutes, completedTodos, masteredCards);
+  const frozenDates = useMemo(() => {
+    try {
+      const parsed = JSON.parse(user?.frozenDates || "[]");
+      return Array.isArray(parsed) ? (parsed.filter((x): x is string => typeof x === "string")) : [];
+    } catch {
+      return [];
+    }
+  }, [user?.frozenDates]);
 
-  const dayMap = new Map<string, number>();
-  for (const s of completedSessions) {
-    const key = getLocalDateIso(new Date(s.startedAt));
-    dayMap.set(key, (dayMap.get(key) ?? 0) + s.actualMinutes);
-  }
+  const frozenDateSet = useMemo(() => new Set(frozenDates), [frozenDates]);
 
-  let frozenDates: string[] = [];
-  try {
-    frozenDates = JSON.parse(user?.frozenDates || "[]");
-  } catch {
-    frozenDates = [];
-  }
+  const {
+    totalMinutes,
+    completedTodos,
+    masteredCards,
+    levelInfo,
+    dayMap,
+    todayMinutes,
+    streak,
+    subjectBalance,
+    milestoneInfo,
+    miniWeekData,
+    streak30Days,
+  } = useMemo(() => {
+    const completedSessions = sessions.filter((s) => s.status === "completed");
+    let totalMins = 0;
+    const map = new Map<string, number>();
+    const subTotalMap = new Map<string, number>();
 
-  const todayKey = getLocalDateIso();
-  const todayMinutes = dayMap.get(todayKey) ?? 0;
+    for (const s of completedSessions) {
+      const mins = Number.isFinite(s.actualMinutes) && s.actualMinutes > 0 ? s.actualMinutes : 0;
+      totalMins += mins;
+      const ts = parseValidDateMs(s.startedAt);
+      if (ts !== null) {
+        const key = getLocalDateIso(new Date(ts));
+        map.set(key, (map.get(key) ?? 0) + mins);
+      }
+      if (s.subjectId) {
+        subTotalMap.set(s.subjectId, (subTotalMap.get(s.subjectId) ?? 0) + mins);
+      }
+    }
+
+    const doneTodos = todos.filter((t) => t.isCompleted).length;
+    const mastered = flashcards.filter((c) => c.mastery >= 3).length;
+    const lv = computeLevelInfo(totalMins, doneTodos, mastered);
+    const todayMins = map.get(todayKey) ?? 0;
+
+    let st = 0;
+    const cursor = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+    for (let i = 0; i < 365; i++) {
+      const k = getLocalDateIso(cursor);
+      const active = (map.get(k) ?? 0) > 0 || frozenDateSet.has(k);
+      if (active) st++;
+      else if (i > 0) break;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    const subMins = subjects
+      .map((sub) => ({
+        id: sub.id,
+        name: sub.name,
+        color: sub.color,
+        mins: subTotalMap.get(sub.id) ?? 0,
+      }))
+      .filter((x) => x.mins > 0)
+      .sort((a, b) => b.mins - a.mins)
+      .slice(0, 4);
+    const subTot = subMins.reduce((a, b) => a + b.mins, 0);
+
+    const totalHrs = +(totalMins / 60).toFixed(1);
+    const targets = [5, 10, 25, 50, 100, 250, 500];
+    const nextHrs = targets.find((h) => h > totalHrs) ?? Math.ceil((totalHrs + 50) / 50) * 50;
+    const hrsPct = Math.min(100, Math.round((totalHrs / Math.max(1, nextHrs)) * 100));
+    const nextStreak = [3, 7, 14, 30, 60, 100].find((d) => d > st) ?? st + 30;
+
+    const dow = nowDate.getDay() === 0 ? 7 : nowDate.getDay();
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - (dow - 1) + i);
+      const iso = getLocalDateIso(d);
+      const studied = (map.get(iso) ?? 0) > 0;
+      const hasExam = exams.some((e) => e.examDate.slice(0, 10) === iso);
+      const hasDue = todos.some((t) => !t.isCompleted && t.dueDate?.slice(0, 10) === iso);
+      return {
+        iso,
+        label: i === 6 ? "CN" : `T${i + 2}`,
+        dayNum: d.getDate(),
+        isToday: iso === todayKey,
+        studied,
+        hasExam,
+        hasDue,
+      };
+    });
+    const avg7 = Math.round(
+      Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - i);
+        return map.get(getLocalDateIso(d)) ?? 0;
+      }).reduce((a, b) => a + b, 0) / 7
+    );
+
+    const strip30 = Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - (29 - i));
+      const iso = getLocalDateIso(d);
+      const mins = map.get(iso) ?? 0;
+      return {
+        iso,
+        mins,
+        studied: mins > 0,
+        frozen: frozenDateSet.has(iso),
+      };
+    });
+
+    return {
+      totalMinutes: totalMins,
+      completedTodos: doneTodos,
+      masteredCards: mastered,
+      levelInfo: lv,
+      dayMap: map,
+      todayMinutes: todayMins,
+      streak: st,
+      subjectBalance: { items: subMins, total: subTot },
+      milestoneInfo: { totalHrs, nextHrs, hrsPct, nextStreak },
+      miniWeekData: { weekDays, avg7 },
+      streak30Days: strip30,
+    };
+  }, [sessions, todos, flashcards, subjects, exams, todayKey, nowDate, frozenDateSet]);
+
   const dailyGoal = user?.dailyGoalMinutes ?? 120;
   const goalPct = Math.min(100, Math.round((todayMinutes / Math.max(1, dailyGoal)) * 100));
-
-  let streak = 0;
-  const cursor = new Date();
-  for (let i = 0; i < 365; i++) {
-    const k = getLocalDateIso(cursor);
-    const active = (dayMap.get(k) ?? 0) > 0 || frozenDates.includes(k);
-    if (active) streak++;
-    else if (i > 0) break;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  const isTodayFrozen = frozenDates.includes(todayKey);
+  const isTodayFrozen = frozenDateSet.has(todayKey);
 
   const handleUseFreeze = async () => {
+    if (freezeBusy) return;
+    setFreezeBusy(true);
     try {
       const res = await fetch("/api/user", {
         method: "PATCH",
@@ -472,12 +697,19 @@ export function DashboardBento({
       onRefresh();
     } catch {
       kfNotify("Lỗi kết nối khi đóng băng chuỗi.", "warn");
+    } finally {
+      setFreezeBusy(false);
     }
   };
 
   const handleAddExam = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!examTitle.trim() || !examDate) return;
+    if (examSubmitting) return;
+    if (!examTitle.trim() || !examDate) {
+      kfNotify("Vui lòng nhập tên kỳ thi và chọn ngày thi.", "warn");
+      return;
+    }
+    setExamSubmitting(true);
     try {
       const res = await fetch("/api/exams", {
         method: "POST",
@@ -494,11 +726,15 @@ export function DashboardBento({
       }
     } catch {
       kfNotify("Lỗi kết nối khi thêm lịch thi.", "warn");
+    } finally {
+      setExamSubmitting(false);
     }
   };
 
   const handleDeleteExam = async (id: string) => {
+    if (deletingExamId) return;
     if (!(await kfConfirm("Bạn có chắc muốn xóa kỳ thi này không?"))) return;
+    setDeletingExamId(id);
     try {
       const res = await fetch(`/api/exams/${id}`, { method: "DELETE" });
       if (!res.ok) {
@@ -509,39 +745,167 @@ export function DashboardBento({
       onRefresh();
     } catch {
       kfNotify("Lỗi kết nối khi xóa kỳ thi.", "warn");
+    } finally {
+      setDeletingExamId(null);
     }
   };
 
-  const allRoadmapItems = roadmaps.flatMap((r) => r.items);
-  const doneRoadmapItems = allRoadmapItems.filter((i) => i.status === "done").length;
-  const roadmapPct =
-    allRoadmapItems.length > 0 ? Math.round((doneRoadmapItems / allRoadmapItems.length) * 100) : 0;
+  const { allRoadmapCount, doneRoadmapItems, roadmapPct } = useMemo(() => {
+    const items = roadmaps.flatMap((r) => r.items);
+    const done = items.filter((i) => i.status === "done").length;
+    return {
+      allRoadmapCount: items.length,
+      doneRoadmapItems: done,
+      roadmapPct: items.length > 0 ? Math.round((done / items.length) * 100) : 0,
+    };
+  }, [roadmaps]);
 
-  const pinnedNotes = notes.filter((n) => n.pinned).slice(0, 3);
-  const dailyQuests = [
-    { label: lang === "vi" ? "Tập trung ít nhất 25 phút hôm nay" : "Focus at least 25m today", done: todayMinutes >= 25 },
-    { label: lang === "vi" ? "Hoàn thành ít nhất 2 công việc" : "Complete at least 2 tasks", done: completedTodos >= 2 },
-    { label: lang === "vi" ? "Uống ít nhất 4 ly nước" : "Drink at least 4 cups of water", done: waterCups >= 4 },
-  ];
+  const pinnedNotes = useMemo(() => notes.filter((n) => n.pinned).slice(0, 3), [notes]);
+  const dailyQuests = useMemo(
+    () => [
+      { label: lang === "vi" ? "Tập trung ít nhất 25 phút hôm nay" : "Focus at least 25m today", done: todayMinutes >= 25 },
+      { label: lang === "vi" ? "Hoàn thành ít nhất 2 công việc" : "Complete at least 2 tasks", done: completedTodos >= 2 },
+      { label: lang === "vi" ? "Uống ít nhất 4 ly nước" : "Drink at least 4 cups of water", done: waterCups >= 4 },
+    ],
+    [lang, todayMinutes, completedTodos, waterCups]
+  );
 
-  const pendingTodos = todos.filter((t) => !t.isCompleted).slice(0, 5);
-  const quotes = [...customQuotes, ...(lang === "vi" ? QUOTES_VI : QUOTES_EN)];
+  const pendingTodos = useMemo(() => todos.filter((t) => !t.isCompleted).slice(0, 5), [todos]);
+  const recentCompletedTodos = useMemo(
+    () => todos.filter((t) => t.isCompleted).slice(0, 4),
+    [todos]
+  );
+  const quotes = useMemo(
+    () => [...customQuotes, ...(lang === "vi" ? QUOTES_VI : QUOTES_EN)],
+    [customQuotes, lang]
+  );
 
-  // Kỳ thi gần nhất cho Spotlight Countdown (Ngày : Giờ : Phút : Giây)
-  const upcomingExam = [...exams]
-    .filter((e) => new Date(e.examDate).getTime() > nowMs)
-    .sort((a, b) => new Date(a.examDate).getTime() - new Date(b.examDate).getTime())[0];
-  const spotlightDiff = upcomingExam
-    ? Math.max(0, Math.floor((new Date(upcomingExam.examDate).getTime() - nowMs) / 1000))
-    : 0;
-  const spDays = Math.floor(spotlightDiff / 86400);
-  const spHours = Math.floor((spotlightDiff % 86400) / 3600);
-  const spMins = Math.floor((spotlightDiff % 3600) / 60);
-  const spSecs = spotlightDiff % 60;
+  const { upcomingExam, nearestExamBanner, hasPastExams, visibleExams } = useMemo(() => {
+    const parsed = exams
+      .map((ex) => ({ ex, ts: parseValidDateMs(ex.examDate) }))
+      .filter((item): item is { ex: ExamRecord; ts: number } => item.ts !== null);
 
-  const currentHour = new Date().getHours();
-  const showStreakGuard = !dismissedGuard && currentHour >= 21 && todayMinutes === 0;
-  const pinnedVault = resources.filter((r) => pinnedResourceIds.includes(r.id)).slice(0, 4);
+    const nextFuture = [...parsed]
+      .filter((item) => item.ts > nowMs)
+      .sort((a, b) => a.ts - b.ts)[0]?.ex;
+
+    const nextBanner = [...parsed]
+      .filter((item) => item.ts >= nowMs - 86400000)
+      .sort((a, b) => a.ts - b.ts)[0];
+
+    const pastExists = parsed.some((item) => item.ts < nowMs);
+    const visible = exams.filter((e) => {
+      if (!hidePastExams) return true;
+      const ts = parseValidDateMs(e.examDate);
+      return ts === null || ts >= nowMs - 86400000;
+    });
+
+    return {
+      upcomingExam: nextFuture ?? null,
+      nearestExamBanner: nextBanner
+        ? {
+            exam: nextBanner.ex,
+            daysLeft: Math.max(0, Math.ceil((nextBanner.ts - nowMs) / 86400000)),
+          }
+        : null,
+      hasPastExams: pastExists,
+      visibleExams: visible,
+    };
+  }, [exams, nowMs, hidePastExams]);
+
+  const { nextClassToday, upcomingClassIn60 } = useMemo(() => {
+    if (slots.length === 0) return { nextClassToday: null, upcomingClassIn60: null };
+    const jsDay = nowDate.getDay();
+    const dow = jsDay === 0 ? 7 : jsDay;
+    const nowM = nowDate.getHours() * 60 + nowDate.getMinutes();
+    const parseHm = (hm: string) => {
+      const [h, m] = hm.split(":").map(Number);
+      return (
+        (typeof h === "number" && Number.isFinite(h) ? h : 0) * 60 +
+        (typeof m === "number" && Number.isFinite(m) ? m : 0)
+      );
+    };
+
+    const todaySlots = slots
+      .filter((s) => s.dayOfWeek === dow)
+      .map((s) => {
+        const startM = parseHm(s.startTime);
+        const endM = parseHm(s.endTime);
+        return { ...s, startM, diffM: startM - nowM, endDiff: endM - nowM };
+      });
+
+    const nextCls =
+      [...todaySlots].filter((s) => s.diffM >= -15).sort((a, b) => a.startM - b.startM)[0] ?? null;
+    const within60 =
+      [...todaySlots]
+        .filter((s) => s.diffM <= 60 && s.endDiff > 0)
+        .sort((a, b) => a.diffM - b.diffM)[0] ?? null;
+
+    return { nextClassToday: nextCls, upcomingClassIn60: within60 };
+  }, [slots, nowDate]);
+
+  const topPriorityTasks = useMemo(() => {
+    const prioOrder: Record<string, number> = { high: 0, medium: 1, low: 2 };
+    return todos
+      .filter((t) => !t.isCompleted)
+      .sort((a, b) => {
+        const pa = prioOrder[a.priority] ?? 2;
+        const pb = prioOrder[b.priority] ?? 2;
+        if (pa !== pb) return pa - pb;
+        return (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999");
+      })
+      .slice(0, 3);
+  }, [todos]);
+
+  const { monthPct, yearPct, overdueCount, dueCardsCount, nearExam } = useMemo(() => {
+    const daysInMonth = new Date(nowDate.getFullYear(), nowDate.getMonth() + 1, 0).getDate();
+    const mPct = Math.round((nowDate.getDate() / Math.max(1, daysInMonth)) * 100);
+    const startYear = new Date(nowDate.getFullYear(), 0, 1).getTime();
+    const endYear = new Date(nowDate.getFullYear() + 1, 0, 1).getTime();
+    const yPct = Math.round(((nowMs - startYear) / Math.max(1, endYear - startYear)) * 100);
+
+    const ov = todos.filter(
+      (t) => !t.isCompleted && Boolean(t.dueDate && t.dueDate.slice(0, 10) < todayKey)
+    ).length;
+    const due = flashcards.filter((c) => {
+      if (!c.nextReviewAt) return true;
+      const ts = parseValidDateMs(c.nextReviewAt);
+      return ts !== null && ts <= nowMs;
+    }).length;
+    const near = exams.find((e) => {
+      const ts = parseValidDateMs(e.examDate);
+      if (ts === null) return false;
+      const d = Math.ceil((ts - nowMs) / 86400000);
+      return d >= 0 && d <= 7;
+    });
+
+    return {
+      monthPct: mPct,
+      yearPct: yPct,
+      overdueCount: ov,
+      dueCardsCount: due,
+      nearExam: near ?? null,
+    };
+  }, [nowDate, nowMs, todos, flashcards, exams, todayKey]);
+
+  const dailyRecallCard = useMemo(() => {
+    if (flashcards.length === 0) return null;
+    const daySeed = nowDate.getDate() + nowDate.getMonth() * 31;
+    return flashcards[daySeed % flashcards.length] ?? null;
+  }, [flashcards, nowDate]);
+
+  const semEndDaysLeft = useMemo(() => {
+    if (!semEndDate) return null;
+    const ts = parseValidDateMs(semEndDate);
+    if (ts === null) return null;
+    return Math.max(0, Math.ceil((ts - nowMs) / 86400000));
+  }, [semEndDate, nowMs]);
+
+  const showStreakGuard = !dismissedGuard && hour >= 21 && todayMinutes === 0;
+  const pinnedVault = useMemo(
+    () => resources.filter((r) => pinnedResourceIds.includes(r.id)).slice(0, 4),
+    [resources, pinnedResourceIds]
+  );
 
   return (
     <div className="space-y-6">
@@ -594,12 +958,7 @@ export function DashboardBento({
                 <Trophy className="h-3.5 w-3.5 text-amber-500" />
                 Cấp {levelInfo.level} · {levelInfo.rank} ({levelInfo.xp} XP)
               </span>
-              <span
-                title={`Tuần ${Math.ceil((new Date().getDate() + new Date(new Date().getFullYear(), new Date().getMonth(), 1).getDay()) / 7)} của tháng · ${new Date().toLocaleDateString("vi-VN")}`}
-                className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 font-mono text-xs text-[var(--accent)]"
-              >
-                {nowClock}
-              </span>
+              <LiveHeroClock lang={lang} />
             </div>
 
             <div className="flex items-center gap-3">
@@ -672,12 +1031,12 @@ export function DashboardBento({
             </button>
             <button
               type="button"
-              disabled={isTodayFrozen || (user?.streakFreezes ?? 0) <= 0}
+              disabled={freezeBusy || isTodayFrozen || (user?.streakFreezes ?? 0) <= 0}
               onClick={handleUseFreeze}
               className="inline-flex items-center gap-2 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-xs font-medium text-sky-600 dark:text-sky-400 disabled:opacity-50"
             >
               <Snowflake className="h-4 w-4" />
-              {isTodayFrozen ? "Đã đóng băng" : `Freeze (${user?.streakFreezes ?? 0})`}
+              {freezeBusy ? "Đang lưu..." : isTodayFrozen ? "Đã đóng băng" : `Freeze (${user?.streakFreezes ?? 0})`}
             </button>
           </div>
         </div>
@@ -757,24 +1116,6 @@ export function DashboardBento({
 
       {/* THANH TIẾN ĐỘ THÁNG & NĂM + GỢI Ý VIỆC NÊN LÀM NGAY */}
       {(() => {
-        const now = new Date();
-        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-        const monthPct = Math.round((now.getDate() / daysInMonth) * 100);
-        const startYear = new Date(now.getFullYear(), 0, 1).getTime();
-        const endYear = new Date(now.getFullYear() + 1, 0, 1).getTime();
-        const yearPct = Math.round(((now.getTime() - startYear) / (endYear - startYear)) * 100);
-
-        const overdueCount = todos.filter(
-          (t) => !t.isCompleted && t.dueDate && t.dueDate.slice(0, 10) < todayKey
-        ).length;
-        const dueCardsCount = flashcards.filter(
-          (c) => !c.nextReviewAt || new Date(c.nextReviewAt).getTime() <= nowMs
-        ).length;
-        const nearExam = exams.find((e) => {
-          const d = Math.ceil((new Date(e.examDate).getTime() - nowMs) / 86400000);
-          return d >= 0 && d <= 7;
-        });
-
         const nextRec = nearExam
           ? {
               msg: `Kỳ thi "${nearExam.title}" sắp diễn ra trong vòng 7 ngày tới — hãy tập trung ôn ngay.`,
@@ -818,8 +1159,8 @@ export function DashboardBento({
             </div>
             <div className="glass-card flex flex-col justify-center gap-1.5 rounded-2xl px-4 py-3 text-[11px] lg:col-span-5">
               <div className="flex items-center justify-between text-[var(--text-secondary)]">
-                <span>Tiến độ Tháng {now.getMonth() + 1}: <strong>{monthPct}%</strong></span>
-                <span>Năm {now.getFullYear()}: <strong>{yearPct}%</strong></span>
+                <span>Tiến độ Tháng {nowDate.getMonth() + 1}: <strong>{monthPct}%</strong></span>
+                <span>Năm {nowDate.getFullYear()}: <strong>{yearPct}%</strong></span>
                 <label className="inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
                   Hết HK:
                   <input
@@ -831,9 +1172,9 @@ export function DashboardBento({
                     }}
                     className="rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1 py-0.5 font-mono text-[10px]"
                   />
-                  {semEndDate && (
+                  {semEndDaysLeft !== null && (
                     <strong className="font-mono text-[var(--accent)]">
-                      ({Math.max(0, Math.ceil((new Date(semEndDate).getTime() - nowMs) / 86400000))}d)
+                      ({semEndDaysLeft}d)
                     </strong>
                   )}
                 </label>
@@ -846,31 +1187,26 @@ export function DashboardBento({
         );
       })()}
 
-      {!cleanMode && flashcards.length > 0 && (() => {
-        const daySeed = new Date().getDate() + new Date().getMonth() * 31;
-        const card = flashcards[daySeed % flashcards.length];
-        if (!card) return null;
-        return (
-          <section className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-xs">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--accent)]">
-                <Sparkles className="h-3.5 w-3.5" />
-                Ôn nhanh 10 giây hôm nay (Daily Recall)
-              </div>
-              <div className="mt-1 text-sm font-medium text-[var(--text-primary)]">
-                {recallFlipped ? `Đáp án: ${card.back}` : card.front}
-              </div>
+      {!cleanMode && dailyRecallCard && (
+        <section className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-xs">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--accent)]">
+              <Sparkles className="h-3.5 w-3.5" />
+              Ôn nhanh 10 giây hôm nay (Daily Recall)
             </div>
-            <button
-              type="button"
-              onClick={() => setRecallFlipped((f) => !f)}
-              className="shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:border-[var(--accent)]"
-            >
-              {recallFlipped ? "Xem câu hỏi" : "Lật đáp án"}
-            </button>
-          </section>
-        );
-      })()}
+            <div className="mt-1 text-sm font-medium text-[var(--text-primary)]">
+              {recallFlipped ? `Đáp án: ${dailyRecallCard.back}` : dailyRecallCard.front}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRecallFlipped((f) => !f)}
+            className="shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:border-[var(--accent)]"
+          >
+            {recallFlipped ? "Xem câu hỏi" : "Lật đáp án"}
+          </button>
+        </section>
+      )}
 
       <ReverseExamPlannerModal
         open={reverseOpen}
@@ -880,223 +1216,141 @@ export function DashboardBento({
       />
 
       {/* THANH NHẮC TIẾT HỌC SẮP TỚI TRONG 60 PHÚT */}
-      {!cleanMode && slots.length > 0 && (() => {
-        const now = new Date();
-        const jsDay = now.getDay(); // 0=Sun..6=Sat
-        const curMins = now.getHours() * 60 + now.getMinutes();
-        const parseHm = (hm: string) => {
-          const [h, m] = hm.split(":").map(Number);
-          return (h ?? 0) * 60 + (m ?? 0);
-        };
-        const upcoming = slots
-          .filter((sl) => sl.dayOfWeek === jsDay || (jsDay === 0 && sl.dayOfWeek === 7))
-          .map((sl) => ({ sl, diff: parseHm(sl.startTime) - curMins, endDiff: parseHm(sl.endTime) - curMins }))
-          .filter((x) => x.diff <= 60 && x.endDiff > 0)
-          .sort((a, b) => a.diff - b.diff)[0];
-        if (!upcoming) return null;
-        return (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-500/35 bg-sky-500/10 px-4 py-2.5 text-xs">
-            <div className="flex items-center gap-2 font-medium text-sky-700 dark:text-sky-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-sky-500" />
-              <span>
-                {upcoming.diff <= 0 ? "Đang diễn ra:" : `Tiết học sắp tới (còn ${upcoming.diff} phút):`}{" "}
-                <strong>{upcoming.sl.title}</strong>
-              </span>
-            </div>
-            <div className="font-mono text-[11px] text-sky-600 dark:text-sky-400">
-              {upcoming.sl.startTime}–{upcoming.sl.endTime}
-              {upcoming.sl.location ? ` · Phòng ${upcoming.sl.location}` : ""}
-            </div>
+      {!cleanMode && upcomingClassIn60 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-500/35 bg-sky-500/10 px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2 font-medium text-sky-700 dark:text-sky-300">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-sky-500" />
+            <span>
+              {upcomingClassIn60.diffM <= 0
+                ? "Đang diễn ra:"
+                : `Tiết học sắp tới (còn ${upcomingClassIn60.diffM} phút):`}{" "}
+              <strong>{upcomingClassIn60.title}</strong>
+            </span>
           </div>
-        );
-      })()}
+          <div className="font-mono text-[11px] text-sky-600 dark:text-sky-400">
+            {upcomingClassIn60.startTime}–{upcomingClassIn60.endTime}
+            {upcomingClassIn60.location ? ` · Phòng ${upcomingClassIn60.location}` : ""}
+          </div>
+        </div>
+      )}
 
       {/* THẺ ƯU TIÊN LÀM TRƯỚC HÔM NAY */}
-      {!cleanMode && (() => {
-        const prioOrder: Record<string, number> = { high: 0, medium: 1, low: 2 };
-        const topTasks = todos
-          .filter((t) => !t.isCompleted)
-          .sort((a, b) => {
-            const pa = prioOrder[a.priority] ?? 2;
-            const pb = prioOrder[b.priority] ?? 2;
-            if (pa !== pb) return pa - pb;
-            return (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999");
-          })
-          .slice(0, 3);
-        const nextEx = [...exams]
-          .filter((ex) => new Date(ex.examDate).getTime() >= Date.now() - 86400000)
-          .sort((a, b) => new Date(a.examDate).getTime() - new Date(b.examDate).getTime())[0];
-        if (topTasks.length === 0 && !nextEx) return null;
-        return (
-          <div className="glass-card rounded-2xl px-4 py-3 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-[var(--text-primary)]">
-                Ưu tiên làm trước hôm nay
+      {!cleanMode && (topPriorityTasks.length > 0 || nearestExamBanner) && (
+        <div className="glass-card rounded-2xl px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-[var(--text-primary)]">
+              Ưu tiên làm trước hôm nay
+            </span>
+            {nearestExamBanner && (
+              <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                Kỳ thi gần nhất: {nearestExamBanner.exam.title} (còn {nearestExamBanner.daysLeft} ngày)
               </span>
-              {nextEx && (
-                <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
-                  Kỳ thi gần nhất: {nextEx.title} (còn{" "}
-                  {Math.max(0, Math.ceil((new Date(nextEx.examDate).getTime() - Date.now()) / 86400000))} ngày)
-                </span>
-              )}
-            </div>
-            {topTasks.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {topTasks.map((t) => (
-                  <span
-                    key={t.id}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        t.priority === "high" ? "bg-rose-500" : t.priority === "medium" ? "bg-amber-500" : "bg-sky-500"
-                      }`}
-                    />
-                    <span className="max-w-[200px] truncate">{t.title}</span>
-                    {t.dueDate && (
-                      <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                        {t.dueDate.slice(5, 10)}
-                      </span>
-                    )}
-                  </span>
-                ))}
-              </div>
             )}
           </div>
-        );
-      })()}
+          {topPriorityTasks.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {topPriorityTasks.map((t) => (
+                <span
+                  key={t.id}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      t.priority === "high" ? "bg-rose-500" : t.priority === "medium" ? "bg-amber-500" : "bg-sky-500"
+                    }`}
+                  />
+                  <span className="max-w-[200px] truncate">{t.title}</span>
+                  {t.dueDate && (
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                      {t.dueDate.slice(5, 10)}
+                    </span>
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* THANH CÂN BẰNG THỜI GIAN THEO MÔN HỌC */}
-      {!cleanMode && subjects.length > 0 && (() => {
-        const subMins = subjects
-          .map((sub) => ({
-            id: sub.id,
-            name: sub.name,
-            color: sub.color,
-            mins: sessions
-              .filter((s) => s.status === "completed" && s.subjectId === sub.id)
-              .reduce((a, b) => a + b.actualMinutes, 0),
-          }))
-          .filter((x) => x.mins > 0)
-          .sort((a, b) => b.mins - a.mins)
-          .slice(0, 4);
-        const tot = subMins.reduce((a, b) => a + b.mins, 0);
-        if (tot === 0) return null;
-        return (
-          <div className="glass-card rounded-2xl px-4 py-3 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-              <span>Cân bằng thời gian theo môn:</span>
-              <div className="flex flex-wrap gap-2.5">
-                {subMins.map((sm) => (
-                  <span key={sm.id} className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: sm.color }} />
-                    {sm.name} ({Math.round((sm.mins / tot) * 100)}%)
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-              {subMins.map((sm) => (
-                <div
-                  key={sm.id}
-                  style={{ width: `${(sm.mins / tot) * 100}%`, backgroundColor: sm.color }}
-                  title={`${sm.name}: ${(sm.mins / 60).toFixed(1)}h`}
-                />
+      {!cleanMode && subjectBalance.total > 0 && (
+        <div className="glass-card rounded-2xl px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+            <span>Cân bằng thời gian theo môn:</span>
+            <div className="flex flex-wrap gap-2.5">
+              {subjectBalance.items.map((sm) => (
+                <span key={sm.id} className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: sm.color }} />
+                  {sm.name} ({Math.round((sm.mins / subjectBalance.total) * 100)}%)
+                </span>
               ))}
             </div>
           </div>
-        );
-      })()}
+          <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+            {subjectBalance.items.map((sm) => (
+              <div
+                key={sm.id}
+                style={{ width: `${(sm.mins / subjectBalance.total) * 100}%`, backgroundColor: sm.color }}
+                title={`${sm.name}: ${(sm.mins / 60).toFixed(1)}h`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* MỐC THÀNH TÍCH TIẾP THEO (NEXT MILESTONE CARD) */}
-      {!cleanMode && (() => {
-        const totalHrs = +(
-          sessions.filter((s) => s.status === "completed").reduce((a, b) => a + b.actualMinutes, 0) / 60
-        ).toFixed(1);
-        const targets = [5, 10, 25, 50, 100, 250, 500];
-        const nextHrs = targets.find((h) => h > totalHrs) ?? Math.ceil((totalHrs + 50) / 50) * 50;
-        const hrsPct = Math.min(100, Math.round((totalHrs / nextHrs) * 100));
-        const nextStreak = [3, 7, 14, 30, 60, 100].find((d) => d > streak) ?? streak + 30;
-        return (
-          <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-xs">
-            <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4 shrink-0 text-amber-500" />
-              <span className="text-[var(--text-secondary)]">
-                Mốc sắp chạm: <strong className="text-[var(--text-primary)]">{nextHrs} giờ học</strong>{" "}
-                (đã đạt {totalHrs}h · còn {Math.max(0, +(nextHrs - totalHrs).toFixed(1))}h) · Chuỗi tiếp theo:{" "}
-                <strong className="text-[var(--accent)]">{nextStreak} ngày</strong>
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                <div className="h-full rounded-full bg-amber-500" style={{ width: `${hrsPct}%` }} />
-              </div>
-              <span className="font-mono text-[11px] font-semibold text-amber-600">{hrsPct}%</span>
-            </div>
+      {!cleanMode && (
+        <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2">
+            <Trophy className="h-4 w-4 shrink-0 text-amber-500" />
+            <span className="text-[var(--text-secondary)]">
+              Mốc sắp chạm: <strong className="text-[var(--text-primary)]">{milestoneInfo.nextHrs} giờ học</strong>{" "}
+              (đã đạt {milestoneInfo.totalHrs}h · còn {Math.max(0, +(milestoneInfo.nextHrs - milestoneInfo.totalHrs).toFixed(1))}h) · Chuỗi tiếp theo:{" "}
+              <strong className="text-[var(--accent)]">{milestoneInfo.nextStreak} ngày</strong>
+            </span>
           </div>
-        );
-      })()}
+          <div className="flex items-center gap-2">
+            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+              <div className="h-full rounded-full bg-amber-500" style={{ width: `${milestoneInfo.hrsPct}%` }} />
+            </div>
+            <span className="font-mono text-[11px] font-semibold text-amber-600">{milestoneInfo.hrsPct}%</span>
+          </div>
+        </div>
+      )}
 
       {/* LỊCH TUẦN THU GỌN (MINI WEEK STRIP) + GỢI Ý MỤC TIÊU NGÀY */}
-      {!cleanMode && (() => {
-        const now = new Date();
-        const dow = now.getDay() === 0 ? 7 : now.getDay();
-        const mondayMs = now.getTime() - (dow - 1) * 86400000;
-        const weekDays = Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(mondayMs + i * 86400000);
-          const iso = getLocalDateIso(d);
-          const studied = (dayMap.get(iso) ?? 0) > 0;
-          const hasExam = exams.some((e) => e.examDate.slice(0, 10) === iso);
-          const hasDue = todos.some((t) => !t.isCompleted && t.dueDate?.slice(0, 10) === iso);
-          return {
-            iso,
-            label: i === 6 ? "CN" : `T${i + 2}`,
-            dayNum: d.getDate(),
-            isToday: iso === todayKey,
-            studied,
-            hasExam,
-            hasDue,
-          };
-        });
-        const avg7 = Math.round(
-          Array.from({ length: 7 }, (_, i) => {
-            const iso = getLocalDateIso(new Date(Date.now() - i * 86400000));
-            return dayMap.get(iso) ?? 0;
-          }).reduce((a, b) => a + b, 0) / 7
-        );
-        return (
-          <section className="glass-card rounded-2xl px-4 py-3 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="grid flex-1 grid-cols-7 gap-1.5">
-                {weekDays.map((wd) => (
-                  <div
-                    key={wd.iso}
-                    className={cn(
-                      "flex flex-col items-center rounded-xl border py-1.5",
-                      wd.isToday
-                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
-                    )}
-                  >
-                    <span className="text-[10px] opacity-80">{wd.label}</span>
-                    <span className="font-mono text-xs">{wd.dayNum}</span>
-                    <div className="mt-1 flex gap-0.5">
-                      {wd.studied && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Đã học" />}
-                      {wd.hasExam && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" title="Kỳ thi" />}
-                      {wd.hasDue && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" title="Việc đến hạn" />}
-                    </div>
+      {!cleanMode && (
+        <section className="glass-card rounded-2xl px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="grid flex-1 grid-cols-7 gap-1.5">
+              {miniWeekData.weekDays.map((wd) => (
+                <div
+                  key={wd.iso}
+                  className={cn(
+                    "flex flex-col items-center rounded-xl border py-1.5",
+                    wd.isToday
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
+                  )}
+                >
+                  <span className="text-[10px] opacity-80">{wd.label}</span>
+                  <span className="font-mono text-xs">{wd.dayNum}</span>
+                  <div className="mt-1 flex gap-0.5">
+                    {wd.studied && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Đã học" />}
+                    {wd.hasExam && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" title="Kỳ thi" />}
+                    {wd.hasDue && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" title="Việc đến hạn" />}
                   </div>
-                ))}
-              </div>
-              {avg7 > 0 && dailyGoal > avg7 * 1.6 && (
-                <div className="max-w-xs text-[11px] text-amber-600 dark:text-amber-400">
-                  💡 TB 7 ngày của bạn là {avg7}p/ngày — có thể hạ nhẹ mục tiêu ({dailyGoal}p) xuống ~{Math.max(30, Math.round((avg7 + 20) / 10) * 10)}p để dễ giữ chuỗi hơn.
                 </div>
-              )}
+              ))}
             </div>
-          </section>
-        );
-      })()}
+            {miniWeekData.avg7 > 0 && dailyGoal > miniWeekData.avg7 * 1.6 && (
+              <div className="max-w-xs text-[11px] text-amber-600 dark:text-amber-400">
+                💡 TB 7 ngày của bạn là {miniWeekData.avg7}p/ngày — có thể hạ nhẹ mục tiêu ({dailyGoal}p) xuống ~{Math.max(30, Math.round((miniWeekData.avg7 + 20) / 10) * 10)}p để dễ giữ chuỗi hơn.
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {nextClassToday && (
         <section className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 border-l-[var(--accent)] px-5 py-3 text-xs">
@@ -1148,36 +1402,7 @@ export function DashboardBento({
       )}
 
       {/* LIVE EXAM SPOTLIGHT COUNTDOWN */}
-      {upcomingExam && (
-        <section className="glass-card card-lift flex flex-wrap items-center justify-between gap-4 border-amber-500/30 p-5">
-          <div>
-            <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">
-              {lang === "vi" ? "Sự kiện sắp tới gần nhất" : "Next Big Milestone"}
-            </span>
-            <h3 className="mt-1 text-base font-medium text-[var(--text-primary)]">
-              {upcomingExam.title}
-            </h3>
-          </div>
-          <div className="flex items-center gap-2 font-mono">
-            {[
-              { val: spDays, lbl: lang === "vi" ? "Ngày" : "D" },
-              { val: spHours, lbl: lang === "vi" ? "Giờ" : "H" },
-              { val: spMins, lbl: lang === "vi" ? "Phút" : "M" },
-              { val: spSecs, lbl: lang === "vi" ? "Giây" : "S" },
-            ].map((b) => (
-              <div
-                key={b.lbl}
-                className="flex min-w-[52px] flex-col items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5"
-              >
-                <span className="text-base font-bold tabular-nums text-[var(--accent)]">
-                  {String(b.val).padStart(2, "0")}
-                </span>
-                <span className="text-[10px] text-[var(--text-muted)]">{b.lbl}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {upcomingExam && <LiveExamSpotlight exam={upcomingExam} lang={lang} />}
 
       {/* TÙY CHỈNH BỐ CỤC DASHBOARD */}
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1245,8 +1470,9 @@ export function DashboardBento({
                 <button
                   key={m}
                   type="button"
+                  disabled={goalSaving}
                   onClick={() => quickUpdateGoal(m)}
-                  className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] ${
+                  className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] disabled:opacity-50 ${
                     dailyGoal === m
                       ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
                       : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
@@ -1275,21 +1501,16 @@ export function DashboardBento({
           </p>
         
               <div className="mt-2.5 flex items-center gap-[3px]" title="30 ngày gần nhất (Xanh: Đã học · Xanh dương: Freeze)">
-                {Array.from({ length: 30 }, (_, i) => {
-                  const d = getLocalDateIso(new Date(Date.now() - (29 - i) * 86400000));
-                  const studied = (dayMap.get(d) ?? 0) > 0;
-                  const frozen = frozenDates.includes(d);
-                  return (
-                    <span
-                      key={d}
-                      title={`${d}: ${studied ? `${dayMap.get(d) ?? 0} phút` : frozen ? "Freeze" : "Nghỉ"}`}
-                      className={cn(
-                        "h-1.5 flex-1 rounded-full",
-                        studied ? "bg-emerald-500" : frozen ? "bg-sky-400" : "bg-[var(--bg-elevated)]"
-                      )}
-                    />
-                  );
-                })}
+                {streak30Days.map((item) => (
+                  <span
+                    key={item.iso}
+                    title={`${item.iso}: ${item.studied ? `${item.mins} phút` : item.frozen ? "Freeze" : "Nghỉ"}`}
+                    className={cn(
+                      "h-1.5 flex-1 rounded-full",
+                      item.studied ? "bg-emerald-500" : item.frozen ? "bg-sky-400" : "bg-[var(--bg-elevated)]"
+                    )}
+                  />
+                ))}
               </div></div>
 
         <div className="glass-card card-lift p-5">
@@ -1301,7 +1522,7 @@ export function DashboardBento({
             {roadmapPct}%
           </div>
           <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-            {doneRoadmapItems} / {allRoadmapItems.length} chặng
+            {doneRoadmapItems} / {allRoadmapCount} chặng
           </p>
         </div>
 
@@ -1313,7 +1534,7 @@ export function DashboardBento({
           <div className="mt-2 font-mono text-2xl font-bold tabular-nums text-[var(--text-primary)]">
             {masteredCards} / {flashcards.length}
           </div>
-          <p className="mt-2 text-[11px] text-[var(--text-muted)]">Mức thuộc ≥ 4/5</p>
+          <p className="mt-2 text-[11px] text-[var(--text-muted)]">Mức thuộc ≥ 3/5</p>
         </div>
       </div>}
 
@@ -1358,9 +1579,10 @@ export function DashboardBento({
                     ctx.fillText("KRONOFLOW · EXAM COUNTDOWN WALL", 64, 82);
                     ctx.fillStyle = "#f8fafc";
                     ctx.font = "bold 46px sans-serif";
-                    const topEx = exams[0];
+                    const topEx = upcomingExam ?? exams[0];
                     if (!topEx) return;
-                    const dLeft = Math.max(0, Math.ceil((new Date(topEx.examDate).getTime() - Date.now()) / 86400000));
+                    const exTs = parseValidDateMs(topEx.examDate);
+                    const dLeft = exTs !== null ? Math.max(0, Math.ceil((exTs - Date.now()) / 86400000)) : 0;
                     ctx.fillText(topEx.title.slice(0, 32), 64, 175);
                     ctx.fillStyle = "#fbbf24";
                     ctx.font = "bold 120px monospace";
@@ -1374,6 +1596,7 @@ export function DashboardBento({
                     a.href = c.toDataURL("image/png");
                     a.download = "kronoflow-exam-countdown.png";
                     a.click();
+                    kfNotify("Đã tải ảnh đếm ngược kỳ thi (PNG)!");
                   }}
                   title="Tải ảnh đếm ngược kỳ thi (PNG)"
                   className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -1426,12 +1649,17 @@ export function DashboardBento({
                 onChange={(e) => setExamDate(e.target.value)}
                 className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1.5 text-xs"
               />
-              <button type="submit" className="btn-primary rounded-xl px-3 py-1.5 text-xs font-medium">
+              <button
+                type="submit"
+                disabled={examSubmitting}
+                title="Thêm kỳ thi mới"
+                className="btn-primary rounded-xl px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+              >
                 <Plus className="h-3.5 w-3.5" />
               </button>
             </form>
-            <ul className="mt-3.5 space-y-2">
-              {exams.some((e) => new Date(e.examDate).getTime() < nowMs) && (
+            {hasPastExams && (
+              <div className="mt-2.5">
                 <button
                   type="button"
                   onClick={() => setHidePastExams((v) => !v)}
@@ -1439,15 +1667,22 @@ export function DashboardBento({
                 >
                   {hidePastExams ? "Hiện lại kỳ thi đã qua" : "Ẩn gọn các kỳ thi đã qua"}
                 </button>
-              )}
-              {exams
-                .filter((e) => !hidePastExams || new Date(e.examDate).getTime() >= nowMs - 86400000)
-                .map((ex) => {
+              </div>
+            )}
+            <ul className="mt-3 space-y-2">
+              {exams.length === 0 ? (
+                <li className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-3 text-center text-xs text-[var(--text-muted)]">
+                  Chưa có kỳ thi hoặc deadline nào. Thêm mốc thi ở ô trên để bật đếm ngược và chia lịch ôn.
+                </li>
+              ) : visibleExams.length === 0 ? (
+                <li className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-3 text-center text-xs text-[var(--text-muted)]">
+                  Tất cả kỳ thi đã qua đang được ẩn.
+                </li>
+              ) : visibleExams.map((ex) => {
                 const prepDone = (examChecks[ex.id] ?? []).length;
                 const readiness = Math.min(100, Math.round((prepDone / EXAM_PREP_STEPS.length) * 100));
-                const diffDays = Math.ceil(
-                  (new Date(ex.examDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-                );
+                const exTs = parseValidDateMs(ex.examDate);
+                const diffDays = exTs !== null ? Math.ceil((exTs - nowMs) / (1000 * 60 * 60 * 24)) : 0;
                 return (
                   <li
                     key={ex.id}
@@ -1464,7 +1699,7 @@ export function DashboardBento({
                     <div className="min-w-0">
                       <div className="truncate font-medium text-[var(--text-primary)]">{ex.title}</div>
                       <div className="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
-                        <span>{new Date(ex.examDate).toLocaleDateString("vi-VN")}</span>
+                        <span>{exTs !== null ? new Date(exTs).toLocaleDateString("vi-VN") : ex.examDate.slice(0, 10)}</span>
                         {readiness > 0 && (
                           <span className="font-mono text-emerald-600 dark:text-emerald-400">
                             Sẵn sàng {readiness}%
@@ -1479,17 +1714,19 @@ export function DashboardBento({
                       {diffDays < 0 && (
                         <button
                           type="button"
+                          disabled={savingGpaExamId === ex.id}
                           onClick={() => handleExamToGpa(ex)}
                           title="Nhập điểm thi vào Sổ điểm GPA"
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400"
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 disabled:opacity-50"
                         >
-                          <GraduationCap className="h-3 w-3" /> Lưu GPA
+                          <GraduationCap className="h-3 w-3" /> {savingGpaExamId === ex.id ? "Đang lưu..." : "Lưu GPA"}
                         </button>
                       )}
                       <button
                         type="button"
+                        disabled={deletingExamId === ex.id}
                         onClick={() => handleDeleteExam(ex.id)}
-                        className="text-[var(--text-muted)] hover:text-rose-500"
+                        className="text-[var(--text-muted)] hover:text-rose-500 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1663,21 +1900,27 @@ export function DashboardBento({
               )}
             </div>
             <ul className="mt-3 space-y-2">
-              {pendingTodos.map((t) => (
-                <li
-                  key={t.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
-                >
-                  <span className="truncate text-[var(--text-primary)]">{t.title}</span>
-                  <button
-                    type="button"
-                    onClick={() => onJumpFocus(t.title)}
-                    className="shrink-0 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--accent)]"
-                  >
-                    Học ngay
-                  </button>
+              {pendingTodos.length === 0 ? (
+                <li className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-3 text-center text-xs text-[var(--text-muted)]">
+                  Tuyệt vời! Bạn không còn việc ưu tiên tồn đọng nào.
                 </li>
-              ))}
+              ) : (
+                pendingTodos.map((t) => (
+                  <li
+                    key={t.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
+                  >
+                    <span className="truncate text-[var(--text-primary)]">{t.title}</span>
+                    <button
+                      type="button"
+                      onClick={() => onJumpFocus(t.title)}
+                      className="shrink-0 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--accent)]"
+                    >
+                      Học ngay
+                    </button>
+                  </li>
+                ))
+              )}
             </ul>
           </section>
         </div>
@@ -1714,45 +1957,55 @@ export function DashboardBento({
               {sessions.length > 0 && (
                 <button
                   type="button"
+                  disabled={clearingSessions}
                   onClick={handleClearRecentSessions}
                   title="Xóa toàn bộ lịch sử phiên học"
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-medium text-rose-500 hover:bg-rose-500/20"
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-medium text-rose-500 hover:bg-rose-500/20 disabled:opacity-50"
                 >
-                  <Trash2 className="h-3 w-3" /> Xóa lịch sử phiên
+                  <Trash2 className="h-3 w-3" /> {clearingSessions ? "Đang xóa..." : "Xóa lịch sử phiên"}
                 </button>
               )}
             </div>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {activityFilter !== "todos" &&
-              sessions.slice(0, 8).map((s) => (
-                <div
-                  key={`act-s-${s.id}`}
-                  className="flex items-start justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
-                >
-                  <div className="min-w-0">
-                    <div className="font-medium text-[var(--text-primary)]">
-                      ⏱ Phiên {s.actualMinutes} phút
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-                      {s.notes || "Tập trung sâu"} · {s.startedAt.slice(0, 10)}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteRecentSession(s.id)}
-                    title="Xóa phiên này khỏi lịch sử"
-                    className="shrink-0 rounded p-0.5 text-[var(--text-muted)] hover:text-rose-500"
+          {((activityFilter === "sessions" && sessions.length === 0) ||
+            (activityFilter === "todos" && recentCompletedTodos.length === 0) ||
+            (activityFilter === "all" && sessions.length === 0 && recentCompletedTodos.length === 0)) ? (
+            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-4 text-center text-xs text-[var(--text-muted)]">
+              {activityFilter === "sessions"
+                ? "Chưa có phiên học nào được ghi nhận."
+                : activityFilter === "todos"
+                ? "Chưa có công việc nào được đánh dấu hoàn thành."
+                : "Chưa có hoạt động tập trung hoặc việc hoàn thành gần đây."}
+            </div>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {activityFilter !== "todos" &&
+                sessions.slice(0, 8).map((s) => (
+                  <div
+                    key={`act-s-${s.id}`}
+                    className="flex items-start justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
-            {activityFilter !== "sessions" &&
-              todos
-                .filter((t) => t.isCompleted)
-                .slice(0, 4)
-                .map((t) => (
+                    <div className="min-w-0">
+                      <div className="font-medium text-[var(--text-primary)]">
+                        ⏱ Phiên {s.actualMinutes} phút
+                      </div>
+                      <div className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+                        {s.notes || "Tập trung sâu"} · {s.startedAt.slice(0, 10)}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={deletingSessionId === s.id}
+                      onClick={() => handleDeleteRecentSession(s.id)}
+                      title="Xóa phiên này khỏi lịch sử"
+                      className="shrink-0 rounded p-0.5 text-[var(--text-muted)] hover:text-rose-500 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              {activityFilter !== "sessions" &&
+                recentCompletedTodos.map((t) => (
                   <div
                     key={`act-t-${t.id}`}
                     className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
@@ -1763,7 +2016,8 @@ export function DashboardBento({
                     <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">Đã hoàn thành</div>
                   </div>
                 ))}
-          </div>
+            </div>
+          )}
         </section>
       )}
     </div>
