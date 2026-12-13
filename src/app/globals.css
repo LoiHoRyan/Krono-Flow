@@ -39,12 +39,11 @@ h3,
 /* Tactile Spring Buttons */
 button,
 a[role="button"] {
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 200ms ease,
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    opacity 180ms ease;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
 }
 
 button:not(:disabled):hover {
@@ -89,14 +88,11 @@ button:not(:disabled):active {
 /* Surface Cards with Smooth Lift */
 .glass-card {
   background: color-mix(in srgb, var(--bg-surface) calc(var(--glass-opacity, 0.96) * 100%), transparent);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(6px);
   border-radius: var(--card-radius);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms ease,
-    border-color 260ms ease,
-    background-color 220ms ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  transition: border-color 160ms ease, box-shadow 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark .glass-card {
@@ -121,29 +117,29 @@ button:not(:disabled):active {
 @keyframes riseIn {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.99);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 @keyframes fadeInClean {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.65; }
+  to { opacity: 1; }
 }
 .animate-tab-in {
-  animation: fadeInClean 240ms ease-out;
+  animation: fadeInClean 100ms ease-out;
 }
 
 .stagger-grid > * {
-  animation: riseIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: riseIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.stagger-grid > *:nth-child(1) { animation-delay: 30ms; }
-.stagger-grid > *:nth-child(2) { animation-delay: 80ms; }
-.stagger-grid > *:nth-child(3) { animation-delay: 130ms; }
-.stagger-grid > *:nth-child(4) { animation-delay: 180ms; }
+.stagger-grid > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-grid > *:nth-child(2) { animation-delay: 20ms; }
+.stagger-grid > *:nth-child(3) { animation-delay: 40ms; }
+.stagger-grid > *:nth-child(4) { animation-delay: 60ms; }
 
 /* Animated Progress Bar Sheen */
 @keyframes progressSheen {
@@ -365,11 +361,7 @@ body {
   }
 }
 .kf-modal-in {
-  animation: kfModalIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.glass-card {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
-  transition: border-color 180ms ease, box-shadow 220ms ease, transform 220ms ease;
+  animation: kfModalIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .btn-primary:active {
   transform: scale(0.98);

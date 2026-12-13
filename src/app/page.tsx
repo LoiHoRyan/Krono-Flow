@@ -2,7 +2,7 @@
 
 import { kfConfirm } from "@/lib/notify";
 
-import { useCallback, useEffect, useState, useRef } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   LayoutDashboard,
   Timer,
@@ -62,7 +62,20 @@ import {
 } from "lucide-react";
 import {cn, formatDuration, normalizeVi, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { playUiTick } from "@/lib/ui-sounds";
-import { applyThemeToDocument, computeLevelInfo, WALLPAPERS } from "@/lib/themes";
+import {
+  APPEARANCE_RESET_EVENT,
+  applyThemeToDocument,
+  computeLevelInfo,
+  DEFAULT_APPEARANCE,
+  FONT_SCALE_CHANGE_EVENT,
+  isDarkTheme,
+  resolveBorderRadiusId,
+  resolveCustomAccent,
+  resolveFontStyleId,
+  resolveThemeId,
+  resolveWallpaper,
+  WALLPAPERS,
+} from "@/lib/themes";
 import dynamic from "next/dynamic";
 import { LanguageProvider, LanguageToggle, useLang } from "@/lib/i18n";
 import { AuthScreen } from "@/components/AuthScreen";
@@ -89,16 +102,29 @@ import type { GoalRecord, TimeBlockRecord } from "@/components/GoalsTimeblockPan
 import type { ExpenseRecord } from "@/components/ExpensesPanel";
 import type { ExtendedUserProfile } from "@/components/StudioSettingsPanel";
 
-const PomodoroTimer = dynamic(() => import("@/components/PomodoroTimer").then((m) => m.PomodoroTimer), { ssr: false });
-const SubjectTodoPanel = dynamic(() => import("@/components/SubjectTodoPanel").then((m) => m.SubjectTodoPanel), { ssr: false });
-const RoadmapPanel = dynamic(() => import("@/components/RoadmapPanel").then((m) => m.RoadmapPanel), { ssr: false });
-const AnalyticsPanel = dynamic(() => import("@/components/AnalyticsPanel").then((m) => m.AnalyticsPanel), { ssr: false });
-const NotesFlashcardsPanel = dynamic(() => import("@/components/NotesFlashcardsPanel").then((m) => m.NotesFlashcardsPanel), { ssr: false });
-const ScheduleGpaPanel = dynamic(() => import("@/components/ScheduleGpaPanel").then((m) => m.ScheduleGpaPanel), { ssr: false });
-const HabitsVaultPanel = dynamic(() => import("@/components/HabitsVaultPanel").then((m) => m.HabitsVaultPanel), { ssr: false });
-const GoalsTimeblockPanel = dynamic(() => import("@/components/GoalsTimeblockPanel").then((m) => m.GoalsTimeblockPanel), { ssr: false });
-const ExpensesPanel = dynamic(() => import("@/components/ExpensesPanel").then((m) => m.ExpensesPanel), { ssr: false });
-const StudioSettingsPanel = dynamic(() => import("@/components/StudioSettingsPanel").then((m) => m.StudioSettingsPanel), { ssr: false });
+function TabLoadingSkeleton() {
+  return (
+    <div className="space-y-4">
+      <div className="skeleton-box h-24 w-full rounded-2xl" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="skeleton-box h-36 rounded-2xl" />
+        <div className="skeleton-box h-36 rounded-2xl" />
+        <div className="skeleton-box h-36 rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
+const PomodoroTimer = dynamic(() => import("@/components/PomodoroTimer").then((m) => m.PomodoroTimer), { ssr: false, loading: TabLoadingSkeleton });
+const SubjectTodoPanel = dynamic(() => import("@/components/SubjectTodoPanel").then((m) => m.SubjectTodoPanel), { ssr: false, loading: TabLoadingSkeleton });
+const RoadmapPanel = dynamic(() => import("@/components/RoadmapPanel").then((m) => m.RoadmapPanel), { ssr: false, loading: TabLoadingSkeleton });
+const AnalyticsPanel = dynamic(() => import("@/components/AnalyticsPanel").then((m) => m.AnalyticsPanel), { ssr: false, loading: TabLoadingSkeleton });
+const NotesFlashcardsPanel = dynamic(() => import("@/components/NotesFlashcardsPanel").then((m) => m.NotesFlashcardsPanel), { ssr: false, loading: TabLoadingSkeleton });
+const ScheduleGpaPanel = dynamic(() => import("@/components/ScheduleGpaPanel").then((m) => m.ScheduleGpaPanel), { ssr: false, loading: TabLoadingSkeleton });
+const HabitsVaultPanel = dynamic(() => import("@/components/HabitsVaultPanel").then((m) => m.HabitsVaultPanel), { ssr: false, loading: TabLoadingSkeleton });
+const GoalsTimeblockPanel = dynamic(() => import("@/components/GoalsTimeblockPanel").then((m) => m.GoalsTimeblockPanel), { ssr: false, loading: TabLoadingSkeleton });
+const ExpensesPanel = dynamic(() => import("@/components/ExpensesPanel").then((m) => m.ExpensesPanel), { ssr: false, loading: TabLoadingSkeleton });
+const StudioSettingsPanel = dynamic(() => import("@/components/StudioSettingsPanel").then((m) => m.StudioSettingsPanel), { ssr: false, loading: TabLoadingSkeleton });
 
 const QuickScratchpad = dynamic(() => import("@/components/QuickScratchpad").then((m) => m.QuickScratchpad), { ssr: false });
 const QuickCaptureModal = dynamic(() => import("@/components/QuickCaptureModal").then((m) => m.QuickCaptureModal), { ssr: false });
@@ -238,6 +264,109 @@ const NAV_DEF: { id: TabId; icon: typeof Timer }[] = [
   { id: "settings", icon: Sliders },
 ];
 
+const NAV_BY_ID: Record<TabId, { id: TabId; icon: typeof Timer }> = Object.fromEntries(
+  NAV_DEF.map((item) => [item.id, item])
+) as Record<TabId, { id: TabId; icon: typeof Timer }>;
+
+const TAB_LOADERS: Partial<Record<TabId, () => Promise<unknown>>> = {
+  focus: () => import("@/components/PomodoroTimer"),
+  planner: () => import("@/components/SubjectTodoPanel"),
+  roadmaps: () => import("@/components/RoadmapPanel"),
+  analytics: () => import("@/components/AnalyticsPanel"),
+  knowledge: () => import("@/components/NotesFlashcardsPanel"),
+  schedule: () => import("@/components/ScheduleGpaPanel"),
+  habits: () => import("@/components/HabitsVaultPanel"),
+  goals: () => import("@/components/GoalsTimeblockPanel"),
+  expenses: () => import("@/components/ExpensesPanel"),
+  settings: () => import("@/components/StudioSettingsPanel"),
+};
+
+const prefetchedTabChunks = new Set<TabId>();
+function prefetchTabChunk(id: TabId) {
+  if (prefetchedTabChunks.has(id)) return;
+  const loader = TAB_LOADERS[id];
+  if (!loader) return;
+  prefetchedTabChunks.add(id);
+  loader().catch(() => {
+    prefetchedTabChunks.delete(id);
+  });
+}
+
+const CACHEABLE_TABS: ReadonlySet<TabId> = new Set([
+  "schedule",
+  "planner",
+  "habits",
+  "roadmaps",
+  "expenses",
+  "analytics",
+]);
+
+const CachedTabPanel = memo(
+  function CachedTabPanel({
+    active,
+    children,
+  }: {
+    active: boolean;
+    children: React.ReactNode;
+  }) {
+    return (
+      <div
+        data-active-tab={active ? "true" : "false"}
+        className={active ? "animate-tab-in" : "hidden"}
+        aria-hidden={!active}
+      >
+        {children}
+      </div>
+    );
+  },
+  (prev, next) => !prev.active && !next.active
+);
+
+const WorkspaceTimerBridge = memo(function WorkspaceTimerBridge({
+  tabTitle,
+}: {
+  tabTitle: string;
+}) {
+  const timer = useTimer();
+  const timerRef = useRef(timer);
+  timerRef.current = timer;
+
+  useEffect(() => {
+    if (!timer.isRunning) return;
+    const onUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onUnload);
+    return () => window.removeEventListener("beforeunload", onUnload);
+  }, [timer.isRunning]);
+
+  useEffect(() => {
+    if (timer.isRunning) return;
+    try {
+      document.title = `${tabTitle} · KronoFlow`;
+    } catch {
+      // ignore
+    }
+  }, [tabTitle, timer.isRunning]);
+
+  useEffect(() => {
+    const onToggleTimer = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.altKey && e.code === "Space") {
+        e.preventDefault();
+        if (timerRef.current.isRunning) timerRef.current.pause();
+        else timerRef.current.start();
+      }
+    };
+    window.addEventListener("keydown", onToggleTimer);
+    return () => window.removeEventListener("keydown", onToggleTimer);
+  }, []);
+
+  return null;
+});
+
 const NAV_GROUPS: { titleVi: string; titleEn: string; ids: TabId[] }[] = [
   { titleVi: "Không gian chính", titleEn: "Workspace", ids: ["dashboard", "focus"] },
   { titleVi: "Kế hoạch & Học tập", titleEn: "Planning", ids: ["schedule", "planner", "goals"] },
@@ -323,34 +452,38 @@ interface WorkspaceProps {
 
 function KronoFlowWorkspace(props: WorkspaceProps) {
   const { lang, t } = useLang();
-  const timer = useTimer();
-  const timerRef = useRef(timer);
-  timerRef.current = timer;
+  const [selectedTab, setSelectedTab] = useState<TabId>("dashboard");
   const [tab, setTabRaw] = useState<TabId>("dashboard");
+  const [isTabPending, startTabTransition] = useTransition();
+  const [visitedTabs, setVisitedTabs] = useState<Partial<Record<TabId, true>>>({});
+  const selectedTabRef = useRef<TabId>("dashboard");
   const prevTabRef = useRef<TabId>("dashboard");
-  useEffect(() => {
-    if (!timer.isRunning) return;
-    const onUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", onUnload);
-    return () => window.removeEventListener("beforeunload", onUnload);
-  }, [timer.isRunning]);
   const lastTabRef = useRef<TabId>("dashboard");
+  const scrollMapRef = useRef<Record<string, number>>({});
+  const scrollRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const rawParam = params.get("tab")?.trim().toLowerCase();
       const mappedParam = (rawParam === "pomodoro" ? "focus" : rawParam) as TabId | undefined;
-      if (mappedParam && NAV_DEF.some((n) => n.id === mappedParam)) {
+      if (mappedParam && NAV_BY_ID[mappedParam]) {
+        selectedTabRef.current = mappedParam;
+        setSelectedTab(mappedParam);
         setTabRaw(mappedParam);
+        if (CACHEABLE_TABS.has(mappedParam)) {
+          setVisitedTabs((prev) => (prev[mappedParam] ? prev : { ...prev, [mappedParam]: true }));
+        }
         return;
       }
       const saved = (localStorage.getItem("kronoflow-last-tab-v1") || localStorage.getItem("kronoflow-last-tab")) as TabId | null;
-      if (saved && NAV_DEF.some((n) => n.id === saved)) {
+      if (saved && NAV_BY_ID[saved]) {
+        selectedTabRef.current = saved;
+        setSelectedTab(saved);
         setTabRaw(saved);
+        if (CACHEABLE_TABS.has(saved)) {
+          setVisitedTabs((prev) => (prev[saved] ? prev : { ...prev, [saved]: true }));
+        }
       }
     } catch {
       // ignore
@@ -359,53 +492,107 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
 
   useEffect(() => {
     try {
-      safeSetItem("kronoflow-last-tab-v1", tab);
+      safeSetItem("kronoflow-last-tab-v1", selectedTab);
+      safeSetItem("kronoflow-last-tab", selectedTab);
+      if (selectedTab !== "dashboard") {
+        safeSetItem("kronoflow-last-context", selectedTab);
+      }
     } catch {
       // ignore
     }
-    if (lastTabRef.current !== tab) {
+    if (lastTabRef.current !== selectedTab) {
       prevTabRef.current = lastTabRef.current;
-      lastTabRef.current = tab;
+      lastTabRef.current = selectedTab;
       try {
-        const nextUrl = tab === "dashboard" ? "/" : `/?tab=${tab}`;
+        const nextUrl = selectedTab === "dashboard" ? "/" : `/?tab=${selectedTab}`;
         window.history.replaceState(null, "", nextUrl);
       } catch {
         // ignore
       }
     }
-  }, [tab]);
+  }, [selectedTab]);
 
   useEffect(() => {
-    if (timer.isRunning) return;
-    try {
-      document.title = `${t(`nav_${tab}`)} · KronoFlow`;
-    } catch {
-      // ignore
-    }
-  }, [tab, timer.isRunning, t]);
+    const priorityOrder: TabId[] = [
+      "focus",
+      "planner",
+      "schedule",
+      "knowledge",
+      "settings",
+      "goals",
+      "habits",
+      "analytics",
+      "roadmaps",
+      "expenses",
+    ];
+    let cancelled = false;
+    let idx = 0;
+    let timerId: number | null = null;
+    let idleId: number | null = null;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const scheduleNext = () => {
+      if (cancelled || idx >= priorityOrder.length) return;
+      const nextId = priorityOrder[idx++]!;
+      const run = () => {
+        if (cancelled) return;
+        prefetchTabChunk(nextId);
+        timerId = window.setTimeout(scheduleNext, 180);
+      };
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(run, { timeout: 1500 });
+      } else {
+        timerId = window.setTimeout(run, 300);
+      }
+    };
+
+    timerId = window.setTimeout(scheduleNext, 600);
+    return () => {
+      cancelled = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
+    };
+  }, []);
+
   const [isOffline, setIsOffline] = useState(false);
   const [hiddenTabs, setHiddenTabs] = useState<string[]>([]);
   const [collapsedGroups, setCollapsedGroups] = useState<string[]>([]);
-  const [scrollMap, setScrollMap] = useState<Record<string, number>>({});
 
-  const setTab = useCallback(
-    (next: TabId) => {
-      if (typeof window !== "undefined") {
-        setScrollMap((prev) => ({ ...prev, [tab]: window.scrollY }));
-      }
-      if (next !== "dashboard") {
-        safeSetItem("kronoflow-last-context", next);
-      }
+  const setTab = useCallback((next: TabId) => {
+    if (next === selectedTabRef.current) return;
+    prefetchTabChunk(next);
+    if (typeof window !== "undefined") {
+      scrollMapRef.current[selectedTabRef.current] = window.scrollY;
+    }
+    selectedTabRef.current = next;
+    setSelectedTab(next);
+    playUiTick("tab");
+    startTabTransition(() => {
       setTabRaw(next);
-      safeSetItem("kronoflow-last-tab", next);
-      playUiTick("tab");
-      setTimeout(() => {
-        const y = scrollMap[next] ?? 0;
-        if (typeof window !== "undefined") window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
-      }, 40);
-    },
-    [tab, scrollMap]
-  );
+      if (CACHEABLE_TABS.has(next)) {
+        setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
+      }
+    });
+    if (typeof window !== "undefined") {
+      if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
+      scrollRafRef.current = requestAnimationFrame(() => {
+        scrollRafRef.current = null;
+        const y = scrollMapRef.current[next] ?? 0;
+        window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (localStorage.getItem("kronoflow-high-contrast") === "on") {
@@ -423,7 +610,10 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     if (localStorage.getItem("kronoflow-flat-cards") === "on") {
       document.documentElement.classList.add("flat-cards");
     }
-    const onScroll = () => setShowScrollTop(window.scrollY > 360);
+    const onScroll = () => {
+      const next = window.scrollY > 360;
+      setShowScrollTop((prev) => (prev === next ? prev : next));
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     if (localStorage.getItem("kronoflow-hide-hints") === "1") {
       setShowHints(false);
@@ -681,6 +871,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     setFontScale(next);
     safeSetItem("kronoflow-font-scale", next);
     document.documentElement.style.fontSize = next;
+    window.dispatchEvent(new Event(FONT_SCALE_CHANGE_EVENT));
     notify(`Cỡ chữ toàn trang: ${next === "95%" ? "Gọn (95%)" : next === "108%" ? "Lớn (108%)" : "Gốc (100%)"}`);
   };
 
@@ -822,10 +1013,79 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     setSidebarMode((m) => (m === "full" ? "compact" : m === "compact" ? "hidden" : "full"));
   };
 
+  const resetWorkspaceDisplayState = useCallback(() => {
+    setFontScale(DEFAULT_APPEARANCE.fontScale);
+    setUiDensity(DEFAULT_APPEARANCE.uiDensity);
+    setCrispBorder(DEFAULT_APPEARANCE.crispBorder);
+    setWideLayout(false);
+    setWarmLevel(DEFAULT_APPEARANCE.warmLevel);
+    setPrivacyMode(false);
+  }, []);
+
+  const handleResetAppearance = useCallback(() => {
+    resetWorkspaceDisplayState();
+    props.onApplyLocalTheme(
+      DEFAULT_APPEARANCE.theme,
+      DEFAULT_APPEARANCE.wallpaper,
+      DEFAULT_APPEARANCE.customAccent,
+      DEFAULT_APPEARANCE.fontStyle,
+      DEFAULT_APPEARANCE.borderRadius
+    );
+  }, [props.onApplyLocalTheme, resetWorkspaceDisplayState]);
+
+  useEffect(() => {
+    const syncFontScale = () => {
+      try {
+        const savedScale = localStorage.getItem("kronoflow-font-scale");
+        const nextScale: "95%" | "100%" | "108%" =
+          savedScale === "95%" || savedScale === "108%" ? savedScale : "100%";
+        setFontScale(nextScale);
+        document.documentElement.style.fontSize = nextScale;
+      } catch {
+        // ignore
+      }
+    };
+
+    const syncDisplayPrefs = () => {
+      syncFontScale();
+      try {
+        const d = localStorage.getItem("kronoflow-ui-density");
+        const nextDensity: "compact" | "cozy" | "spacious" =
+          d === "compact" || d === "spacious" ? d : "cozy";
+        setUiDensity(nextDensity);
+        document.documentElement.dataset.uiDensity = nextDensity;
+
+        const cb = localStorage.getItem("kronoflow-crisp-border") === "on";
+        setCrispBorder(cb);
+        document.documentElement.dataset.crispBorder = cb ? "on" : "off";
+
+        const wl = localStorage.getItem("kronoflow-wide-layout") === "on";
+        setWideLayout(wl);
+
+        const wv = Number(localStorage.getItem("kronoflow-warm-filter") || "0");
+        setWarmLevel(isNaN(wv) ? 0 : wv);
+
+        const rawHidden = localStorage.getItem("kronoflow-hidden-tabs");
+        setHiddenTabs(rawHidden ? JSON.parse(rawHidden) : []);
+      } catch {
+        // ignore
+      }
+    };
+
+    window.addEventListener(FONT_SCALE_CHANGE_EVENT, syncFontScale);
+    window.addEventListener("kronoflow-display-sync", syncDisplayPrefs);
+    window.addEventListener(APPEARANCE_RESET_EVENT, resetWorkspaceDisplayState);
+    return () => {
+      window.removeEventListener(FONT_SCALE_CHANGE_EVENT, syncFontScale);
+      window.removeEventListener("kronoflow-display-sync", syncDisplayPrefs);
+      window.removeEventListener(APPEARANCE_RESET_EVENT, resetWorkspaceDisplayState);
+    };
+  }, [resetWorkspaceDisplayState]);
+
   useEffect(() => {
     const autoMode = localStorage.getItem("kronoflow-auto-theme") === "on";
     const hr = new Date().getHours();
-    const effectiveTheme = autoMode ? (hr >= 19 || hr < 6 ? "nord-slate" : "pure-white") : props.themeId;
+    const effectiveTheme = autoMode ? (hr >= 19 || hr < 6 ? "charcoal" : "pure-white") : props.themeId;
     applyThemeToDocument(effectiveTheme, props.customAccent, props.fontStyle, props.borderRadius);
     const savedDensity = localStorage.getItem("kronoflow-density");
     document.documentElement.classList.toggle("compact-ui", savedDensity === "compact");
@@ -974,10 +1234,6 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
       } else if (e.key.toLowerCase() === "p" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         setPrivacyMode((v) => !v);
-      } else if (e.altKey && e.code === "Space") {
-        e.preventDefault();
-        if (timerRef.current.isRunning) timerRef.current.pause();
-        else timerRef.current.start();
       } else if (e.altKey && e.key.toLowerCase() === "b") {
         e.preventDefault();
         setTab(prevTabRef.current);
@@ -1025,7 +1281,9 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         dispatchMediaCommand({ type: "next" });
       } else if (e.altKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
-        const el = document.querySelector<HTMLInputElement>('main input[type="text"]');
+        const el = document.querySelector<HTMLInputElement>(
+          'main [data-active-tab="true"] input[type="text"], main input[type="text"]'
+        );
         if (el) el.focus();
       } else if (e.altKey && e.key >= "1" && e.key <= "9") {
         const target = NAV_DEF[Number(e.key) - 1];
@@ -1039,7 +1297,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const handleExportBackup = () => {
+  const handleExportBackup = useCallback(() => {
     const payload = {
       exportedAt: new Date().toISOString(),
       user: props.user,
@@ -1068,31 +1326,127 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
     a.click();
     URL.revokeObjectURL(url);
     notify("Đã tải xuống tệp sao lưu JSON!");
-  };
+  }, [
+    notify,
+    props.exams,
+    props.expenses,
+    props.flashcards,
+    props.goals,
+    props.grades,
+    props.habits,
+    props.notes,
+    props.reflections,
+    props.resources,
+    props.roadmaps,
+    props.sessions,
+    props.slots,
+    props.subjects,
+    props.timeBlocks,
+    props.todos,
+    props.user,
+  ]);
 
   const todayIso = getLocalDateIso();
-  const todayFocusedMins = props.sessions
-    .filter((s) => s.status === "completed" && getLocalDateIso(new Date(s.startedAt)) === todayIso)
-    .reduce((a, b) => a + b.actualMinutes, 0);
-  const headerGoalPct = Math.min(
-    100,
-    Math.round((todayFocusedMins / Math.max(1, props.user?.dailyGoalMinutes ?? 120)) * 100)
+  const { todayFocusedMins, totalCompletedMinutes, totalStudyHours } = useMemo(() => {
+    let todayMins = 0;
+    let totalMins = 0;
+    for (const s of props.sessions) {
+      if (s.status !== "completed") continue;
+      totalMins += s.actualMinutes;
+      if (getLocalDateIso(new Date(s.startedAt)) === todayIso) {
+        todayMins += s.actualMinutes;
+      }
+    }
+    return {
+      todayFocusedMins: todayMins,
+      totalCompletedMinutes: totalMins,
+      totalStudyHours: totalMins / 60,
+    };
+  }, [props.sessions, todayIso]);
+
+  const headerGoalPct = useMemo(
+    () =>
+      Math.min(
+        100,
+        Math.round((todayFocusedMins / Math.max(1, props.user?.dailyGoalMinutes ?? 120)) * 100)
+      ),
+    [todayFocusedMins, props.user?.dailyGoalMinutes]
   );
 
-  const wpPreset = WALLPAPERS.find((w) => w.id === props.wallpaper);
-  const bgStyle: React.CSSProperties = props.wallpaper.startsWith("http")
-    ? {
+  const overdueTodoCount = useMemo(
+    () =>
+      props.todos.filter(
+        (td) => !td.isCompleted && td.dueDate && td.dueDate.slice(0, 10) < todayIso
+      ).length,
+    [props.todos, todayIso]
+  );
+
+  const dueFlashcardCount = useMemo(() => {
+    const nowMs = Date.now();
+    return props.flashcards.filter(
+      (fc) => !fc.nextReviewAt || new Date(fc.nextReviewAt).getTime() <= nowMs
+    ).length;
+  }, [props.flashcards]);
+
+  const levelInfo = useMemo(() => {
+    const completedTodos = props.todos.filter((td) => td.isCompleted).length;
+    const masteredCards = props.flashcards.filter((fc) => fc.mastery >= 3).length;
+    return computeLevelInfo(totalCompletedMinutes, completedTodos, masteredCards);
+  }, [totalCompletedMinutes, props.todos, props.flashcards]);
+
+  const nextExamInfo = useMemo(() => {
+    if (!showExamPill || props.exams.length === 0) return null;
+    const nowT = Date.now();
+    const nextEx = [...props.exams]
+      .filter((ex) => new Date(ex.examDate).getTime() >= nowT - 86400000)
+      .sort((a, b) => new Date(a.examDate).getTime() - new Date(b.examDate).getTime())[0];
+    if (!nextEx) return null;
+    const days = Math.max(0, Math.ceil((new Date(nextEx.examDate).getTime() - nowT) / 86400000));
+    return { exam: nextEx, days };
+  }, [showExamPill, props.exams]);
+
+  const bgStyle: React.CSSProperties = useMemo(() => {
+    const wpPreset = WALLPAPERS.find((w) => w.id === props.wallpaper);
+    if (props.wallpaper.startsWith("http")) {
+      return {
         backgroundImage: `linear-gradient(rgba(15,23,42,0.52), rgba(15,23,42,0.62)), url(${props.wallpaper})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
-      }
-    : props.wallpaper === "dots" || props.wallpaper === "grid"
-    ? { backgroundImage: wpPreset?.style, backgroundSize: "22px 22px" }
-    : { backgroundImage: wpPreset?.style ?? "none" };
+      };
+    }
+    if (props.wallpaper === "dots" || props.wallpaper === "grid") {
+      return { backgroundImage: wpPreset?.style, backgroundSize: "22px 22px" };
+    }
+    return { backgroundImage: wpPreset?.style ?? "none" };
+  }, [props.wallpaper]);
+
+  const handleOpenWeeklyReview = useCallback(() => setReviewOpen(true), []);
+  const handleResumeTab = useCallback((id: string) => setTab(id as TabId), [setTab]);
+  const handleJumpFocus = useCallback(
+    (title?: string) => {
+      if (title) setFocusedTaskTitle(title);
+      setTab("focus");
+    },
+    [setTab]
+  );
+  const handleClearFocusedTask = useCallback(() => setFocusedTaskTitle(null), []);
+  const handleSessionSaved = useCallback(() => {
+    notify("Đã lưu phiên tập trung vào PostgreSQL!");
+    props.onRefresh();
+  }, [notify, props.onRefresh]);
+  const handleFocusTask = useCallback(
+    (title: string) => {
+      setFocusedTaskTitle(title);
+      setTab("focus");
+    },
+    [setTab]
+  );
+  const handleOpenOnboarding = useCallback(() => setOnboardingOpen(true), []);
 
   return (
     <div className="relative min-h-screen lg:flex" style={bgStyle}>
+      <WorkspaceTimerBridge tabTitle={t(`nav_${selectedTab}`)} />
       <TopFocusBar />
       <ConfettiBurst triggerKey={confettiKey} />
       {padOpen && <QuickScratchpad open={padOpen} onClose={() => setPadOpen(false)} onRefresh={props.onRefresh} />}
@@ -1582,7 +1936,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                 </div>
                 <div className="space-y-0.5">
                   {pinnedTabs.map((pid) => {
-                    const item = NAV_DEF.find((n) => n.id === pid);
+                    const item = NAV_BY_ID[pid];
                     if (!item) return null;
                     const Icon = item.icon;
                     return (
@@ -1590,9 +1944,11 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                         key={`pin-${item.id}`}
                         type="button"
                         onClick={() => setTab(item.id)}
+                        onMouseEnter={() => prefetchTabChunk(item.id)}
+                        onFocus={() => prefetchTabChunk(item.id)}
                         className={cn(
                           "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium",
-                          tab === item.id
+                          selectedTab === item.id
                             ? "border-l-[3px] border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-sm"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                         )}
@@ -1632,7 +1988,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                 <div className="space-y-0.5">
                   {grp.ids.map((id) => {
                     if (hiddenTabs.includes(id)) return null;
-                    const item = NAV_DEF.find((n) => n.id === id);
+                    const item = NAV_BY_ID[id];
                     if (!item) return null;
                     const Icon = item.icon;
                     const isPinned = pinnedTabs.includes(item.id);
@@ -1641,11 +1997,13 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                         <button
                           type="button"
                           onClick={() => setTab(item.id)}
+                          onMouseEnter={() => prefetchTabChunk(item.id)}
+                          onFocus={() => prefetchTabChunk(item.id)}
                           title={t(`nav_${item.id}`)}
                           className={cn(
                             "flex flex-1 items-center rounded-xl text-left text-[13px] font-medium",
                             sidebarMode === "full" ? "gap-2.5 px-3 py-2" : "justify-center p-2.5",
-                            tab === item.id
+                            selectedTab === item.id
                               ? "border-l-[3px] border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-sm"
                               : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                           )}
@@ -1654,26 +2012,16 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                           {sidebarMode === "full" && (
                             <span className="flex flex-1 items-center justify-between gap-1 truncate">
                               <span className="truncate">{t(`nav_${item.id}`)}</span>
-                              {item.id === "planner" && (() => {
-                                const ov = props.todos.filter(
-                                  (td) => !td.isCompleted && td.dueDate && td.dueDate.slice(0, 10) < todayIso
-                                ).length;
-                                return ov > 0 ? (
-                                  <span className="rounded-full bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-500">
-                                    {ov}
-                                  </span>
-                                ) : null;
-                              })()}
-                              {item.id === "knowledge" && (() => {
-                                const due = props.flashcards.filter(
-                                  (fc) => !fc.nextReviewAt || new Date(fc.nextReviewAt).getTime() <= Date.now()
-                                ).length;
-                                return due > 0 ? (
-                                  <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
-                                    {due}
-                                  </span>
-                                ) : null;
-                              })()}
+                              {item.id === "planner" && overdueTodoCount > 0 && (
+                                <span className="rounded-full bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-rose-500">
+                                  {overdueTodoCount}
+                                </span>
+                              )}
+                              {item.id === "knowledge" && dueFlashcardCount > 0 && (
+                                <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
+                                  {dueFlashcardCount}
+                                </span>
+                              )}
                             </span>
                           )}
                         </button>
@@ -1701,32 +2049,24 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
         </div>
 
         <div className={cn("border-t border-[var(--border-subtle)] pt-3", sidebarMode === "full" ? "w-56" : "w-full")}>
-          {sidebarMode === "full" && (() => {
-            const totalMins = props.sessions
-              .filter((s) => s.status === "completed")
-              .reduce((a, b) => a + b.actualMinutes, 0);
-            const completedTodos = props.todos.filter((td) => td.isCompleted).length;
-            const masteredCards = props.flashcards.filter((fc) => fc.mastery >= 3).length;
-            const lvInfo = computeLevelInfo(totalMins, completedTodos, masteredCards);
-            return (
-              <div
-                className="mb-3 px-1"
-                title={`Cấp ${lvInfo.level} · ${lvInfo.rank} (${lvInfo.xp} XP tổng) — Tiến độ lên Cấp ${lvInfo.level + 1}`}
-              >
-                <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
-                  <span className="font-semibold text-[var(--text-secondary)]">
-                    Cấp {lvInfo.level} · {lvInfo.rank}
-                  </span>
-                  <span className="font-mono">
-                    {lvInfo.currentLevelXp}/{lvInfo.nextLevelXp} XP
-                  </span>
-                </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                  <div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{ width: `${lvInfo.pct}%` }} />
-                </div>
+          {sidebarMode === "full" && (
+            <div
+              className="mb-3 px-1"
+              title={`Cấp ${levelInfo.level} · ${levelInfo.rank} (${levelInfo.xp} XP tổng) — Tiến độ lên Cấp ${levelInfo.level + 1}`}
+            >
+              <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+                <span className="font-semibold text-[var(--text-secondary)]">
+                  Cấp {levelInfo.level} · {levelInfo.rank}
+                </span>
+                <span className="font-mono">
+                  {levelInfo.currentLevelXp}/{levelInfo.nextLevelXp} XP
+                </span>
               </div>
-            );
-          })()}
+              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                <div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{ width: `${levelInfo.pct}%` }} />
+              </div>
+            </div>
+          )}
           <div className={cn("flex items-center text-xs text-[var(--text-muted)]", sidebarMode === "full" ? "justify-between px-1" : "flex-col gap-2")}>
             <span className="flex items-center gap-1.5" title={props.dbStatus === "connected" ? "PostgreSQL" : "Offline"}>
               <Database
@@ -1784,7 +2124,7 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h2 className="truncate text-base font-semibold text-[var(--text-primary)]">
-                    {t(`nav_${tab}`)}
+                    {t(`nav_${selectedTab}`)}
                   </h2>
                   <span
                     title={props.dbStatus === "connected" ? `Đã đồng bộ PostgreSQL (${lastSyncedAt})` : "Đang ngoại tuyến"}
@@ -1794,12 +2134,12 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                     )}
                   />
                 </div>
-                <p className="truncate text-xs text-[var(--text-muted)]">{t(`nav_${tab}_desc`)}</p>
+                <p className="truncate text-xs text-[var(--text-muted)]">{t(`nav_${selectedTab}_desc`)}</p>
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              {tab !== "focus" && <MiniTimerBadge onOpenFocus={() => setTab("focus")} />}
+              {selectedTab !== "focus" && <MiniTimerBadge onOpenFocus={() => setTab("focus")} />}
               <button
                 type="button"
                 onClick={() => setSpotlightOpen(true)}
@@ -1820,16 +2160,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               <button
                 type="button"
                 onClick={() => {
-                  const isDark =
-                    props.themeId !== "pure-white" &&
-                    !props.themeId.includes("light") &&
-                    !props.themeId.includes("paper") &&
-                    !props.themeId.includes("latte") &&
-                    !props.themeId.includes("mint") &&
-                    !props.themeId.includes("rose") &&
-                    !props.themeId.includes("sky") &&
-                    !props.themeId.includes("sand");
-                  const nextTheme = isDark ? "pure-white" : "true-black";
+                  const nextTheme = isDarkTheme(props.themeId) ? "pure-white" : "true-black";
+                  safeSetItem("kronoflow-auto-theme", "off");
                   props.onApplyLocalTheme(
                     nextTheme,
                     props.wallpaper,
@@ -1882,6 +2214,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               <button
                 type="button"
                 onClick={() => setTab("settings")}
+                onMouseEnter={() => prefetchTabChunk("settings")}
+                onFocus={() => prefetchTabChunk("settings")}
                 title={props.user?.name ?? "Hồ sơ & Cài đặt"}
                 className="h-8 w-8 overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition hover:border-[var(--accent)]"
               >
@@ -1952,29 +2286,21 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                     <Flame className="h-3.5 w-3.5" />
                     <span>Ôn gấp 15p</span>
                   </button>
-                  {showExamPill && (() => {
-                    const nowT = Date.now();
-                    const nextEx = [...props.exams]
-                      .filter((ex) => new Date(ex.examDate).getTime() >= nowT - 86400000)
-                      .sort((a, b) => new Date(a.examDate).getTime() - new Date(b.examDate).getTime())[0];
-                    if (!nextEx) return null;
-                    const days = Math.max(0, Math.ceil((new Date(nextEx.examDate).getTime() - nowT) / 86400000));
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => setTab("dashboard")}
-                        onContextMenu={(e) => {
-                          e.preventDefault();
-                          setShowExamPill(false);
-                        }}
-                        title={`${nextEx.title} (${nextEx.examDate.slice(0, 10)}) — Nhấp phải để ẩn`}
-                        className="inline-flex items-center gap-1 rounded-lg bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400"
-                      >
-                        <span className="max-w-[110px] truncate">{nextEx.title}</span>
-                        <span className="font-mono font-bold">· {days === 0 ? "Hôm nay" : `${days}d`}</span>
-                      </button>
-                    );
-                  })()}
+                  {nextExamInfo && (
+                    <button
+                      type="button"
+                      onClick={() => setTab("dashboard")}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        setShowExamPill(false);
+                      }}
+                      title={`${nextExamInfo.exam.title} (${nextExamInfo.exam.examDate.slice(0, 10)}) — Nhấp phải để ẩn`}
+                      className="inline-flex items-center gap-1 rounded-lg bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400"
+                    >
+                      <span className="max-w-[110px] truncate">{nextExamInfo.exam.title}</span>
+                      <span className="font-mono font-bold">· {nextExamInfo.days === 0 ? "Hôm nay" : `${nextExamInfo.days}d`}</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* CỤM 2: TIỆN ÍCH & HIỂN THỊ GỌN */}
@@ -2287,141 +2613,159 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
             </div>
           </div>
         )}
-        <main key={tab} className={cn("animate-tab-in mx-auto px-4 py-6 sm:px-8", wideLayout ? "max-w-[1440px]" : "max-w-6xl")}>
+        <main
+          className={cn(
+            "mx-auto px-4 py-6 sm:px-8",
+            wideLayout ? "max-w-[1440px]" : "max-w-6xl",
+            isTabPending && "opacity-90 transition-opacity duration-75"
+          )}
+        >
           {tab === "dashboard" && (
-            <DashboardBento
-              user={props.user}
-              subjects={props.subjects}
-              sessions={props.sessions}
-              todos={props.todos}
-              roadmaps={props.roadmaps}
-              flashcards={props.flashcards}
-              exams={props.exams}
-              timeBlocks={props.timeBlocks}
-              notes={props.notes}
-              resources={props.resources}
-              slots={props.slots}
-              onOpenWeeklyReview={() => setReviewOpen(true)}
-              onResumeTab={(id) => setTab(id as TabId)}
-              onJumpFocus={(title) => {
-                if (title) setFocusedTaskTitle(title);
-                setTab("focus");
-              }}
-              onRefresh={props.onRefresh}
-            />
-          )}
-          {tab === "focus" && (
-            <PomodoroTimer
-              subjects={props.subjects}
-              sessions={props.sessions}
-              focusedTaskTitle={focusedTaskTitle}
-              onClearFocusedTask={() => setFocusedTaskTitle(null)}
-              onSessionSaved={() => {
-                notify("Đã lưu phiên tập trung vào PostgreSQL!");
-                props.onRefresh();
-              }}
-            />
-          )}
-          {tab === "schedule" && (
-            <ScheduleGpaPanel
-              slots={props.slots}
-              grades={props.grades}
-              onRefresh={props.onRefresh}
-            />
-          )}
-          {tab === "planner" && (
-            <SubjectTodoPanel
-              subjects={props.subjects}
-              todos={props.todos}
-              sessions={props.sessions}
-              notes={props.notes}
-              flashcards={props.flashcards}
-              exams={props.exams}
-              onFocusTask={(title) => {
-                setFocusedTaskTitle(title);
-                setTab("focus");
-              }}
-              onUndoableDelete={notifyUndoable}
-              onRefresh={props.onRefresh}
-            />
-          )}
-          {tab === "goals" && (
-            <GoalsTimeblockPanel
-              goals={props.goals}
-              timeBlocks={props.timeBlocks}
-              onNotify={notify}
-              onRefresh={props.onRefresh}
-            />
-          )}
-          {tab === "habits" && (
-            <HabitsVaultPanel
-              subjects={props.subjects}
-              habits={props.habits}
-              resources={props.resources}
-              reflections={props.reflections}
-              books={props.books}
-              onNotify={notify}
-              onRefresh={props.onRefresh}
-            />
-          )}
-          {tab === "roadmaps" && (
-            <RoadmapPanel roadmaps={props.roadmaps} onRefresh={props.onRefresh} />
-          )}
-          {tab === "knowledge" && (
-            <NotesFlashcardsPanel
-              subjects={props.subjects}
-              notes={props.notes}
-              flashcards={props.flashcards}
-              mistakes={props.mistakes}
-              onUndoableDelete={notifyUndoable}
-              onFocusNote={(title) => {
-                setFocusedTaskTitle(title);
-                setTab("focus");
-              }}
-              onRefresh={props.onRefresh}
-            />
-          )}
-          {tab === "expenses" && (
-            <div className="privacy-sensitive">
-            <ExpensesPanel
-              expenses={props.expenses}
-              totalStudyHours={
-                props.sessions
-                  .filter((s) => s.status === "completed")
-                  .reduce((a, b) => a + b.actualMinutes, 0) / 60
-              }
-              onNotify={notify}
-              onRefresh={props.onRefresh}
-            />
+            <div data-active-tab="true" className="animate-tab-in">
+              <DashboardBento
+                user={props.user}
+                subjects={props.subjects}
+                sessions={props.sessions}
+                todos={props.todos}
+                roadmaps={props.roadmaps}
+                flashcards={props.flashcards}
+                exams={props.exams}
+                timeBlocks={props.timeBlocks}
+                notes={props.notes}
+                resources={props.resources}
+                slots={props.slots}
+                onOpenWeeklyReview={handleOpenWeeklyReview}
+                onResumeTab={handleResumeTab}
+                onJumpFocus={handleJumpFocus}
+                onRefresh={props.onRefresh}
+              />
             </div>
           )}
-          {tab === "analytics" && (
-            <AnalyticsPanel
-              sessions={props.sessions}
-              subjects={props.subjects}
-              totalHabits={props.habits.length}
-              totalCards={props.flashcards.length}
-              todos={props.todos}
-            />
+          {tab === "focus" && (
+            <div data-active-tab="true" className="animate-tab-in">
+              <PomodoroTimer
+                subjects={props.subjects}
+                sessions={props.sessions}
+                focusedTaskTitle={focusedTaskTitle}
+                onClearFocusedTask={handleClearFocusedTask}
+                onSessionSaved={handleSessionSaved}
+              />
+            </div>
+          )}
+          {(visitedTabs.schedule || tab === "schedule") && (
+            <CachedTabPanel active={tab === "schedule"}>
+              <ScheduleGpaPanel
+                slots={props.slots}
+                grades={props.grades}
+                onRefresh={props.onRefresh}
+              />
+            </CachedTabPanel>
+          )}
+          {(visitedTabs.planner || tab === "planner") && (
+            <CachedTabPanel active={tab === "planner"}>
+              <SubjectTodoPanel
+                subjects={props.subjects}
+                todos={props.todos}
+                sessions={props.sessions}
+                notes={props.notes}
+                flashcards={props.flashcards}
+                exams={props.exams}
+                onFocusTask={handleFocusTask}
+                onUndoableDelete={notifyUndoable}
+                onRefresh={props.onRefresh}
+              />
+            </CachedTabPanel>
+          )}
+          {tab === "goals" && (
+            <div data-active-tab="true" className="animate-tab-in">
+              <GoalsTimeblockPanel
+                goals={props.goals}
+                timeBlocks={props.timeBlocks}
+                onNotify={notify}
+                onRefresh={props.onRefresh}
+              />
+            </div>
+          )}
+          {(visitedTabs.habits || tab === "habits") && (
+            <CachedTabPanel active={tab === "habits"}>
+              <HabitsVaultPanel
+                subjects={props.subjects}
+                habits={props.habits}
+                resources={props.resources}
+                reflections={props.reflections}
+                books={props.books}
+                onNotify={notify}
+                onRefresh={props.onRefresh}
+              />
+            </CachedTabPanel>
+          )}
+          {(visitedTabs.roadmaps || tab === "roadmaps") && (
+            <CachedTabPanel active={tab === "roadmaps"}>
+              <RoadmapPanel roadmaps={props.roadmaps} onRefresh={props.onRefresh} />
+            </CachedTabPanel>
+          )}
+          {tab === "knowledge" && (
+            <div data-active-tab="true" className="animate-tab-in">
+              <NotesFlashcardsPanel
+                subjects={props.subjects}
+                notes={props.notes}
+                flashcards={props.flashcards}
+                mistakes={props.mistakes}
+                onUndoableDelete={notifyUndoable}
+                onFocusNote={handleFocusTask}
+                onRefresh={props.onRefresh}
+              />
+            </div>
+          )}
+          {(visitedTabs.expenses || tab === "expenses") && (
+            <CachedTabPanel active={tab === "expenses"}>
+              <div className="privacy-sensitive">
+                <ExpensesPanel
+                  expenses={props.expenses}
+                  totalStudyHours={totalStudyHours}
+                  onNotify={notify}
+                  onRefresh={props.onRefresh}
+                />
+              </div>
+            </CachedTabPanel>
+          )}
+          {(visitedTabs.analytics || tab === "analytics") && (
+            <CachedTabPanel active={tab === "analytics"}>
+              <AnalyticsPanel
+                sessions={props.sessions}
+                subjects={props.subjects}
+                totalHabits={props.habits.length}
+                totalCards={props.flashcards.length}
+                todos={props.todos}
+              />
+            </CachedTabPanel>
           )}
           {tab === "settings" && (
-            <StudioSettingsPanel
-              user={props.user}
-              onApplyLocalTheme={props.onApplyLocalTheme}
-              onApplyLocalAvatar={props.onApplyLocalAvatar}
-              onExportBackup={handleExportBackup}
-              onOpenOnboarding={() => setOnboardingOpen(true)}
-              onRefresh={props.onRefresh}
-            />
+            <div data-active-tab="true" className="animate-tab-in">
+              <StudioSettingsPanel
+                user={props.user}
+                themeId={props.themeId}
+                customAccent={props.customAccent}
+                fontStyle={props.fontStyle}
+                borderRadius={props.borderRadius}
+                wallpaper={props.wallpaper}
+                onApplyLocalTheme={props.onApplyLocalTheme}
+                onApplyLocalAvatar={props.onApplyLocalAvatar}
+                onResetAppearance={handleResetAppearance}
+                onExportBackup={handleExportBackup}
+                onOpenOnboarding={handleOpenOnboarding}
+                onRefresh={props.onRefresh}
+              />
+            </div>
           )}
         </main>
         {showHints && (
           <div className="no-print mx-auto mt-2 hidden max-w-6xl items-center justify-between px-8 pb-4 text-[11px] text-[var(--text-muted)] lg:flex">
             <span>
               Phím tắt nhanh:{" "}
-              {tab === "focus"
+              {selectedTab === "focus"
                 ? "Space (Chạy/Dừng) · R (Đặt lại) · A (AI Copilot)"
-                : tab === "knowledge"
+                : selectedTab === "knowledge"
                 ? "Ctrl+Enter (Lưu ghi chú) · Ctrl+K (Tìm nhanh) · N (Nháp)"
                 : "Ctrl+K (Bảng lệnh) · Q (Thêm nhanh) · P (Làm mờ riêng tư) · Alt+1..9 (Chuyển tab)"}
             </span>
@@ -2540,21 +2884,23 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                       notify("Không thể thêm việc lúc này.");
                     }
                   } else if (lower.startsWith("theme dark")) {
-                    props.onApplyLocalTheme("nord-slate", props.wallpaper, props.customAccent, props.fontStyle, props.borderRadius);
+                    safeSetItem("kronoflow-auto-theme", "off");
+                    props.onApplyLocalTheme("charcoal", props.wallpaper, props.customAccent, props.fontStyle, props.borderRadius);
                     fetch("/api/user", {
                       method: "PATCH",
                       headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ theme: "nord-slate" }),
+                      body: JSON.stringify({ theme: "charcoal" }),
                     }).catch(() => {});
-                    notify("Đã chuyển sang chủ đề Tối (Nord Slate)");
+                    notify("Đã chuyển sang chủ đề Tối (Than Chì Tối Giản)");
                   } else if (lower.startsWith("theme light")) {
+                    safeSetItem("kronoflow-auto-theme", "off");
                     props.onApplyLocalTheme("pure-white", props.wallpaper, props.customAccent, props.fontStyle, props.borderRadius);
                     fetch("/api/user", {
                       method: "PATCH",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ theme: "pure-white" }),
                     }).catch(() => {});
-                    notify("Đã chuyển sang chủ đề Sáng (Pure White)");
+                    notify("Đã chuyển sang chủ đề Sáng (Trắng Tinh Khôi)");
                   } else if (lower.startsWith("pomodoro") || lower.startsWith("focus")) {
                     setTab("focus");
                   } else if (lower.startsWith("backup")) {
@@ -2622,7 +2968,8 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
               <button
                 type="button"
                 onClick={() => {
-                  const nextTheme = props.themeId === "pure-white" ? "nord-slate" : "pure-white";
+                  const nextTheme = isDarkTheme(props.themeId) ? "pure-white" : "charcoal";
+                  safeSetItem("kronoflow-auto-theme", "off");
                   props.onApplyLocalTheme(
                     nextTheme,
                     props.wallpaper,
@@ -2873,9 +3220,11 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
                       setTab(item.id);
                       setMobileMoreOpen(false);
                     }}
+                    onMouseEnter={() => prefetchTabChunk(item.id)}
+                    onFocus={() => prefetchTabChunk(item.id)}
                     className={cn(
                       "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-[11px] font-medium",
-                      tab === item.id
+                      selectedTab === item.id
                         ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
                     )}
@@ -2892,16 +3241,18 @@ function KronoFlowWorkspace(props: WorkspaceProps) {
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 flex border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:hidden">
         {(["dashboard", "focus", "schedule", "planner"] as TabId[]).map((id) => {
-          const item = NAV_DEF.find((n) => n.id === id)!;
+          const item = NAV_BY_ID[id];
           const Icon = item.icon;
           return (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
+              onMouseEnter={() => prefetchTabChunk(id)}
+              onFocus={() => prefetchTabChunk(id)}
               className={cn(
                 "flex flex-1 flex-col items-center gap-1 py-2 text-[10px] font-medium",
-                tab === id ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+                selectedTab === id ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
               )}
             >
               <Icon className="h-4 w-4" />
@@ -2965,12 +3316,24 @@ function AppShell() {
         setAuthState("guest");
         return;
       }
-      setUser(u);
-      if (u?.theme) setThemeId(u.theme);
-      setCustomAccent(u?.customAccent ?? null);
-      if (u?.fontStyle) setFontStyle(u.fontStyle);
-      if (u?.borderRadius) setBorderRadius(u.borderRadius);
-      if (u?.wallpaper) setWallpaper(u.wallpaper);
+      const normalizedTheme = resolveThemeId(u.theme);
+      const normalizedAccent = resolveCustomAccent(u.customAccent);
+      const normalizedFont = resolveFontStyleId(u.fontStyle);
+      const normalizedRadius = resolveBorderRadiusId(u.borderRadius);
+      const normalizedWallpaper = resolveWallpaper(u.wallpaper);
+      setUser({
+        ...u,
+        theme: normalizedTheme,
+        customAccent: normalizedAccent,
+        fontStyle: normalizedFont,
+        borderRadius: normalizedRadius,
+        wallpaper: normalizedWallpaper,
+      });
+      setThemeId(normalizedTheme);
+      setCustomAccent(normalizedAccent);
+      setFontStyle(normalizedFont);
+      setBorderRadius(normalizedRadius);
+      setWallpaper(normalizedWallpaper);
       setAuthState("authed");
 
       const [
@@ -3038,7 +3401,39 @@ function AppShell() {
     loadAll();
   }, [loadAll]);
 
-  const handleLogout = async () => {
+  const handleApplyLocalAvatar = useCallback((url: string | null) => {
+    setUser((prev) => (prev ? { ...prev, avatarUrl: url } : prev));
+  }, []);
+
+  const handleApplyLocalTheme = useCallback(
+    (tId: string, wp: string, acc: string | null, f: string, r: string) => {
+      const nextTheme = resolveThemeId(tId);
+      const nextWp = resolveWallpaper(wp);
+      const nextAcc = resolveCustomAccent(acc);
+      const nextFont = resolveFontStyleId(f);
+      const nextRadius = resolveBorderRadiusId(r);
+      setThemeId(nextTheme);
+      setWallpaper(nextWp);
+      setCustomAccent(nextAcc);
+      setFontStyle(nextFont);
+      setBorderRadius(nextRadius);
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              theme: nextTheme,
+              wallpaper: nextWp,
+              customAccent: nextAcc,
+              fontStyle: nextFont,
+              borderRadius: nextRadius,
+            }
+          : prev
+      );
+    },
+    []
+  );
+
+  const handleLogout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     setUser(null);
     setSubjects([]);
@@ -3059,7 +3454,7 @@ function AppShell() {
     setBooks([]);
     setMistakes([]);
     setAuthState("guest");
-  };
+  }, []);
 
   if (authState === "loading") {
     return (
@@ -3106,16 +3501,8 @@ function AppShell() {
         fontStyle={fontStyle}
         borderRadius={borderRadius}
         wallpaper={wallpaper}
-        onApplyLocalAvatar={(url) => {
-          setUser((prev) => (prev ? { ...prev, avatarUrl: url } : prev));
-        }}
-        onApplyLocalTheme={(tId, wp, acc, f, r) => {
-          setThemeId(tId);
-          setWallpaper(wp);
-          setCustomAccent(acc);
-          setFontStyle(f);
-          setBorderRadius(r);
-        }}
+        onApplyLocalAvatar={handleApplyLocalAvatar}
+        onApplyLocalTheme={handleApplyLocalTheme}
         onLogout={handleLogout}
         onRefresh={loadAll}
       />
