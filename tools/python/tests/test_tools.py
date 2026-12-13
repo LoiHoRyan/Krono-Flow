@@ -21,6 +21,7 @@ import pomodoro_goal_sim as pgs  # noqa: E402
 import backup_diff as bdiff  # noqa: E402
 import pomodoro_heatmatrix as phm  # noqa: E402
 import habit_streak_audit as hsa  # noqa: E402
+import burnout_guard as bg  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -461,6 +462,30 @@ class HabitStreakAuditTests(unittest.TestCase):
         self.assertEqual(rep.overall_score, 0.0)
         self.assertIsNone(rep.weakest_habit)
         self.assertEqual(rep.habits, [])
+
+
+class BurnoutGuardTests(unittest.TestCase):
+    def test_high_burnout_from_aborts_and_late_night(self) -> None:
+        payload = {
+            "user": {"dailyGoalMinutes": 60},
+            "sessions": [
+                {"status": "aborted", "actualMinutes": 10, "startedAt": "2026-12-10T14:00:00+07:00"},
+                {"status": "aborted", "actualMinutes": 5, "startedAt": "2026-12-10T15:00:00+07:00"},
+                {"status": "completed", "actualMinutes": 120, "startedAt": "2026-12-10T23:30:00+07:00"},
+            ],
+        }
+        rep = bg.analyze_burnout(payload)
+        self.assertEqual(rep.aborted_sessions, 2)
+        self.assertEqual(rep.late_night_minutes, 120)
+        self.assertEqual(rep.overload_days, 1)
+        self.assertGreaterEqual(rep.burnout_score, 60)
+        self.assertEqual(rep.risk_level, "HIGH")
+
+    def test_empty_burnout_report(self) -> None:
+        rep = bg.analyze_burnout({"sessions": []})
+        self.assertEqual(rep.total_sessions, 0)
+        self.assertEqual(rep.burnout_score, 0)
+        self.assertEqual(rep.risk_level, "LOW")
 
 
 if __name__ == "__main__":
