@@ -56,6 +56,11 @@ function toGpa4(score10: number): { gpa4: number; letter: string } {
   return { gpa4: 0.0, letter: "F" };
 }
 
+function escapeCsvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
 export function ScheduleGpaPanel({
   slots,
   grades,
@@ -75,6 +80,8 @@ export function ScheduleGpaPanel({
   const [credits, setCredits] = useState(3);
   const [score10, setScore10] = useState(8.5);
   const [semester, setSemester] = useState("HK1");
+  const [addingSlot, setAddingSlot] = useState(false);
+  const [addingGrade, setAddingGrade] = useState(false);
 
   // Máy tính điểm cần đạt cuối kỳ
   const [processScore, setProcessScore] = useState(8.0);
@@ -118,6 +125,10 @@ export function ScheduleGpaPanel({
   const [whatIfList, setWhatIfList] = useState<{ id: string; credits: number; score10: number }[]>([]);
 
   const exportTimetableIcs = () => {
+    if (slots.length === 0) {
+      kfNotify("Chưa có tiết học nào để xuất lịch .ics.", "warn");
+      return;
+    }
     const byDayMap: Record<number, string> = {
       1: "MO",
       2: "TU",
@@ -130,7 +141,13 @@ export function ScheduleGpaPanel({
     const now = new Date();
     const ymd = getLocalDateIso(now).replaceAll("-", "");
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KronoFlow//Timetable//VI"];
-    const escIcs = (s: string) => s.replaceAll("\\", "\\\\").replaceAll(";", "\\;").replaceAll(",", "\\,");
+    const escIcs = (s: string) =>
+      s
+        .replaceAll("\\", "\\\\")
+        .replaceAll(";", "\\;")
+        .replaceAll(",", "\\,")
+        .replaceAll("\r", "")
+        .replaceAll("\n", "\\n");
     for (const sl of slots) {
       const st = sl.startTime.replace(":", "") + "00";
       const et = sl.endTime.replace(":", "") + "00";
@@ -174,10 +191,14 @@ export function ScheduleGpaPanel({
 
   const addAttCourse = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!attCourse.trim()) return;
+    if (!attCourse.trim()) {
+      kfNotify("Vui lòng nhập tên môn học cần theo dõi chuyên cần.", "warn");
+      return;
+    }
+    const safeTotal = Math.max(1, Math.min(60, Math.round(Number(attTotal) || 15)));
     saveAttendance([
       ...attRecords,
-      { id: String(Date.now()), course: attCourse.trim(), total: Math.max(1, attTotal), absent: 0 },
+      { id: String(Date.now()), course: attCourse.trim(), total: safeTotal, absent: 0 },
     ]);
     setAttCourse("");
   };
@@ -188,19 +209,41 @@ export function ScheduleGpaPanel({
     (finalWeight / 100)
   ).toFixed(2);
 
-  const hasSlotConflict = slots.some(
-    (sl) =>
-      sl.dayOfWeek === dayOfWeek &&
-      !(endTime <= sl.startTime || startTime >= sl.endTime)
-  );
+  const conflictingSlots =
+    startTime && endTime && endTime > startTime
+      ? slots
+          .filter(
+            (sl) =>
+              sl.dayOfWeek === dayOfWeek &&
+              !(endTime <= sl.startTime || startTime >= sl.endTime)
+          )
+          .sort((a, b) => a.startTime.localeCompare(b.startTime))
+      : [];
+  const hasSlotConflict = conflictingSlots.length > 0;
 
   const handleAddSlot = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!slotTitle.trim()) return;
-    if (endTime <= startTime) {
+    if (addingSlot) return;
+    const cleanTitle = slotTitle.trim();
+    if (!cleanTitle) {
+      kfNotify("Vui lòng nhập tên môn học hoặc ca tự học.", "warn");
+      return;
+    }
+    if (!startTime || !endTime || endTime <= startTime) {
       kfNotify("Giờ kết thúc phải sau giờ bắt đầu.", "warn");
       return;
     }
+    if (conflictingSlots.length > 0) {
+      const dayLabel = DAYS.find((d) => d.id === dayOfWeek)?.label ?? `Thứ ${dayOfWeek + 1}`;
+      const conflictSummary = conflictingSlots
+        .map((c) => `"${c.title}" (${c.startTime}–${c.endTime})`)
+        .join(", ");
+      const proceed = await kfConfirm(
+        `Khung ${startTime}–${endTime} vào ${dayLabel} bị trùng giờ với: ${conflictSummary}. Bạn vẫn muốn thêm tiết học chồng lấn này?`
+      );
+      if (!proceed) return;
+    }
+    setAddingSlot(true);
     try {
       const res = await fetch("/api/schedule", {
         method: "POST",
@@ -209,7 +252,7 @@ export function ScheduleGpaPanel({
           dayOfWeek,
           startTime,
           endTime,
-          title: slotTitle.trim(),
+          title: cleanTitle,
           location: location.trim() || undefined,
         }),
       });
@@ -219,10 +262,13 @@ export function ScheduleGpaPanel({
         kfNotify("Đã thêm tiết học vào Thời khóa biểu!", "success");
         onRefresh();
       } else {
-        kfNotify("Không thể thêm tiết học lúc này.", "warn");
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể thêm tiết học lúc này.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi thêm tiết học.", "warn");
+    } finally {
+      setAddingSlot(false);
     }
   };
 
@@ -243,15 +289,31 @@ export function ScheduleGpaPanel({
 
   const handleAddGrade = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!courseName.trim()) return;
+    if (addingGrade) return;
+    const cleanCourse = courseName.trim();
+    if (!cleanCourse) {
+      kfNotify("Vui lòng nhập tên học phần.", "warn");
+      return;
+    }
+    const safeCredits = Math.round(Number(credits));
+    if (!Number.isFinite(safeCredits) || safeCredits < 1 || safeCredits > 15) {
+      kfNotify("Số tín chỉ hợp lệ từ 1 đến 15.", "warn");
+      return;
+    }
+    const safeScore = Number(score10);
+    if (!Number.isFinite(safeScore) || safeScore < 0 || safeScore > 10) {
+      kfNotify("Điểm hệ 10 phải nằm trong khoảng 0 đến 10.", "warn");
+      return;
+    }
+    setAddingGrade(true);
     try {
       const res = await fetch("/api/grades", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          courseName: courseName.trim(),
-          credits,
-          score10,
+          courseName: cleanCourse,
+          credits: safeCredits,
+          score10: +safeScore.toFixed(2),
           semester: semester.trim() || "HK1",
         }),
       });
@@ -260,19 +322,26 @@ export function ScheduleGpaPanel({
         kfNotify("Đã lưu điểm học phần!", "success");
         onRefresh();
       } else {
-        kfNotify("Không thể lưu điểm học phần lúc này.", "warn");
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể lưu điểm học phần lúc này.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi lưu điểm học phần.", "warn");
+    } finally {
+      setAddingGrade(false);
     }
   };
 
   const exportGradesCsv = () => {
+    if (grades.length === 0) {
+      kfNotify("Chưa có điểm học phần để xuất CSV.", "warn");
+      return;
+    }
     const header = "Hoc phan,Hoc ky,Tin chi,Diem he 10,Diem chu,GPA he 4\n";
     const rows = grades
       .map((g) => {
         const c = toGpa4(g.score10);
-        return `"${g.courseName.replaceAll('"', '""')}","${g.semester.replaceAll('"', '""')}",${g.credits},${g.score10},${c.letter},${c.gpa4}`;
+        return `${escapeCsvCell(g.courseName)},${escapeCsvCell(g.semester)},${g.credits},${g.score10},${c.letter},${c.gpa4}`;
       })
       .join("\n");
     const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
@@ -417,15 +486,20 @@ export function ScheduleGpaPanel({
           />
           <button
             type="submit"
-            className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium"
+            disabled={addingSlot}
+            className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
-            Thêm lịch
+            {addingSlot ? "Đang thêm..." : "Thêm lịch"}
           </button>
         </form>
         {hasSlotConflict && (
           <div className="mt-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-            ⚠ Cảnh báo trùng giờ: Khung {startTime}–{endTime} đang chồng lấn với một tiết học đã có trong cùng thứ.
+            ⚠ Cảnh báo trùng giờ: Khung {startTime}–{endTime} đang chồng lấn với{" "}
+            <strong>
+              {conflictingSlots.map((c) => `${c.title} (${c.startTime}–${c.endTime})`).join(", ")}
+            </strong>{" "}
+            trong cùng thứ. Bạn sẽ cần xác nhận nếu vẫn muốn lưu.
           </div>
         )}
 
@@ -456,7 +530,9 @@ export function ScheduleGpaPanel({
         })()}
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
           {DAYS.map((d) => {
-            const daySlots = slots.filter((s) => s.dayOfWeek === d.id);
+            const daySlots = slots
+              .filter((s) => s.dayOfWeek === d.id)
+              .sort((a, b) => a.startTime.localeCompare(b.startTime));
             return (
               <div
                 key={d.id}
@@ -535,6 +611,10 @@ export function ScheduleGpaPanel({
               <button
                 type="button"
                 onClick={() => {
+                  if (grades.length === 0) {
+                    kfNotify("Chưa có điểm học phần để sao chép.", "warn");
+                    return;
+                  }
                   const summary = [
                     `🎓 Tổng kết GPA KronoFlow`,
                     `- Tổng tín chỉ: ${totalCredits}`,
@@ -542,8 +622,14 @@ export function ScheduleGpaPanel({
                     `- GPA hệ 4.0: ${avg4}`,
                     ...grades.map((g) => `• ${g.courseName} (${g.credits} TC): ${g.score10} (${toGpa4(g.score10).letter})`),
                   ].join("\n");
-                  navigator.clipboard?.writeText(summary).catch(() => {});
-                  kfNotify("Đã sao chép bảng điểm GPA vào bộ nhớ tạm!");
+                  if (!navigator.clipboard?.writeText) {
+                    kfNotify("Trình duyệt không hỗ trợ sao chép tự động.", "warn");
+                    return;
+                  }
+                  navigator.clipboard
+                    .writeText(summary)
+                    .then(() => kfNotify("Đã sao chép bảng điểm GPA vào bộ nhớ tạm!"))
+                    .catch(() => kfNotify("Không thể sao chép vào bộ nhớ tạm.", "warn"));
                 }}
                 className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
@@ -699,84 +785,93 @@ export function ScheduleGpaPanel({
             />
             <button
               type="submit"
-              className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium"
+              disabled={addingGrade}
+              className="btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-medium disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
-              Lưu
+              {addingGrade ? "Đang lưu..." : "Lưu"}
             </button>
           </form>
 
-          {grades.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="text-[var(--text-muted)]">Lọc học kỳ:</span>
-              {["Tất cả", ...Array.from(new Set(grades.map((g) => g.semester)))].map((sem) => (
-                <button
-                  key={sem}
-                  type="button"
-                  onClick={() => setSemFilter(sem)}
-                  className={cn(
-                    "rounded-lg px-2.5 py-0.5 font-medium",
-                    semFilter === sem
-                      ? "bg-[var(--accent)] text-white"
-                      : "bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
-                  )}
-                >
-                  {sem}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
-                  <th className="py-2 font-medium">Học phần</th>
-                  <th className="py-2 font-medium">HK</th>
-                  <th className="py-2 font-medium">TC</th>
-                  <th className="py-2 font-medium">Hệ 10</th>
-                  <th className="py-2 font-medium">Chữ</th>
-                  <th className="py-2 font-medium">Hệ 4</th>
-                  <th className="py-2 text-right font-medium">Xóa</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)]">
-                {grades.filter((g) => semFilter === "Tất cả" || g.semester === semFilter).map((g) => {
-                  const conv = toGpa4(g.score10);
-                  const semesterMap = new Map<string, { weighted4: number; credits: number }>();
-  for (const g of grades) {
-    const cur = semesterMap.get(g.semester) ?? { weighted4: 0, credits: 0 };
-    cur.weighted4 += toGpa4(g.score10).gpa4 * g.credits;
-    cur.credits += g.credits;
-    semesterMap.set(g.semester, cur);
-  }
-  const semesterTrend = Array.from(semesterMap.entries()).map(([sem, v]) => ({
-    sem,
-    gpa: v.credits > 0 ? +(v.weighted4 / v.credits).toFixed(2) : 0,
-  }));
-
-  return (
-                    <tr key={g.id}>
-                      <td className="py-2.5 font-medium text-[var(--text-primary)]">{g.courseName}</td>
-                      <td className="py-2.5 text-[var(--text-muted)]">{g.semester}</td>
-                      <td className="py-2.5 font-mono">{g.credits}</td>
-                      <td className="py-2.5 font-mono">{g.score10.toFixed(1)}</td>
-                      <td className="py-2.5 font-mono font-semibold text-[var(--accent)]">{conv.letter}</td>
-                      <td className="py-2.5 font-mono">{conv.gpa4.toFixed(1)}</td>
-                      <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteGrade(g.id)}
-                          className="text-[var(--text-muted)] hover:text-rose-500"
-                        >
-                          <Trash2 className="inline h-3.5 w-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {(() => {
+            const semesters = Array.from(new Set(grades.map((g) => g.semester)));
+            const effectiveSemFilter =
+              semFilter === "Tất cả" || semesters.includes(semFilter) ? semFilter : "Tất cả";
+            const visibleGrades = grades.filter(
+              (g) => effectiveSemFilter === "Tất cả" || g.semester === effectiveSemFilter
+            );
+            return (
+              <>
+                {grades.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className="text-[var(--text-muted)]">Lọc học kỳ:</span>
+                    {["Tất cả", ...semesters].map((sem) => (
+                      <button
+                        key={sem}
+                        type="button"
+                        onClick={() => setSemFilter(sem)}
+                        className={cn(
+                          "rounded-lg px-2.5 py-0.5 font-medium",
+                          effectiveSemFilter === sem
+                            ? "bg-[var(--accent)] text-white"
+                            : "bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
+                        )}
+                      >
+                        {sem}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
+                        <th className="py-2 font-medium">Học phần</th>
+                        <th className="py-2 font-medium">HK</th>
+                        <th className="py-2 font-medium">TC</th>
+                        <th className="py-2 font-medium">Hệ 10</th>
+                        <th className="py-2 font-medium">Chữ</th>
+                        <th className="py-2 font-medium">Hệ 4</th>
+                        <th className="py-2 text-right font-medium">Xóa</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                      {visibleGrades.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-5 text-center text-xs text-[var(--text-muted)]">
+                            Chưa có học phần nào trong danh sách.
+                          </td>
+                        </tr>
+                      ) : (
+                        visibleGrades.map((g) => {
+                          const conv = toGpa4(g.score10);
+                          return (
+                            <tr key={g.id}>
+                              <td className="py-2.5 font-medium text-[var(--text-primary)]">{g.courseName}</td>
+                              <td className="py-2.5 text-[var(--text-muted)]">{g.semester}</td>
+                              <td className="py-2.5 font-mono">{g.credits}</td>
+                              <td className="py-2.5 font-mono">{g.score10.toFixed(1)}</td>
+                              <td className="py-2.5 font-mono font-semibold text-[var(--accent)]">{conv.letter}</td>
+                              <td className="py-2.5 font-mono">{conv.gpa4.toFixed(1)}</td>
+                              <td className="py-2.5 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteGrade(g.id)}
+                                  className="text-[var(--text-muted)] hover:text-rose-500"
+                                >
+                                  <Trash2 className="inline h-3.5 w-3.5" />
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            );
+          })()}
           {semesterTrend.length > 0 && (
             <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
               <div className="text-xs font-medium text-[var(--text-secondary)]">
@@ -1231,12 +1326,17 @@ export function ScheduleGpaPanel({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!drlTitle.trim()) return;
+            if (!drlTitle.trim()) {
+              kfNotify("Vui lòng nhập tên hoạt động rèn luyện.", "warn");
+              return;
+            }
+            const safePts = Math.max(1, Math.min(35, Math.round(Number(drlPoints) || 5)));
             saveDrl([
-              { id: String(Date.now()), title: drlTitle.trim(), points: drlPoints, date: getLocalDateIso() },
+              { id: String(Date.now()), title: drlTitle.trim(), points: safePts, date: getLocalDateIso() },
               ...drlItems,
             ]);
             setDrlTitle("");
+            setDrlPoints(safePts);
           }}
           className="mt-4 flex flex-wrap gap-2"
         >

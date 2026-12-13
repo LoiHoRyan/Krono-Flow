@@ -2,7 +2,7 @@
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
 
-import { getLocalDateIso , safeSetItem } from "@/lib/utils";
+import { getLocalDateIso, normalizeVi, safeSetItem } from "@/lib/utils";
 
 import { useState, useEffect } from "react";
 import { Plus, Trash2, Wallet, TrendingDown,
@@ -20,6 +20,11 @@ export interface ExpenseRecord {
 }
 
 const CATEGORIES = ["Sách & Giáo trình", "Khóa học", "In ấn & Dụng cụ", "Cà phê học bài", "Khác"];
+
+function escapeCsvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
 
 export function ExpensesPanel({
   expenses,
@@ -54,43 +59,59 @@ export function ExpensesPanel({
   }, []);
 
   const persistSavings = (name: string, target: number, current: number) => {
+    const safeTarget = Number.isFinite(target) ? Math.max(100000, Math.round(target)) : 100000;
+    const safeCurrent = Number.isFinite(current) ? Math.max(0, Math.round(current)) : 0;
     setSavingsName(name);
-    setSavingsTarget(target);
-    setSavingsCurrent(current);
-    safeSetItem("kronoflow-savings-goal", JSON.stringify({ name, target, current }));
+    setSavingsTarget(safeTarget);
+    setSavingsCurrent(safeCurrent);
+    safeSetItem("kronoflow-savings-goal", JSON.stringify({ name, target: safeTarget, current: safeCurrent }));
   };
 
   useEffect(() => {
     const raw = localStorage.getItem("kronoflow-monthly-budget");
     if (raw) {
       const n = Number(raw);
-      if (!isNaN(n) && n > 0) setMonthlyBudget(n);
+      if (Number.isFinite(n) && n >= 100000) setMonthlyBudget(Math.round(n));
     }
   }, []);
 
   const updateBudget = (val: number) => {
-    const safe = Math.max(100000, val);
+    if (!Number.isFinite(val)) return;
+    const safe = Math.max(100000, Math.round(val));
     setMonthlyBudget(safe);
     safeSetItem("kronoflow-monthly-budget", String(safe));
   };
   const [amount, setAmount] = useState("50000");
   const [category, setCategory] = useState(CATEGORIES[0] ?? "Khác");
   const [spentDate, setSpentDate] = useState(() => getLocalDateIso());
+  const [saving, setSaving] = useState(false);
+  const [quickSavingTitle, setQuickSavingTitle] = useState<string | null>(null);
+  const [onlySelectedMonth, setOnlySelectedMonth] = useState(false);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
-    const parsedAmt = Math.round(Number(amount));
-    if (!Number.isFinite(parsedAmt) || parsedAmt < 1000) {
-      kfNotify("Số tiền tối thiểu là 1.000đ.", "warn");
+    if (saving) return;
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      kfNotify("Vui lòng nhập tên khoản chi tiêu.", "warn");
       return;
     }
+    const parsedAmt = Math.round(Number(amount));
+    if (!Number.isFinite(parsedAmt) || parsedAmt < 1000 || parsedAmt > 1_000_000_000) {
+      kfNotify("Số tiền hợp lệ từ 1.000đ đến 1.000.000.000đ.", "warn");
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(spentDate)) {
+      kfNotify("Ngày chi tiêu không hợp lệ.", "warn");
+      return;
+    }
+    setSaving(true);
     try {
       const res = await fetch("/api/expenses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: title.trim(),
+          title: cleanTitle,
           amount: parsedAmt,
           category,
           spentDate,
@@ -101,17 +122,27 @@ export function ExpensesPanel({
         onNotify(lang === "vi" ? "Đã lưu khoản chi tiêu!" : "Expense saved!");
         onRefresh();
       } else {
-        kfNotify("Không thể lưu khoản chi tiêu lúc này.", "warn");
+        const err = await res.json().catch(() => ({}));
+        kfNotify(err.error || "Không thể lưu khoản chi tiêu lúc này.", "warn");
       }
     } catch {
       kfNotify("Lỗi kết nối khi lưu chi tiêu.", "warn");
+    } finally {
+      setSaving(false);
     }
   };
 
   const exportCsv = () => {
+    if (expenses.length === 0) {
+      kfNotify("Chưa có khoản chi tiêu nào để xuất CSV.", "warn");
+      return;
+    }
     const header = "Ngay,Danh muc,Khoan chi,So tien (VND)\n";
     const rows = expenses
-      .map((e) => `${e.spentDate},"${e.category.replaceAll('"', '""')}","${e.title.replaceAll('"', '""')}",${e.amount}`)
+      .map(
+        (e) =>
+          `${escapeCsvCell(e.spentDate)},${escapeCsvCell(e.category)},${escapeCsvCell(e.title)},${e.amount}`
+      )
       .join("\n");
     const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -120,6 +151,7 @@ export function ExpensesPanel({
     a.download = `kronoflow-expenses-${getLocalDateIso()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    kfNotify(`Đã xuất ${expenses.length} khoản chi tiêu ra file CSV!`, "success");
   };
 
   const handleDelete = async (id: string) => {
@@ -155,10 +187,23 @@ export function ExpensesPanel({
     prevMonthTotal > 0 ? Math.round(((monthTotal - prevMonthTotal) / prevMonthTotal) * 100) : null;
   const allTotal = expenses.reduce((a, b) => a + b.amount, 0);
 
-  const byCat = CATEGORIES.map((cat) => {
-    const sum = expenses.filter((e) => e.category === cat).reduce((a, b) => a + b.amount, 0);
-    return { cat, sum };
-  }).filter((x) => x.sum > 0);
+  const allCategories = Array.from(new Set([...CATEGORIES, ...expenses.map((e) => e.category)]));
+  const byCat = allCategories
+    .map((cat) => {
+      const sum = expenses.filter((e) => e.category === cat).reduce((a, b) => a + b.amount, 0);
+      return { cat, sum };
+    })
+    .filter((x) => x.sum > 0)
+    .sort((a, b) => b.sum - a.sum);
+
+  const visibleExpenses = expenses.filter((ex) => {
+    if (onlySelectedMonth && !ex.spentDate.startsWith(activeMonth)) return false;
+    if (expenseQuery.trim()) {
+      const q = normalizeVi(expenseQuery);
+      if (!normalizeVi(ex.title).includes(q) && !normalizeVi(ex.category).includes(q)) return false;
+    }
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -181,7 +226,10 @@ export function ExpensesPanel({
             <button
               key={preset.title}
               type="button"
+              disabled={quickSavingTitle === preset.title}
               onClick={async () => {
+                if (quickSavingTitle) return;
+                setQuickSavingTitle(preset.title);
                 try {
                   const res = await fetch("/api/expenses", {
                     method: "POST",
@@ -197,13 +245,16 @@ export function ExpensesPanel({
                     onNotify(`Đã ghi nhanh: ${preset.title} (${preset.amount.toLocaleString("vi-VN")} ₫)`);
                     onRefresh();
                   } else {
-                    kfNotify("Không thể ghi nhanh khoản chi lúc này.", "warn");
+                    const err = await res.json().catch(() => ({}));
+                    kfNotify(err.error || "Không thể ghi nhanh khoản chi lúc này.", "warn");
                   }
                 } catch {
                   kfNotify("Lỗi kết nối khi ghi nhanh khoản chi.", "warn");
+                } finally {
+                  setQuickSavingTitle(null);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
             >
               <span>+ {preset.title}</span>
               <span className="font-mono text-[10px] text-[var(--text-muted)]">
@@ -230,7 +281,7 @@ export function ExpensesPanel({
           {(() => {
             const now = new Date();
             const curYm = getLocalDateIso(now).slice(0, 7);
-            if (selectedMonth !== curYm || monthTotal <= 0) return null;
+            if (activeMonth !== curYm || monthTotal <= 0) return null;
             const daysPassed = Math.max(1, now.getDate());
             const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
             const dailyAvg = Math.round(monthTotal / daysPassed);
@@ -289,12 +340,13 @@ export function ExpensesPanel({
             );
           })()}
           {monthTotal > 0 && (() => {
-            const mCats = CATEGORIES.map((c) => ({
-              cat: c,
-              sum: expenses
-                .filter((e) => e.spentDate.startsWith(selectedMonth) && e.category === c)
-                .reduce((a, b) => a + b.amount, 0),
-            }))
+            const mCats = allCategories
+              .map((c) => ({
+                cat: c,
+                sum: expenses
+                  .filter((e) => e.spentDate.startsWith(activeMonth) && e.category === c)
+                  .reduce((a, b) => a + b.amount, 0),
+              }))
               .filter((x) => x.sum > 0)
               .sort((a, b) => b.sum - a.sum);
             if (mCats.length === 0) return null;
@@ -367,8 +419,9 @@ export function ExpensesPanel({
             </h3>
             <button
               type="button"
+              disabled={expenses.length === 0}
               onClick={exportCsv}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] disabled:opacity-40"
             >
               Xuất CSV (Excel)
             </button>
@@ -411,21 +464,49 @@ export function ExpensesPanel({
               />
               <button
                 type="submit"
-                className="btn-primary inline-flex items-center gap-1 rounded-xl px-4 py-2 text-xs font-medium"
+                disabled={saving}
+                className="btn-primary inline-flex items-center gap-1 rounded-xl px-4 py-2 text-xs font-medium disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />
-                {lang === "vi" ? "Lưu" : "Save"}
+                {saving ? "Đang lưu..." : lang === "vi" ? "Lưu" : "Save"}
               </button>
             </div>
           </form>
 
-          <ul className="mt-5 space-y-2">
-            {expenses.length === 0 ? (
-              <li className="text-xs text-[var(--text-muted)]">
-                {lang === "vi" ? "Chưa có khoản chi nào." : "No expenses recorded yet."}
+          {expenses.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+              <input
+                type="text"
+                value={expenseQuery}
+                onChange={(e) => setExpenseQuery(e.target.value)}
+                placeholder="Tìm theo tên khoản chi hoặc danh mục..."
+                className="min-w-[180px] flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+              />
+              <button
+                type="button"
+                onClick={() => setOnlySelectedMonth((v) => !v)}
+                className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                  onlySelectedMonth
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
+                }`}
+              >
+                {onlySelectedMonth ? `Chỉ tháng ${activeMonth}` : "Tất cả tháng"}
+              </button>
+            </div>
+          )}
+
+          <ul className="mt-4 space-y-2">
+            {visibleExpenses.length === 0 ? (
+              <li className="rounded-xl border border-dashed border-[var(--border-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
+                {expenses.length === 0
+                  ? lang === "vi"
+                    ? "Chưa có khoản chi nào."
+                    : "No expenses recorded yet."
+                  : "Không có khoản chi nào khớp bộ lọc hiện tại."}
               </li>
             ) : (
-              expenses.map((ex) => (
+              visibleExpenses.map((ex) => (
                 <li
                   key={ex.id}
                   className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs"
