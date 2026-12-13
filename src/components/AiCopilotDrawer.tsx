@@ -1,6 +1,7 @@
 "use client";
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -52,14 +53,7 @@ export function AiCopilotDrawer({
 }) {
   const { lang } = useLang();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
   const [aiTab, setAiTab] = useState<"chat" | "flashcards" | "roadmap" | "quiz">("chat");
   const [quizTopic, setQuizTopic] = useState("");
   const [quizCount, setQuizCount] = useState(5);
@@ -786,9 +780,13 @@ export function AiCopilotDrawer({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(m.content).catch(() => {});
-                        onNotify("Đã sao chép câu trả lời!");
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(m.content);
+                          onNotify("Đã sao chép câu trả lời!");
+                        } catch {
+                          kfNotify("Không thể sao chép tự động.", "warn");
+                        }
                       }}
                       className="inline-flex items-center gap-1 hover:text-[var(--accent)]"
                     >

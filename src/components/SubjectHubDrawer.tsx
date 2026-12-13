@@ -1,6 +1,7 @@
 "use client";
 
 import { safeSetItem } from "@/lib/utils";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { useEffect, useState } from "react";
 
@@ -42,14 +43,7 @@ export function SubjectHubDrawer({
   const [syllabusMap, setSyllabusMap] = useState<Record<string, { id: string; title: string; done: boolean; conf?: "low" | "mid" | "high" }[]>>({});
   const [newChap, setNewChap] = useState("");
 
-  useEffect(() => {
-    if (!subject) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [subject, onClose]);
+  useEscapeKey(Boolean(subject), onClose);
 
   useEffect(() => {
     try {
