@@ -2,7 +2,8 @@
 
 import { kfNotify } from "@/lib/notify";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import { Copy,
   X,
   TrendingUp,
@@ -37,14 +38,7 @@ export function WeeklyReviewModal({
   const [energy, setEnergy] = useState(4);
   const [wins, setWins] = useState("");
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
   const [nextFocus, setNextFocus] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -170,12 +164,16 @@ export function WeeklyReviewModal({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 const doneCnt = todos.filter((t) => t.isCompleted).length;
                 const mins = sessions.filter((s) => s.status === "completed").reduce((a, b) => a + b.actualMinutes, 0);
                 const summary = `### Tổng kết tuần KronoFlow\n- Thời gian tập trung: **${mins} phút (${(mins / 60).toFixed(1)} giờ)**\n- Công việc đã hoàn thành: **${doneCnt}/${todos.length}**`;
-                navigator.clipboard?.writeText(summary).catch(() => {});
-                kfNotify("Đã sao chép tóm tắt tuần Markdown!");
+                try {
+                  await navigator.clipboard.writeText(summary);
+                  kfNotify("Đã sao chép tóm tắt tuần Markdown!");
+                } catch {
+                  kfNotify("Không thể sao chép tự động.", "warn");
+                }
               }}
               className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-semibold hover:border-[var(--accent)]"
             >
