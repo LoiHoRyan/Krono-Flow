@@ -304,7 +304,14 @@ export function StudentUtilitiesModal({
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigator.clipboard?.writeText(text).catch(() => {})}
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(text);
+                      kfNotify("Đã sao chép trích dẫn!");
+                    } catch {
+                      kfNotify("Không thể sao chép tự động.", "warn");
+                    }
+                  }}
                   className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2 py-1 text-[11px] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   <Copy className="h-3 w-3" /> Chép
@@ -346,10 +353,14 @@ export function StudentUtilitiesModal({
                 {daySchedule.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       const txt = daySchedule.map((b) => `• ${b.time}: ${b.subject} (50p học / 10p nghỉ)`).join("\n");
-                      navigator.clipboard?.writeText(txt).catch(() => {});
-                      kfNotify("Đã sao chép lịch ôn 1 ngày!");
+                      try {
+                        await navigator.clipboard.writeText(txt);
+                        kfNotify("Đã sao chép lịch ôn 1 ngày!");
+                      } catch {
+                        kfNotify("Không thể sao chép tự động.", "warn");
+                      }
                     }}
                     className="btn-primary ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px]"
                   >
@@ -498,13 +509,17 @@ export function StudentUtilitiesModal({
                   </span>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       const lines = [
                         `💸 Tổng kết chia tiền nhóm (${totalSplit.toLocaleString("vi-VN")} ₫ / ${members.length} người):`,
                         ...settlements.map((s) => `• ${s.from} chuyển cho ${s.to}: ${s.amount.toLocaleString("vi-VN")} ₫`),
                       ];
-                      navigator.clipboard?.writeText(lines.join("\n")).catch(() => {});
-                      kfNotify("Đã sao chép bảng chia tiền gửi nhóm!");
+                      try {
+                        await navigator.clipboard.writeText(lines.join("\n"));
+                        kfNotify("Đã sao chép bảng chia tiền gửi nhóm!");
+                      } catch {
+                        kfNotify("Không thể sao chép tự động.", "warn");
+                      }
                     }}
                     className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)]"
                   >
