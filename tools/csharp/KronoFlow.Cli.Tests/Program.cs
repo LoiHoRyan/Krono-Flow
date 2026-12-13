@@ -396,6 +396,31 @@ TestSubjectGoalProjector();
 TestBackupDiffService();
 TestFocusHeatMatrixAnalyzer();
 TestHabitAdherenceAnalyzer();
+TestBurnoutRiskAnalyzer();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (15 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (16 suites).");
 Debug.Assert(true);
+
+static void TestBurnoutRiskAnalyzer()
+{
+    var empty = BurnoutRiskAnalyzer.Analyze(new BackupDocument());
+    Debug.Assert(empty.BurnoutScore == 0);
+    Debug.Assert(empty.RiskLevel == "LOW");
+
+    var doc = new BackupDocument
+    {
+        User = new UserProfileDto { DailyGoalMinutes = 60 },
+        Sessions =
+        [
+            new SessionDto { Status = "aborted", ActualMinutes = 5, StartedAt = "2026-12-10T14:00:00+07:00" },
+            new SessionDto { Status = "aborted", ActualMinutes = 5, StartedAt = "2026-12-10T15:00:00+07:00" },
+            new SessionDto { Status = "completed", ActualMinutes = 120, StartedAt = "2026-12-10T23:30:00+07:00" }
+        ]
+    };
+    var summary = BurnoutRiskAnalyzer.Analyze(doc);
+    Debug.Assert(summary.AbortedSessions == 2);
+    Debug.Assert(summary.LateNightMinutes == 120);
+    Debug.Assert(summary.OverloadDays == 1);
+    Debug.Assert(summary.BurnoutScore >= 60);
+    Debug.Assert(summary.RiskLevel == "HIGH");
+}

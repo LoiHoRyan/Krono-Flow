@@ -63,6 +63,7 @@ internal static class Program
             "diff" => HandleDiff(doc, args.Skip(2).ToArray()),
             "heat" => HandleHeat(doc),
             "habits" => HandleHabits(doc, args.Skip(2).ToArray()),
+            "burnout" => HandleBurnout(doc),
             _ => UnknownCommand(command),
         };
     }
@@ -340,6 +341,15 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleBurnout(BackupDocument doc)
+    {
+        var summary = BurnoutRiskAnalyzer.Analyze(doc);
+        Console.WriteLine($"Burnout Risk: {summary.RiskLevel} ({summary.BurnoutScore}/100)");
+        Console.WriteLine($"  Sessions : {summary.TotalSessions} (aborted: {summary.AbortedSessions})");
+        Console.WriteLine($"  LateNight: {summary.LateNightMinutes}m | OverloadDays: {summary.OverloadDays}");
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -366,6 +376,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli diff <before.json> <after.json>");
         Console.WriteLine("  KronoFlow.Cli heat <backup.json>");
         Console.WriteLine("  KronoFlow.Cli habits <backup.json> [yyyy-MM-dd]");
+        Console.WriteLine("  KronoFlow.Cli burnout <backup.json>");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 
