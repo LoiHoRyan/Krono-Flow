@@ -62,6 +62,7 @@ internal static class Program
             "project" => HandleProject(doc, args.Skip(2).ToArray()),
             "diff" => HandleDiff(doc, args.Skip(2).ToArray()),
             "heat" => HandleHeat(doc),
+            "habits" => HandleHabits(doc, args.Skip(2).ToArray()),
             _ => UnknownCommand(command),
         };
     }
@@ -310,6 +311,35 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleHabits(BackupDocument doc, string[] extraArgs)
+    {
+        DateOnly? refDate = null;
+        if (extraArgs.Length >= 1 && !string.IsNullOrWhiteSpace(extraArgs[0]))
+        {
+            if (!DateOnly.TryParseExact(
+                    extraArgs[0].Trim(),
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var parsed))
+            {
+                Console.Error.WriteLine($"Error: invalid date '{extraArgs[0]}' (expected yyyy-MM-dd).");
+                return 2;
+            }
+            refDate = parsed;
+        }
+
+        var rep = HabitAdherenceAnalyzer.Analyze(doc, refDate);
+        Console.WriteLine(HabitAdherenceAnalyzer.FormatSummary(rep));
+        foreach (var h in rep.Habits)
+        {
+            Console.WriteLine(FormattableString.Invariant(
+                $"  - {h.Title}: streak={h.CurrentStreak}d (best {h.LongestStreak}d) | 7d={h.Adherence7dPercent:F1}% | 30d={h.Adherence30dPercent:F1}% ({h.TotalCheckins} logs)"
+            ));
+        }
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -335,6 +365,7 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli project <backup.json> [dailyMinutes]");
         Console.WriteLine("  KronoFlow.Cli diff <before.json> <after.json>");
         Console.WriteLine("  KronoFlow.Cli heat <backup.json>");
+        Console.WriteLine("  KronoFlow.Cli habits <backup.json> [yyyy-MM-dd]");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 
@@ -355,6 +386,11 @@ internal static class Program
                 new ScheduleSlotDto { Id = "sl-2", DayOfWeek = 1, StartTime = "09:30", EndTime = "11:00", Title = "OS", Location = "B202" },
             ],
             Flashcards = [new FlashcardDto { Id = "fc-1", Front = "LIFO?", Back = "Stack", Mastery = 4 }],
+            Habits =
+            [
+                new HabitDto { Id = "hb-1", Title = "Read 20 pages", Dates = ["2026-12-08", "2026-12-09", "2026-12-10"] },
+                new HabitDto { Id = "hb-2", Title = "Algorithm drill", Dates = ["2026-12-09"] },
+            ],
         };
 
         var audit = BackupAuditService.Validate(sample);
@@ -367,6 +403,10 @@ internal static class Program
 
         string ics = BackupAuditService.ExportIcsCalendar(sample.Slots, new DateOnly(2026, 12, 7));
         Trace.Assert(ics.Contains("BEGIN:VCALENDAR") && ics.Contains("SUMMARY:DSA"));
+
+        var habitReport = HabitAdherenceAnalyzer.Analyze(sample, new DateOnly(2026, 12, 10));
+        Trace.Assert(habitReport.TotalHabits == 2 && habitReport.WeakestHabit == "Algorithm drill");
+        Trace.Assert(habitReport.Habits[0].CurrentStreak == 3 && habitReport.Habits[1].CurrentStreak == 1);
 
         Console.WriteLine("KronoFlow.Cli self-test passed.");
         return 0;

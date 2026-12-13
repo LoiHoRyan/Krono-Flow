@@ -39,6 +39,9 @@ public sealed class BackupDocument
 
     [JsonPropertyName("mistakes")]
     public List<MistakeDto> Mistakes { get; set; } = [];
+
+    [JsonPropertyName("habits")]
+    public List<HabitDto> Habits { get; set; } = [];
 }
 
 public sealed class UserProfileDto
@@ -210,4 +213,16 @@ public sealed class MistakeDto
 
     [JsonPropertyName("resolved")]
     public bool Resolved { get; set; }
+}
+
+public sealed class HabitDto
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = "";
+
+    [JsonPropertyName("dates")]
+    public List<string> Dates { get; set; } = [];
 }

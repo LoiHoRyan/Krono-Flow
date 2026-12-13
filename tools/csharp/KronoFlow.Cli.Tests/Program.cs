@@ -343,6 +343,44 @@ static void TestFocusHeatMatrixAnalyzer()
     AssertTrue(rep.PeakMinutes == 90, "Peak slot must equal 90 minutes");
 }
 
+static void TestHabitAdherenceAnalyzer()
+{
+    var doc = new BackupDocument
+    {
+        Habits =
+        [
+            new HabitDto
+            {
+                Id = "h1",
+                Title = "Read 20 pages",
+                Dates = ["2024-02-27", "2024-02-28", "2024-02-29", "2024-03-01", "2024-03-01", "invalid"],
+            },
+            new HabitDto
+            {
+                Id = "h2",
+                Title = "Morning workout",
+                Dates = ["2024-02-10", "2024-02-28", "2024-02-29"],
+            },
+        ],
+    };
+
+    var rep = HabitAdherenceAnalyzer.Analyze(doc, new DateOnly(2024, 3, 1));
+    AssertTrue(rep.TotalHabits == 2, "Must audit 2 habits");
+    AssertTrue(rep.Habits[0].TotalCheckins == 4, "Duplicate and invalid dates must be filtered");
+    AssertTrue(rep.Habits[0].CurrentStreak == 4 && rep.Habits[0].LongestStreak == 4, "Leap-year streak must be 4 days");
+    AssertTrue(Math.Abs(rep.Habits[0].Adherence7dPercent - 57.1) < 0.05, "7d adherence must be 57.1%");
+    AssertTrue(Math.Abs(rep.Habits[0].Adherence30dPercent - 13.3) < 0.05, "30d adherence must be 13.3%");
+    AssertTrue(rep.Habits[1].CurrentStreak == 2 && rep.Habits[1].LongestStreak == 2, "Grace day yesterday must keep 2-day streak alive");
+    AssertTrue(rep.WeakestHabit == "Morning workout", "Weakest habit must be Morning workout");
+    AssertTrue(rep.OverallScore > 0.0, "Overall score must be positive");
+
+    string summary = HabitAdherenceAnalyzer.FormatSummary(rep);
+    AssertTrue(summary.Contains("2024-03-01", StringComparison.Ordinal) && summary.Contains("Weakest: Morning workout", StringComparison.Ordinal), "Summary formatting mismatch");
+
+    var empty = HabitAdherenceAnalyzer.Analyze(new BackupDocument(), new DateOnly(2026, 12, 10));
+    AssertTrue(empty.TotalHabits == 0 && empty.OverallScore == 0.0 && empty.WeakestHabit is null, "Empty habits must return zero summary");
+}
+
 TestGpaConversionsAndTarget();
 TestBackupAuditValidationAndConflicts();
 TestIcsExportEscaping();
@@ -357,6 +395,7 @@ TestWeeklyConsistencyAnalyzer();
 TestSubjectGoalProjector();
 TestBackupDiffService();
 TestFocusHeatMatrixAnalyzer();
+TestHabitAdherenceAnalyzer();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (14 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (15 suites).");
 Debug.Assert(true);
