@@ -2,7 +2,7 @@
 
 import { safeSetItem } from "@/lib/utils";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock, History, RotateCcw, Trophy, X, XCircle } from "lucide-react";
 import { useEscapeKey } from "@/lib/use-escape-key";
 
@@ -52,28 +52,60 @@ export function FlashcardQuizModal({
     }
   }, []);
 
+  const validCards = useMemo(
+    () => cards.filter((c) => c.front.trim().length > 0 && c.back.trim().length > 0),
+    [cards]
+  );
+
+  const uniqueBackCount = useMemo(
+    () => new Set(validCards.map((c) => c.back.trim())).size,
+    [validCards]
+  );
+
   const questions = useMemo(() => {
-    if (!open || cards.length < 2) return [];
-    const shuffled = [...cards].sort((a, b) => {
+    if (!open || validCards.length < 2 || uniqueBackCount < 2) return [];
+    const shuffled = [...validCards].sort((a, b) => {
       const ha = (a.id.charCodeAt(0) + seed * 31) % 97;
       const hb = (b.id.charCodeAt(0) + seed * 31) % 97;
       return ha - hb;
     });
     return shuffled.slice(0, 15).map((card) => {
-      const distractors = cards
-        .filter((c) => c.id !== card.id && c.back !== card.back)
-        .sort((a, b) => ((a.front.length + seed) % 7) - ((b.front.length + seed) % 7))
-        .slice(0, 3)
-        .map((c) => c.back);
+      const seenBacks = new Set<string>([card.back.trim()]);
+      const distractors: string[] = [];
+      const sortedCandidates = [...validCards]
+        .filter((c) => c.id !== card.id)
+        .sort((a, b) => ((a.front.length + seed) % 7) - ((b.front.length + seed) % 7));
+      for (const cand of sortedCandidates) {
+        const cleanBack = cand.back.trim();
+        if (!seenBacks.has(cleanBack)) {
+          seenBacks.add(cleanBack);
+          distractors.push(cand.back);
+          if (distractors.length >= 3) break;
+        }
+      }
       const options = [card.back, ...distractors].sort((a, b) => a.localeCompare(b));
       return { card, options };
     });
-  }, [open, cards, seed]);
+  }, [open, validCards, uniqueBackCount, seed]);
 
-  const finished = (questions.length > 0 && idx >= questions.length) || timedOut;
+  const totalQuestions = questions.length;
+  const accuracyPct = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
+  const finished = totalQuestions > 0 && (idx >= totalQuestions || timedOut);
+  const cur = !finished ? (questions[idx] ?? null) : null;
 
   useEffect(() => {
-    if (!open || timeLimitMins <= 0 || finished || questions.length === 0) return;
+    if (!open) return;
+    setIdx(0);
+    setPicked(null);
+    setScore(0);
+    setWrongList([]);
+    setTimedOut(false);
+    setSavedAttempt(false);
+    setSecsLeft(timeLimitMins * 60);
+  }, [open, timeLimitMins]);
+
+  useEffect(() => {
+    if (!open || timeLimitMins <= 0 || finished || totalQuestions === 0) return;
     const id = setInterval(() => {
       setSecsLeft((prev) => {
         if (prev <= 1) {
@@ -84,10 +116,10 @@ export function FlashcardQuizModal({
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [open, timeLimitMins, finished, questions.length]);
+  }, [open, timeLimitMins, finished, totalQuestions]);
 
   useEffect(() => {
-    if (!finished || savedAttempt || questions.length === 0) return;
+    if (!finished || savedAttempt || totalQuestions === 0) return;
     setSavedAttempt(true);
     const entry: QuizHistoryEntry = {
       id: `${Date.now()}`,
@@ -98,8 +130,8 @@ export function FlashcardQuizModal({
         minute: "2-digit",
       }),
       score,
-      total: questions.length,
-      pct: Math.round((score / questions.length) * 100),
+      total: totalQuestions,
+      pct: Math.round((score / totalQuestions) * 100),
       timedMins: timeLimitMins,
     };
     setHistory((prev) => {
@@ -111,7 +143,56 @@ export function FlashcardQuizModal({
       }
       return next;
     });
-  }, [finished, savedAttempt, questions.length, score, timeLimitMins]);
+  }, [finished, savedAttempt, totalQuestions, score, timeLimitMins]);
+
+  const handleSelectOption = useCallback(
+    (opt: string) => {
+      if (!cur || picked) return;
+      setPicked(opt);
+      if (opt === cur.card.back) setScore((s) => s + 1);
+      else setWrongList((w) => [...w, cur.card]);
+    },
+    [cur, picked]
+  );
+
+  const handleAdvance = useCallback(() => {
+    setPicked(null);
+    setIdx((i) => i + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!open || !cur) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('[data-kf-dialog="true"]')) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "Enter" && picked) {
+        e.preventDefault();
+        handleAdvance();
+        return;
+      }
+      if (!picked) {
+        const keyLower = e.key.toLowerCase();
+        const optIdx =
+          keyLower === "1" || keyLower === "a"
+            ? 0
+            : keyLower === "2" || keyLower === "b"
+            ? 1
+            : keyLower === "3" || keyLower === "c"
+            ? 2
+            : keyLower === "4" || keyLower === "d"
+            ? 3
+            : -1;
+        const choice = optIdx >= 0 ? cur.options[optIdx] : undefined;
+        if (choice !== undefined) {
+          e.preventDefault();
+          handleSelectOption(choice);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, cur, picked, handleSelectOption, handleAdvance]);
 
   useEscapeKey(open, onClose);
 
@@ -128,8 +209,6 @@ export function FlashcardQuizModal({
     setTimeLimitMins(nextMins);
     setSecsLeft(nextMins * 60);
   };
-
-  const cur = questions[idx] ?? null;
 
   return (
     <div
@@ -169,9 +248,9 @@ export function FlashcardQuizModal({
           </div>
         </div>
 
-        {cards.length < 2 ? (
+        {totalQuestions === 0 ? (
           <p className="py-8 text-center text-xs text-[var(--text-muted)]">
-            Cần ít nhất 2 thẻ Flashcard để tạo đề trắc nghiệm tự động.
+            Cần ít nhất 2 thẻ Flashcard có đáp án khác nhau để tạo đề trắc nghiệm tự động.
           </p>
         ) : finished ? (
           <div className="space-y-4 py-4 text-center">
@@ -181,10 +260,10 @@ export function FlashcardQuizModal({
               </div>
             )}
             <div className="font-mono text-3xl font-bold text-[var(--accent)]">
-              {score} / {questions.length}
+              {score} / {totalQuestions}
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
-              Độ chính xác: <strong>{Math.round((score / questions.length) * 100)}%</strong>
+              Độ chính xác: <strong>{accuracyPct}%</strong>
             </p>
             {wrongList.length > 0 && (
               <div className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-left text-xs">
@@ -265,11 +344,7 @@ export function FlashcardQuizModal({
                     key={`${oi}-${opt.slice(0, 20)}`}
                     type="button"
                     disabled={Boolean(picked)}
-                    onClick={() => {
-                      setPicked(opt);
-                      if (isRight) setScore((s) => s + 1);
-                      else setWrongList((w) => [...w, cur.card]);
-                    }}
+                    onClick={() => handleSelectOption(opt)}
                     className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${cls}`}
                   >
                     <span>
@@ -284,19 +359,21 @@ export function FlashcardQuizModal({
               })}
             </div>
 
-            {picked && (
-              <div className="flex justify-end">
+            {picked ? (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-[var(--text-muted)]">Nhấn Enter để sang câu tiếp theo</span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setPicked(null);
-                    setIdx((i) => i + 1);
-                  }}
+                  onClick={handleAdvance}
                   className="btn-primary rounded-xl px-4 py-1.5 text-xs font-medium"
                 >
-                  {idx + 1 >= questions.length ? "Xem kết quả" : "Câu tiếp theo →"}
+                  {idx + 1 >= totalQuestions ? "Xem kết quả" : "Câu tiếp theo →"}
                 </button>
               </div>
+            ) : (
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Mẹo: Nhấn phím 1–4 hoặc A–D để chọn nhanh đáp án.
+              </p>
             )}
           </div>
         ) : null}

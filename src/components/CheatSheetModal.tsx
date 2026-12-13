@@ -1,8 +1,8 @@
 "use client";
 
 import { safeSetItem } from "@/lib/utils";
-import { kfConfirm } from "@/lib/notify";
-
+import { kfConfirm, kfNotify } from "@/lib/notify";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { useEffect, useState } from "react";
 import { Code2, Copy, Check, Plus, Trash2, Search, X } from "lucide-react";
@@ -110,14 +110,7 @@ export function CheatSheetModal({
     }
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
@@ -128,25 +121,55 @@ export function CheatSheetModal({
 
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !body.trim()) return;
+    const cleanTitle = title.trim();
+    const cleanBody = body.trim();
+    if (!cleanTitle || !cleanBody) {
+      kfNotify("Vui lòng nhập đầy đủ tên và nội dung công thức trước khi lưu.", "warn");
+      return;
+    }
+    const isDup = items.some(
+      (x) =>
+        x.title.trim().toLowerCase() === cleanTitle.toLowerCase() &&
+        x.body.trim() === cleanBody
+    );
+    if (isDup) {
+      kfNotify("Công thức này đã có sẵn trong kho rồi.", "info");
+      return;
+    }
     persist([
-      { id: String(Date.now()), title: title.trim(), category: category.trim() || "Khác", body: body.trim() },
+      {
+        id: String(Date.now()),
+        title: cleanTitle,
+        category: category.trim() || "Khác",
+        body: cleanBody,
+      },
       ...items,
     ]);
     setTitle("");
     setBody("");
+    kfNotify(`Đã lưu "${cleanTitle}" vào kho công thức!`, "success");
   };
 
   const removeItem = async (item: SnippetItem) => {
     const ok = await kfConfirm(`Xóa công thức "${item.title}" khỏi kho?`, "Xóa công thức");
     if (!ok) return;
     persist(items.filter((x) => x.id !== item.id));
+    kfNotify(`Đã xóa "${item.title}".`, "info");
   };
 
-  const copyBody = (item: SnippetItem) => {
-    navigator.clipboard?.writeText(item.body).catch(() => {});
-    setCopiedId(item.id);
-    setTimeout(() => setCopiedId((cur) => (cur === item.id ? null : cur)), 1500);
+  const copyBody = async (item: SnippetItem) => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        kfNotify("Trình duyệt không hỗ trợ sao chép tự động.", "warn");
+        return;
+      }
+      await navigator.clipboard.writeText(item.body);
+      setCopiedId(item.id);
+      kfNotify(`Đã sao chép "${item.title}"!`);
+      setTimeout(() => setCopiedId((cur) => (cur === item.id ? null : cur)), 1500);
+    } catch {
+      kfNotify("Không thể sao chép nội dung vào bộ nhớ tạm.", "warn");
+    }
   };
 
   const filtered = items.filter(
@@ -228,7 +251,12 @@ export function CheatSheetModal({
             onClick={() => {
               const existingIds = new Set(items.map((x) => x.id));
               const missing = DEFAULT_SNIPPETS.filter((d) => !existingIds.has(d.id));
-              if (missing.length > 0) persist([...items, ...missing]);
+              if (missing.length > 0) {
+                persist([...items, ...missing]);
+                kfNotify(`Đã bổ sung ${missing.length} mẫu công thức mặc định!`, "success");
+              } else {
+                kfNotify("Kho đã có đầy đủ toàn bộ mẫu mặc định.", "info");
+              }
             }}
             title="Bổ sung các mẫu C++, C#, Python mặc định còn thiếu"
             className="shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
@@ -238,52 +266,67 @@ export function CheatSheetModal({
         </div>
 
         <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">
-          {filtered.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-[var(--text-primary)]">
-                    {item.title}
-                  </span>
-                  <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent)]">
-                    {item.category}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => copyBody(item)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent)]"
-                  >
-                    {copiedId === item.id ? (
-                      <>
-                        <Check className="h-3 w-3 text-emerald-500" /> Đã chép
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" /> Chép
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void removeItem(item)}
-                    aria-label="Xóa công thức"
-                    title="Xóa công thức"
-                    className="text-[var(--text-muted)] hover:text-rose-500"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-              <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[var(--bg-surface)] p-2 font-mono text-[11px] text-[var(--text-secondary)]">
-                {item.body}
-              </pre>
+          {filtered.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-8 text-center text-xs text-[var(--text-muted)]">
+              <p>Không tìm thấy công thức nào khớp với &ldquo;{query.trim()}&rdquo;.</p>
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="mt-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-medium text-[var(--accent)] hover:border-[var(--accent)]"
+                >
+                  Xóa từ khóa tìm kiếm
+                </button>
+              )}
             </div>
-          ))}
+          ) : (
+            filtered.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-[var(--text-primary)]">
+                      {item.title}
+                    </span>
+                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent)]">
+                      {item.category}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void copyBody(item)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                    >
+                      {copiedId === item.id ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-500" /> Đã chép
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" /> Chép
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void removeItem(item)}
+                      aria-label="Xóa công thức"
+                      title="Xóa công thức"
+                      className="text-[var(--text-muted)] hover:text-rose-500"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[var(--bg-surface)] p-2 font-mono text-[11px] text-[var(--text-secondary)]">
+                  {item.body}
+                </pre>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Copy, Download, NotebookPen, Save, Trash2, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { kfConfirm, kfNotify } from "@/lib/notify";
+import { useEscapeKey } from "@/lib/use-escape-key";
 import { getLocalDateIso, safeSetItem } from "@/lib/utils";
 
 export function QuickScratchpad({
@@ -18,6 +19,7 @@ export function QuickScratchpad({
   const { lang } = useLang();
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
+  const lastSavedContentRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -28,14 +30,7 @@ export function QuickScratchpad({
     }
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   const handleChange = (val: string) => {
     setText(val);
@@ -46,10 +41,24 @@ export function QuickScratchpad({
     }
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!text.trim()) return;
-    navigator.clipboard?.writeText(text).catch(() => {});
-    kfNotify(lang === "vi" ? "Đã sao chép nội dung giấy nháp!" : "Copied scratchpad!");
+    try {
+      if (!navigator.clipboard?.writeText) {
+        kfNotify(
+          lang === "vi" ? "Trình duyệt không hỗ trợ sao chép tự động." : "Clipboard is unavailable.",
+          "warn"
+        );
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      kfNotify(lang === "vi" ? "Đã sao chép nội dung giấy nháp!" : "Copied scratchpad!");
+    } catch {
+      kfNotify(
+        lang === "vi" ? "Không thể sao chép vào bộ nhớ tạm." : "Failed to copy to clipboard.",
+        "warn"
+      );
+    }
   };
 
   const handleDownloadTxt = () => {
@@ -68,8 +77,23 @@ export function QuickScratchpad({
   };
 
   const handleSaveToNotes = async () => {
+    if (saving) return;
     const content = text.trim();
-    if (!content) return;
+    if (!content) {
+      kfNotify(
+        lang === "vi" ? "Giấy nháp đang trống, hãy nhập nội dung trước khi lưu." : "Scratchpad is empty.",
+        "warn"
+      );
+      return;
+    }
+    if (lastSavedContentRef.current === content) {
+      const allowDuplicate = await kfConfirm(
+        lang === "vi"
+          ? "Nội dung này vừa được lưu thành Ghi chú. Bạn vẫn muốn tạo thêm một bản sao?"
+          : "This exact content was just saved to Notes. Create a duplicate note?"
+      );
+      if (!allowDuplicate) return;
+    }
     setSaving(true);
     try {
       const firstLine = content.split("\n")[0]?.slice(0, 48).trim() || `Ghi chú nháp ${getLocalDateIso()}`;
@@ -79,6 +103,7 @@ export function QuickScratchpad({
         body: JSON.stringify({ title: firstLine, content }),
       });
       if (res.ok) {
+        lastSavedContentRef.current = content;
         kfNotify(lang === "vi" ? "Đã lưu giấy nháp thành Ghi chú mới!" : "Saved scratchpad to Notes!");
         onRefresh?.();
       } else {
@@ -114,7 +139,7 @@ export function QuickScratchpad({
           <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={handleCopy}
+              onClick={() => void handleCopy()}
               disabled={!text.trim()}
               title={lang === "vi" ? "Sao chép nhanh" : "Copy"}
               className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] disabled:opacity-40"
@@ -132,14 +157,16 @@ export function QuickScratchpad({
             </button>
             <button
               type="button"
+              disabled={!text.trim()}
               onClick={async () => {
                 if (!text.trim()) return;
                 if (await kfConfirm(lang === "vi" ? "Xóa toàn bộ nội dung giấy nháp hiện tại?" : "Clear all scratchpad content?")) {
                   handleChange("");
+                  lastSavedContentRef.current = null;
                 }
               }}
               title={lang === "vi" ? "Xóa nháp" : "Clear"}
-              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-rose-500"
+              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-rose-500 disabled:opacity-40"
             >
               <Trash2 className="h-4 w-4" />
             </button>

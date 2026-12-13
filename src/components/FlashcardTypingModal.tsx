@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Eye, Keyboard, RotateCcw, X, XCircle } from "lucide-react";
 import { useEscapeKey } from "@/lib/use-escape-key";
 
@@ -37,20 +37,72 @@ export function FlashcardTypingModal({
   const [checked, setChecked] = useState<null | "correct" | "wrong">(null);
   const [showHint, setShowHint] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const deck = useMemo(() => {
     if (!open) return [];
-    return [...cards]
+    return cards
+      .filter((c) => c.front.trim().length > 0 && c.back.trim().length > 0)
       .sort((a, b) => ((a.id.charCodeAt(0) + seed * 19) % 89) - ((b.id.charCodeAt(0) + seed * 19) % 89))
       .slice(0, 20);
   }, [open, cards, seed]);
 
+  const cur = deck[idx] ?? null;
+  const done = deck.length > 0 && idx >= deck.length;
+  const accuracyPct = deck.length > 0 ? Math.round((correctCount / deck.length) * 100) : 0;
+
+  useEffect(() => {
+    if (!open) return;
+    setIdx(0);
+    setInput("");
+    setChecked(null);
+    setShowHint(false);
+    setCorrectCount(0);
+  }, [open]);
+
+  const evaluateAnswer = useCallback(() => {
+    if (!cur || !input.trim() || checked) return;
+    const normUser = normalizeAnswer(input);
+    const normAns = normalizeAnswer(cur.back);
+    const isOk =
+      normAns.length === 0
+        ? input.trim().toLowerCase() === cur.back.trim().toLowerCase()
+        : normUser === normAns ||
+          (normUser.length >= 4 &&
+            normAns.length >= 4 &&
+            (normAns.includes(normUser) || normUser.includes(normAns)));
+    setChecked(isOk ? "correct" : "wrong");
+    if (isOk) setCorrectCount((c) => c + 1);
+  }, [cur, input, checked]);
+
+  const handleNext = useCallback(() => {
+    setIdx((i) => i + 1);
+    setInput("");
+    setChecked(null);
+    setShowHint(false);
+  }, []);
+
+  useEffect(() => {
+    if (open && cur && !checked) {
+      inputRef.current?.focus();
+    }
+  }, [open, cur, checked]);
+
+  useEffect(() => {
+    if (!open || !cur || !checked) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && !document.querySelector('[data-kf-dialog="true"]')) {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, cur, checked, handleNext]);
+
   useEscapeKey(open, onClose);
 
   if (!open) return null;
-
-  const cur = deck[idx] ?? null;
-  const done = deck.length > 0 && idx >= deck.length;
 
   const reset = () => {
     setSeed((s) => s + 1);
@@ -63,21 +115,7 @@ export function FlashcardTypingModal({
 
   const handleCheck = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!cur || !input.trim() || checked) return;
-    const normUser = normalizeAnswer(input);
-    const normAns = normalizeAnswer(cur.back);
-    const isOk =
-      normUser === normAns ||
-      (normUser.length >= 4 && (normAns.includes(normUser) || normUser.includes(normAns)));
-    setChecked(isOk ? "correct" : "wrong");
-    if (isOk) setCorrectCount((c) => c + 1);
-  };
-
-  const handleNext = () => {
-    setIdx((i) => i + 1);
-    setInput("");
-    setChecked(null);
-    setShowHint(false);
+    evaluateAnswer();
   };
 
   const hintText = cur
@@ -123,7 +161,7 @@ export function FlashcardTypingModal({
               {correctCount} / {deck.length}
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
-              Chính xác <strong>{Math.round((correctCount / deck.length) * 100)}%</strong> lượt gõ đáp án!
+              Chính xác <strong>{accuracyPct}%</strong> lượt gõ đáp án!
             </p>
             <button
               type="button"
@@ -153,11 +191,18 @@ export function FlashcardTypingModal({
             )}
 
             <textarea
+              ref={inputRef}
               rows={2}
               value={input}
               disabled={Boolean(checked)}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Gõ đáp án của bạn (không phân biệt hoa/thường hay dấu)..."
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  evaluateAnswer();
+                }
+              }}
+              placeholder="Gõ đáp án của bạn rồi nhấn Enter để kiểm tra (Shift+Enter xuống dòng)..."
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
             />
 
@@ -196,12 +241,17 @@ export function FlashcardTypingModal({
                   >
                     <Eye className="h-3.5 w-3.5" /> {showHint ? "Ẩn gợi ý" : "Gợi ý chữ đầu"}
                   </button>
-                  <button type="submit" className="btn-primary rounded-xl px-4 py-1.5 text-xs font-medium">
+                  <button
+                    type="submit"
+                    disabled={!input.trim()}
+                    className="btn-primary rounded-xl px-4 py-1.5 text-xs font-medium disabled:opacity-50"
+                  >
                     Kiểm tra đáp án
                   </button>
                 </>
               ) : (
-                <div className="flex w-full justify-end">
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-[11px] text-[var(--text-muted)]">Nhấn Enter để sang thẻ tiếp theo</span>
                   <button
                     type="button"
                     onClick={handleNext}
