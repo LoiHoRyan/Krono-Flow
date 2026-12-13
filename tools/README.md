@@ -21,7 +21,8 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
 - `pomodoro_goal_sim.py` — Projects remaining Pomodoro blocks and days per subject `targetHours`.
 - `backup_diff.py` — Compares two KronoFlow JSON backup snapshots and reports progress deltas.
 - `pomodoro_heatmatrix.py` — Builds a 7×4 weekday/time-bucket focus heatmatrix in UTC+7.
-- `habit_streak_audit.py` — Audits per-habit streaks, 7-day & 30-day adherence %, overall score, and weakest habit from backup JSON (`28 unit tests`).
+- `habit_streak_audit.py` — Audits per-habit streaks, 7-day & 30-day adherence %, overall score, and weakest habit from backup JSON.
+- `burnout_guard.py` — Evaluates aborted sessions, late-night focus ratio (23:00–04:59 UTC+7), and overload days (`30 unit tests`).
   ```bash
   python tools/python/sm2_scheduler.py --self-test
   python tools/python/grade_predictor.py --self-test
@@ -37,11 +38,12 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   python tools/python/backup_diff.py --self-test
   python tools/python/pomodoro_heatmatrix.py --self-test
   python tools/python/habit_streak_audit.py --self-test
+  python tools/python/burnout_guard.py --self-test
   python -m unittest discover -s tools/python/tests -v
   ```
 
 ## C++20 (`tools/cpp/`)
-- `study_scheduler.hpp`, `study_scheduler.cpp`, `pomodoro_stats.hpp`, `flashcard_sm2.hpp`, `streak_calc.hpp`, `budget_planner.hpp`, `playlist_shuffle.hpp`, `spaced_leitner.hpp`, `pomodoro_coach.hpp`, `exam_countdown.hpp`, `grade_gpa.hpp`, `note_wordcount.hpp`, `pomodoro_heatmatrix.hpp`, `habit_tracker.hpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, 0/1 knapsack sprint packer, SM-2 & Leitner 5-box review forecasters, streak/XP calculator, 50/30/20 budget forecaster, seeded Pomodoro playlist packer, interruption cadence coach, civil-date exam countdown, exact linear/step GPA engine, Markdown reading-time analyzer, 7×4 focus heatmatrix, and habit streak/adherence tracker (`26 CTest targets`).
+- `study_scheduler.hpp`, `study_scheduler.cpp`, `pomodoro_stats.hpp`, `flashcard_sm2.hpp`, `streak_calc.hpp`, `budget_planner.hpp`, `playlist_shuffle.hpp`, `spaced_leitner.hpp`, `pomodoro_coach.hpp`, `exam_countdown.hpp`, `grade_gpa.hpp`, `note_wordcount.hpp`, `pomodoro_heatmatrix.hpp`, `habit_tracker.hpp`, `burnout_guard.hpp`, `CMakeLists.txt` — Timetable overlap detector, daily study-gap extractor, weighted exam-hour allocator, 0/1 knapsack sprint packer, SM-2 & Leitner 5-box review forecasters, streak/XP calculator, 50/30/20 budget forecaster, seeded Pomodoro playlist packer, interruption cadence coach, civil-date exam countdown, exact linear/step GPA engine, Markdown reading-time analyzer, 7×4 focus heatmatrix, habit streak/adherence tracker, and burnout risk calculator (`28 CTest targets`).
   ```bash
   cmake -S tools/cpp -B tools/cpp/build
   cmake --build tools/cpp/build
@@ -49,7 +51,7 @@ Standalone CLI utilities and database scripts that complement the Next.js web ap
   ```
 
 ## C# / .NET (`tools/csharp/KronoFlow.Cli/`)
-- `KronoFlow.Cli` — Cross-platform .NET CLI to audit backup JSON integrity, simulate target GPA requirements, analyze study/habit streaks, and export `.ics` timetables (`15 test suites`).
+- `KronoFlow.Cli` — Cross-platform .NET CLI to audit backup JSON integrity, simulate target GPA requirements, analyze study/habit streaks, score burnout risk, and export `.ics` timetables (`16 test suites`).
   ```bash
   dotnet run --project tools/csharp/KronoFlow.Cli -- --self-test
   dotnet run --project tools/csharp/KronoFlow.Cli.Tests
