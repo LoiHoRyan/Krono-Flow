@@ -329,13 +329,82 @@ export const PRESET_AVATARS: { id: string; label: string; url: string }[] = [
   { id: "av12", label: "Kim cương", url: makeSvgAvatar("#f3e8ff", "#d8b4fe", "💎") },
 ];
 
+export const DEFAULT_APPEARANCE = {
+  theme: "pure-white",
+  wallpaper: "none",
+  customAccent: null as string | null,
+  fontStyle: "editorial",
+  borderRadius: "normal",
+  fontScale: "100%" as "95%" | "100%" | "108%",
+  glassOpacity: 96,
+  uiDensity: "cozy" as "compact" | "cozy" | "spacious",
+  crispBorder: false,
+  warmLevel: 0,
+} as const;
+
+export const APPEARANCE_RESET_EVENT = "kronoflow-appearance-reset";
+export const FONT_SCALE_CHANGE_EVENT = "kronoflow-font-scale-change";
+
+const LEGACY_THEME_ALIASES: Record<string, string> = {
+  "nord-slate": "charcoal",
+  "midnight-ink": "charcoal",
+  "warm-paper": "ivory",
+};
+
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+export function resolveTheme(themeId?: string | null): ThemeDef {
+  const mapped = themeId ? (LEGACY_THEME_ALIASES[themeId] ?? themeId) : DEFAULT_APPEARANCE.theme;
+  return THEMES.find((x) => x.id === mapped) ?? THEMES[0]!;
+}
+
+export function resolveThemeId(themeId?: string | null): string {
+  return resolveTheme(themeId).id;
+}
+
+export function isDarkTheme(themeId?: string | null): boolean {
+  return resolveTheme(themeId).mode === "dark";
+}
+
+export function resolveFontStyle(fontStyle?: string | null) {
+  return FONT_STYLES.find((f) => f.id === fontStyle) ?? FONT_STYLES[0]!;
+}
+
+export function resolveFontStyleId(fontStyle?: string | null): string {
+  return resolveFontStyle(fontStyle).id;
+}
+
+export function resolveBorderRadius(borderRadius?: string | null) {
+  return RADIUS_PRESETS.find((r) => r.id === borderRadius) ?? RADIUS_PRESETS[1]!;
+}
+
+export function resolveBorderRadiusId(borderRadius?: string | null): string {
+  return resolveBorderRadius(borderRadius).id;
+}
+
+export function resolveCustomAccent(customAccent?: string | null): string | null {
+  if (!customAccent) return null;
+  const trimmed = customAccent.trim();
+  return HEX_COLOR_RE.test(trimmed) ? trimmed : null;
+}
+
+export function resolveWallpaper(wallpaper?: string | null): string {
+  if (!wallpaper) return DEFAULT_APPEARANCE.wallpaper;
+  const trimmed = wallpaper.trim();
+  if (!trimmed) return DEFAULT_APPEARANCE.wallpaper;
+  if (WALLPAPERS.some((w) => w.id === trimmed)) return trimmed;
+  if (/^https?:\/\/[^\s"'()<>]+$/i.test(trimmed)) return trimmed;
+  return DEFAULT_APPEARANCE.wallpaper;
+}
+
 export function applyThemeToDocument(
   themeId: string,
   customAccent?: string | null,
   fontStyle?: string | null,
   borderRadius?: string | null
 ) {
-  const t = THEMES.find((x) => x.id === themeId) ?? THEMES[0]!;
+  if (typeof document === "undefined") return;
+  const t = resolveTheme(themeId);
   const root = document.documentElement;
   root.classList.toggle("dark", t.mode === "dark");
   root.style.setProperty("--bg-canvas", t.canvas);
@@ -346,17 +415,80 @@ export function applyThemeToDocument(
   root.style.setProperty("--text-secondary", t.textSecondary);
   root.style.setProperty("--text-muted", t.textMuted);
 
-  const activeAccent =
-    customAccent && /^#[0-9a-fA-F]{6}$/.test(customAccent) ? customAccent : t.accent;
+  const validAccent = resolveCustomAccent(customAccent);
+  const activeAccent = validAccent ?? t.accent;
   root.style.setProperty("--accent", activeAccent);
-  root.style.setProperty("--accent-soft", customAccent ? `${activeAccent}22` : t.accentSoft);
+  root.style.setProperty("--accent-soft", validAccent ? `${validAccent}22` : t.accentSoft);
 
-  const font = FONT_STYLES.find((f) => f.id === fontStyle) ?? FONT_STYLES[0]!;
+  const font = resolveFontStyle(fontStyle);
   root.style.setProperty("--active-heading-font", font.headingVar);
   root.style.setProperty("--active-body-font", font.bodyVar);
 
-  const rad = RADIUS_PRESETS.find((r) => r.id === borderRadius) ?? RADIUS_PRESETS[1]!;
+  const rad = resolveBorderRadius(borderRadius);
   root.style.setProperty("--card-radius", rad.value);
+}
+
+const APPEARANCE_STORAGE_DEFAULTS: Record<string, string> = {
+  "kronoflow-font-scale": DEFAULT_APPEARANCE.fontScale,
+  "kronoflow-glass-opacity": String(DEFAULT_APPEARANCE.glassOpacity),
+  "kronoflow-warm-filter": String(DEFAULT_APPEARANCE.warmLevel),
+  "kronoflow-auto-theme": "off",
+  "kronoflow-density": "comfortable",
+  "kronoflow-ui-density": DEFAULT_APPEARANCE.uiDensity,
+  "kronoflow-crisp-border": "off",
+  "kronoflow-high-contrast": "off",
+  "kronoflow-eink": "off",
+  "kronoflow-reduce-motion": "off",
+  "kronoflow-wide-layout": "off",
+  "kronoflow-btn-pill": "off",
+  "kronoflow-flat-cards": "off",
+  "kronoflow-eyecare-202020": "off",
+};
+
+const APPEARANCE_HTML_CLASSES = [
+  "compact-ui",
+  "high-contrast",
+  "eink-mode",
+  "reduce-motion",
+  "btn-pill",
+  "flat-cards",
+  "privacy-mode",
+] as const;
+
+export function resetAppearanceStorageAndDocument() {
+  if (typeof window !== "undefined") {
+    for (const [key, val] of Object.entries(APPEARANCE_STORAGE_DEFAULTS)) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+  }
+
+  if (typeof document !== "undefined") {
+    const root = document.documentElement;
+    for (const cls of APPEARANCE_HTML_CLASSES) {
+      root.classList.remove(cls);
+    }
+    root.dataset.crispBorder = "off";
+    root.dataset.uiDensity = DEFAULT_APPEARANCE.uiDensity;
+    root.style.fontSize = DEFAULT_APPEARANCE.fontScale;
+    root.style.setProperty("--glass-opacity", String(DEFAULT_APPEARANCE.glassOpacity / 100));
+    applyThemeToDocument(
+      DEFAULT_APPEARANCE.theme,
+      DEFAULT_APPEARANCE.customAccent,
+      DEFAULT_APPEARANCE.fontStyle,
+      DEFAULT_APPEARANCE.borderRadius
+    );
+  }
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("kronoflow-warm-change"));
+    window.dispatchEvent(new Event("kronoflow-layout-change"));
+    window.dispatchEvent(new Event(FONT_SCALE_CHANGE_EVENT));
+    window.dispatchEvent(new Event(APPEARANCE_RESET_EVENT));
+  }
 }
 
 export function computeLevelInfo(

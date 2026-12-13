@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Eye, X, Clock } from "lucide-react";
 import { kfNotify } from "@/lib/notify";
+import { APPEARANCE_RESET_EVENT } from "@/lib/themes";
 
 const EYECARE_KEY = "kronoflow-eyecare-202020";
 
@@ -18,7 +19,23 @@ export function EyeCareToggle() {
     } catch {
       // ignore
     }
+    const handleReset = () => {
+      setEnabled(false);
+      setAlertOpen(false);
+      setRestSecs(20);
+      if (snoozeTimerRef.current) {
+        clearTimeout(snoozeTimerRef.current);
+        snoozeTimerRef.current = null;
+      }
+      try {
+        localStorage.setItem(EYECARE_KEY, "off");
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener(APPEARANCE_RESET_EVENT, handleReset);
     return () => {
+      window.removeEventListener(APPEARANCE_RESET_EVENT, handleReset);
       if (snoozeTimerRef.current) clearTimeout(snoozeTimerRef.current);
     };
   }, []);

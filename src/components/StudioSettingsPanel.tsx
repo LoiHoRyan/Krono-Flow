@@ -1,11 +1,12 @@
 "use client";
 
-import { kfNotify } from "@/lib/notify";
+import { kfConfirm, kfNotify } from "@/lib/notify";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bell,
   Camera,
+  Check,
   Copy,
   Download,
   KeyRound,
@@ -24,13 +25,25 @@ import {
   Volume2,
   Activity,
 } from "lucide-react";
-import {cn, getLocalDateIso, safeSetItem, safeRemoveItem } from "@/lib/utils";
+import { cn, getLocalDateIso, safeSetItem, safeRemoveItem } from "@/lib/utils";
 import {
+  APPEARANCE_RESET_EVENT,
+  DEFAULT_APPEARANCE,
+  FONT_SCALE_CHANGE_EVENT,
   FONT_STYLES,
   PRESET_AVATARS,
   RADIUS_PRESETS,
   THEMES,
   WALLPAPERS,
+  resetAppearanceStorageAndDocument,
+  resolveBorderRadius,
+  resolveBorderRadiusId,
+  resolveCustomAccent,
+  resolveFontStyle,
+  resolveFontStyleId,
+  resolveTheme,
+  resolveThemeId,
+  resolveWallpaper,
 } from "@/lib/themes";
 import type { UserProfile } from "./DashboardBento";
 import { getUiSoundStyle, isUiSoundsEnabled, playUiTick, setUiSoundsEnabled, setUiSoundStyle, UiSoundStyle } from "@/lib/ui-sounds";
@@ -44,13 +57,24 @@ export interface ExtendedUserProfile extends UserProfile {
 
 export function StudioSettingsPanel({
   user,
+  themeId,
+  customAccent: activeCustomAccent,
+  fontStyle: activeFontStyle,
+  borderRadius: activeBorderRadius,
+  wallpaper: activeWallpaper,
   onApplyLocalTheme,
+  onResetAppearance,
   onApplyLocalAvatar,
   onExportBackup,
   onOpenOnboarding,
   onRefresh,
 }: {
   user: ExtendedUserProfile | null;
+  themeId?: string;
+  customAccent?: string | null;
+  fontStyle?: string;
+  borderRadius?: string;
+  wallpaper?: string;
   onApplyLocalTheme: (
     themeId: string,
     wallpaper: string,
@@ -58,18 +82,28 @@ export function StudioSettingsPanel({
     fontStyle: string,
     borderRadius: string
   ) => void;
+  onResetAppearance?: () => void;
   onApplyLocalAvatar?: (avatarUrl: string | null) => void;
   onExportBackup: () => void;
   onOpenOnboarding?: () => void;
   onRefresh: () => void;
 }) {
-  const [themeTab, setThemeTab] = useState<"light" | "dark">("light");
+  const liveTheme = resolveThemeId(themeId ?? user?.theme);
+  const liveWallpaper = resolveWallpaper(activeWallpaper ?? user?.wallpaper);
+  const liveAccent =
+    resolveCustomAccent(
+      activeCustomAccent !== undefined ? activeCustomAccent : user?.customAccent
+    ) ?? "";
+  const liveFont = resolveFontStyleId(activeFontStyle ?? user?.fontStyle);
+  const liveRadius = resolveBorderRadiusId(activeBorderRadius ?? user?.borderRadius);
+
+  const [themeTab, setThemeTab] = useState<"light" | "dark">(() => resolveTheme(liveTheme).mode);
   const [name, setName] = useState(user?.name ?? "");
   const [bio, setBio] = useState(user?.bio ?? "");
   const [dailyGoal, setDailyGoal] = useState(user?.dailyGoalMinutes ?? 120);
-  const [customAccent, setCustomAccent] = useState(user?.customAccent ?? "");
-  const [fontStyle, setFontStyle] = useState(user?.fontStyle ?? "editorial");
-  const [borderRadius, setBorderRadius] = useState(user?.borderRadius ?? "normal");
+  const [customAccent, setCustomAccent] = useState(liveAccent);
+  const [fontStyle, setFontStyle] = useState(liveFont);
+  const [borderRadius, setBorderRadius] = useState(liveRadius);
   const [avatarUrlInput, setAvatarUrlInput] = useState("");
   const [localAvatar, setLocalAvatar] = useState<string | null>(user?.avatarUrl ?? null);
   const [avatarSaving, setAvatarSaving] = useState(false);
@@ -77,14 +111,21 @@ export function StudioSettingsPanel({
   useEffect(() => {
     setLocalAvatar(user?.avatarUrl ?? null);
   }, [user?.avatarUrl]);
+
+  useEffect(() => {
+    if (!user) return;
+    setName(user.name ?? "");
+    setBio(user.bio ?? "");
+    setDailyGoal(user.dailyGoalMinutes ?? 120);
+  }, [user?.id, user?.name, user?.bio, user?.dailyGoalMinutes]);
+
   const [customUrl, setCustomUrl] = useState(
-    user?.wallpaper?.startsWith("http") ? user.wallpaper : ""
+    liveWallpaper.startsWith("http") ? liveWallpaper : ""
   );
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [restoreMsg, setRestoreMsg] = useState<string | null>(null);
-  const [compactUi, setCompactUi] = useState(
-    typeof document !== "undefined" && document.documentElement.classList.contains("compact-ui")
-  );
+  const [resettingUi, setResettingUi] = useState(false);
+  const [compactUi, setCompactUi] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [celebrationsOn, setCelebrationsOn] = useState(true);
   const [uiSoundsOn, setUiSoundsOn] = useState(false);
@@ -106,6 +147,10 @@ export function StudioSettingsPanel({
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
 
   useEffect(() => {
+    setCompactUi(
+      localStorage.getItem("kronoflow-density") === "compact" ||
+        document.documentElement.classList.contains("compact-ui")
+    );
     setCelebrationsOn(localStorage.getItem("kronoflow-celebrations") !== "off");
     setUiSoundsOn(isUiSoundsEnabled());
     setSoundStyle(getUiSoundStyle());
@@ -143,6 +188,31 @@ export function StudioSettingsPanel({
     }
     setAutoDayNight(localStorage.getItem("kronoflow-auto-theme") === "on");
     setLastBackupAt(localStorage.getItem("kronoflow-last-backup"));
+
+    const syncFontScale = () => {
+      const nextScale = localStorage.getItem("kronoflow-font-scale");
+      if (nextScale === "95%" || nextScale === "100%" || nextScale === "108%") {
+        setFontScale(nextScale);
+      }
+    };
+    const syncOnReset = () => {
+      setFontScale(DEFAULT_APPEARANCE.fontScale);
+      setGlassOpacity(DEFAULT_APPEARANCE.glassOpacity);
+      setCompactUi(false);
+      setAutoDayNight(false);
+      setHighContrast(false);
+      setEinkMode(false);
+      setReduceMotion(false);
+      setWideLayout(false);
+      setPillButtons(false);
+      setFlatCards(false);
+    };
+    window.addEventListener(FONT_SCALE_CHANGE_EVENT, syncFontScale);
+    window.addEventListener(APPEARANCE_RESET_EVENT, syncOnReset);
+    return () => {
+      window.removeEventListener(FONT_SCALE_CHANGE_EVENT, syncFontScale);
+      window.removeEventListener(APPEARANCE_RESET_EVENT, syncOnReset);
+    };
   }, []);
 
   const toggleCelebrations = () => {
@@ -157,8 +227,10 @@ export function StudioSettingsPanel({
     safeSetItem("kronoflow-auto-theme", next ? "on" : "off");
     if (next) {
       const hr = new Date().getHours();
-      const target = hr >= 19 || hr < 6 ? "nord-slate" : "pure-white";
-      onApplyLocalTheme(target, user?.wallpaper ?? "none", customAccent || null, fontStyle, borderRadius);
+      const target = hr >= 19 || hr < 6 ? "charcoal" : "pure-white";
+      setCurTheme(target);
+      setThemeTab(resolveTheme(target).mode);
+      onApplyLocalTheme(target, curWp, customAccent || null, fontStyle, borderRadius);
     }
   };
 
@@ -193,13 +265,30 @@ export function StudioSettingsPanel({
       : "unsupported"
   );
 
-  const [curTheme, setCurTheme] = useState(user?.theme ?? "pure-white");
-  const [curWp, setCurWp] = useState(user?.wallpaper ?? "none");
+  const [curTheme, setCurTheme] = useState(liveTheme);
+  const [curWp, setCurWp] = useState(liveWallpaper);
 
   useEffect(() => {
-    if (user?.theme) setCurTheme(user.theme);
-    if (user?.wallpaper) setCurWp(user.wallpaper);
-  }, [user?.id, user?.theme, user?.wallpaper]);
+    setCurTheme(liveTheme);
+    setThemeTab(resolveTheme(liveTheme).mode);
+  }, [liveTheme]);
+
+  useEffect(() => {
+    setCurWp(liveWallpaper);
+    setCustomUrl(liveWallpaper.startsWith("http") ? liveWallpaper : "");
+  }, [liveWallpaper]);
+
+  useEffect(() => {
+    setCustomAccent(liveAccent);
+  }, [liveAccent]);
+
+  useEffect(() => {
+    setFontStyle(liveFont);
+  }, [liveFont]);
+
+  useEffect(() => {
+    setBorderRadius(liveRadius);
+  }, [liveRadius]);
 
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -269,55 +358,126 @@ export function StudioSettingsPanel({
     reader.readAsDataURL(file);
   };
 
-  const selectTheme = (themeId: string) => {
-    setCurTheme(themeId);
+  const patchQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+  const enqueueUserPatch = (payload: Record<string, unknown>): Promise<boolean> => {
+    const run = async () => {
+      const res = await fetch("/api/user", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return res.ok;
+    };
+    const next = patchQueueRef.current.then(run, run);
+    patchQueueRef.current = next.then(
+      () => undefined,
+      () => undefined
+    );
+    return next;
+  };
+
+  const selectTheme = (nextThemeId: string) => {
+    const resolved = resolveThemeId(nextThemeId);
+    if (autoDayNight) {
+      setAutoDayNight(false);
+      safeSetItem("kronoflow-auto-theme", "off");
+    }
+    setCurTheme(resolved);
     setCustomAccent("");
-    onApplyLocalTheme(themeId, curWp, null, fontStyle, borderRadius);
-    fetch("/api/user", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ theme: themeId, customAccent: null }),
-    }).catch(() => {});
+    onApplyLocalTheme(resolved, curWp, null, fontStyle, borderRadius);
+    enqueueUserPatch({ theme: resolved, customAccent: null }).catch(() => {});
   };
 
   const selectAccent = (hex: string | null) => {
-    setCustomAccent(hex ?? "");
-    onApplyLocalTheme(curTheme, curWp, hex, fontStyle, borderRadius);
-    fetch("/api/user", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ customAccent: hex }),
-    }).catch(() => {});
+    const validHex = resolveCustomAccent(hex);
+    setCustomAccent(validHex ?? "");
+    onApplyLocalTheme(curTheme, curWp, validHex, fontStyle, borderRadius);
+    enqueueUserPatch({ customAccent: validHex }).catch(() => {});
   };
 
   const selectFont = (nextFont: string) => {
-    setFontStyle(nextFont);
-    onApplyLocalTheme(curTheme, curWp, customAccent || null, nextFont, borderRadius);
-    fetch("/api/user", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fontStyle: nextFont }),
-    }).catch(() => {});
+    const resolved = resolveFontStyleId(nextFont);
+    setFontStyle(resolved);
+    onApplyLocalTheme(curTheme, curWp, customAccent || null, resolved, borderRadius);
+    enqueueUserPatch({ fontStyle: resolved }).catch(() => {});
   };
 
   const selectRadius = (nextRad: string) => {
-    setBorderRadius(nextRad);
-    onApplyLocalTheme(curTheme, curWp, customAccent || null, fontStyle, nextRad);
-    fetch("/api/user", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ borderRadius: nextRad }),
-    }).catch(() => {});
+    const resolved = resolveBorderRadiusId(nextRad);
+    setBorderRadius(resolved);
+    onApplyLocalTheme(curTheme, curWp, customAccent || null, fontStyle, resolved);
+    enqueueUserPatch({ borderRadius: resolved }).catch(() => {});
   };
 
   const selectWallpaper = (wp: string) => {
-    setCurWp(wp);
-    onApplyLocalTheme(curTheme, wp, customAccent || null, fontStyle, borderRadius);
-    fetch("/api/user", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ wallpaper: wp }),
-    }).catch(() => {});
+    const resolved = resolveWallpaper(wp);
+    setCurWp(resolved);
+    if (!resolved.startsWith("http")) setCustomUrl("");
+    onApplyLocalTheme(curTheme, resolved, customAccent || null, fontStyle, borderRadius);
+    enqueueUserPatch({ wallpaper: resolved }).catch(() => {});
+  };
+
+  const handleResetAppearance = async () => {
+    if (resettingUi) return;
+    const confirmed = await kfConfirm(
+      "Khôi phục về Trắng Tinh Khôi, màu nhấn mặc định, phông Newsreader + Lexend, bo góc tiêu chuẩn, nền trơn, cỡ chữ 100%, tắt bộ lọc ấm, nhắc nghỉ mắt và các chế độ hiển thị phụ. Dữ liệu học tập được giữ nguyên 100%.",
+      "Đặt lại giao diện mặc định?"
+    );
+    if (!confirmed) return;
+
+    setResettingUi(true);
+    setThemeTab("light");
+    setCurTheme(DEFAULT_APPEARANCE.theme);
+    setCurWp(DEFAULT_APPEARANCE.wallpaper);
+    setCustomUrl("");
+    setCustomAccent("");
+    setFontStyle(DEFAULT_APPEARANCE.fontStyle);
+    setBorderRadius(DEFAULT_APPEARANCE.borderRadius);
+    setFontScale(DEFAULT_APPEARANCE.fontScale);
+    setGlassOpacity(DEFAULT_APPEARANCE.glassOpacity);
+    setCompactUi(false);
+    setAutoDayNight(false);
+    setHighContrast(false);
+    setEinkMode(false);
+    setReduceMotion(false);
+    setWideLayout(false);
+    setPillButtons(false);
+    setFlatCards(false);
+
+    resetAppearanceStorageAndDocument();
+    onApplyLocalTheme(
+      DEFAULT_APPEARANCE.theme,
+      DEFAULT_APPEARANCE.wallpaper,
+      DEFAULT_APPEARANCE.customAccent,
+      DEFAULT_APPEARANCE.fontStyle,
+      DEFAULT_APPEARANCE.borderRadius
+    );
+    onResetAppearance?.();
+
+    try {
+      const ok = await enqueueUserPatch({
+        theme: DEFAULT_APPEARANCE.theme,
+        wallpaper: DEFAULT_APPEARANCE.wallpaper,
+        customAccent: DEFAULT_APPEARANCE.customAccent,
+        fontStyle: DEFAULT_APPEARANCE.fontStyle,
+        borderRadius: DEFAULT_APPEARANCE.borderRadius,
+      });
+      if (ok) {
+        setRestoreMsg(
+          "Đã khôi phục toàn bộ giao diện mặc định và đồng bộ tài khoản (giữ nguyên 100% dữ liệu học tập)."
+        );
+        kfNotify("Đã đặt lại toàn bộ giao diện về mặc định!");
+      } else {
+        setRestoreMsg("Đã đặt lại giao diện cục bộ, nhưng chưa thể đồng bộ lên máy chủ.");
+        kfNotify("Đã đặt lại giao diện cục bộ, nhưng lỗi đồng bộ máy chủ.", "warn");
+      }
+    } catch {
+      setRestoreMsg("Đã đặt lại giao diện trên máy này (ngoại tuyến).");
+      kfNotify("Đã đặt lại giao diện cục bộ (chưa đồng bộ mạng).", "warn");
+    } finally {
+      setResettingUi(false);
+    }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
@@ -373,7 +533,15 @@ export function StudioSettingsPanel({
     }
   };
 
+  const lightThemeCount = THEMES.filter((t) => t.mode === "light").length;
+  const darkThemeCount = THEMES.filter((t) => t.mode === "dark").length;
   const visibleThemes = THEMES.filter((t) => t.mode === themeTab);
+  const activeThemeObj = resolveTheme(curTheme);
+  const activeFontObj = resolveFontStyle(fontStyle);
+  const activeRadiusObj = resolveBorderRadius(borderRadius);
+  const activeWpLabel = curWp.startsWith("http")
+    ? "Ảnh nền URL riêng"
+    : (WALLPAPERS.find((w) => w.id === curWp)?.label ?? "Nền trơn sạch sẽ");
 
   return (
     <div className="space-y-6">
@@ -474,14 +642,14 @@ export function StudioSettingsPanel({
       </section>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* 16 FULL-PALETTE THEMES */}
+        {/* FULL-PALETTE THEMES */}
         <section className="glass-card card-lift space-y-6 p-6 lg:col-span-7">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Palette className="h-4 w-4 text-[var(--accent)]" />
                 <h3 className="text-base font-medium text-[var(--text-primary)]">
-                  16 Bảng Màu Giao Diện (8 Sáng · 8 Tối)
+                  {THEMES.length} Bảng Màu Giao Diện ({lightThemeCount} Sáng · {darkThemeCount} Tối)
                 </h3>
               </div>
               <div className="inline-flex rounded-xl bg-[var(--bg-elevated)] p-1 text-xs">
@@ -495,7 +663,7 @@ export function StudioSettingsPanel({
                       : "text-[var(--text-muted)]"
                   )}
                 >
-                  Chế độ Sáng (8)
+                  Chế độ Sáng ({lightThemeCount})
                 </button>
                 <button
                   type="button"
@@ -507,9 +675,39 @@ export function StudioSettingsPanel({
                       : "text-[var(--text-muted)]"
                   )}
                 >
-                  Chế độ Tối (8)
+                  Chế độ Tối ({darkThemeCount})
                 </button>
               </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
+              <span className="font-medium text-[var(--text-muted)]">Đang áp dụng:</span>
+              <button
+                type="button"
+                onClick={() => setThemeTab(activeThemeObj.mode)}
+                title="Nhấn để chuyển tới nhóm màu đang dùng"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]"
+              >
+                <span
+                  className="h-2.5 w-2.5 rounded-full border border-black/15"
+                  style={{ backgroundColor: customAccent || activeThemeObj.accent }}
+                />
+                {activeThemeObj.name} ({activeThemeObj.mode === "dark" ? "Tối" : "Sáng"})
+              </button>
+              <span className="rounded-lg bg-[var(--bg-elevated)] px-2 py-0.5">
+                Phông: <strong className="font-medium text-[var(--text-primary)]">{activeFontObj.label.split(" (")[0]}</strong>
+              </span>
+              <span className="rounded-lg bg-[var(--bg-elevated)] px-2 py-0.5">
+                Bo góc: <strong className="font-medium text-[var(--text-primary)]">{activeRadiusObj.label}</strong>
+              </span>
+              <span className="rounded-lg bg-[var(--bg-elevated)] px-2 py-0.5">
+                Nền: <strong className="font-medium text-[var(--text-primary)]">{activeWpLabel}</strong>
+              </span>
+              {customAccent && (
+                <span className="rounded-lg bg-[var(--bg-elevated)] px-2 py-0.5 font-mono">
+                  Nhấn: {customAccent.toUpperCase()}
+                </span>
+              )}
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
@@ -519,14 +717,23 @@ export function StudioSettingsPanel({
                   <button
                     key={t.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => selectTheme(t.id)}
                     className={cn(
-                      "overflow-hidden rounded-xl border p-2 text-left",
+                      "relative overflow-hidden rounded-xl border p-2 text-left transition",
                       active
-                        ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/35"
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)]/45 ring-2 ring-[var(--accent)]/35"
                         : "border-[var(--border-subtle)] hover:border-[var(--accent)]/60"
                     )}
                   >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-2 top-2 inline-flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-sm"
+                      >
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                    )}
                     <div
                       className="flex h-12 items-end justify-between rounded-lg border p-2"
                       style={{ backgroundColor: t.canvas, borderColor: t.border }}
@@ -540,8 +747,15 @@ export function StudioSettingsPanel({
                         style={{ backgroundColor: t.accent }}
                       />
                     </div>
-                    <div className="mt-2 truncate text-xs font-medium text-[var(--text-primary)]">
-                      {t.name}
+                    <div className="mt-2 flex items-center justify-between gap-1">
+                      <span className="truncate text-xs font-medium text-[var(--text-primary)]">
+                        {t.name}
+                      </span>
+                      {active && (
+                        <span className="shrink-0 text-[10px] font-semibold text-[var(--accent)]">
+                          Đang dùng
+                        </span>
+                      )}
                     </div>
                   </button>
                 );
@@ -552,21 +766,25 @@ export function StudioSettingsPanel({
           <div className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="flex flex-col">
-                <label className="flex h-5 items-center gap-1.5 text-xs font-medium text-[var(--text-primary)]">
-                  Màu nhấn riêng
+                <label className="flex h-5 items-center justify-between gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                  <span>Màu nhấn riêng</span>
+                  <span className="font-mono text-[10px] font-normal text-[var(--text-muted)]">
+                    {customAccent ? customAccent.toUpperCase() : "Mặc định"}
+                  </span>
                 </label>
                 <div className="mt-2 flex h-9 items-center gap-2">
                   <input
                     type="color"
-                    value={customAccent || "#2563eb"}
+                    value={customAccent || activeThemeObj.accent}
                     onChange={(e) => selectAccent(e.target.value)}
                     className="h-9 w-11 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-transparent p-0.5"
                   />
                   <button
                     type="button"
                     onClick={() => selectAccent(null)}
-                    className="inline-flex h-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-[var(--text-secondary)]"
-                    title="Về mặc định"
+                    disabled={!customAccent}
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-[var(--text-secondary)] disabled:opacity-45"
+                    title="Về màu nhấn mặc định của bảng màu"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
@@ -654,7 +872,15 @@ export function StudioSettingsPanel({
               />
               <button
                 type="button"
-                onClick={() => customUrl.trim() && selectWallpaper(customUrl.trim())}
+                onClick={() => {
+                  const trimmed = customUrl.trim();
+                  if (!trimmed) return;
+                  if (!/^https?:\/\/[^\s"'()<>]+$/i.test(trimmed)) {
+                    kfNotify("URL ảnh nền phải bắt đầu bằng https:// hoặc http:// và không chứa khoảng trắng.", "warn");
+                    return;
+                  }
+                  selectWallpaper(trimmed);
+                }}
                 className="rounded-xl bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
               >
                 Áp dụng
@@ -1004,6 +1230,7 @@ export function StudioSettingsPanel({
                         setFontScale(val);
                         safeSetItem("kronoflow-font-scale", val);
                         document.documentElement.style.fontSize = val;
+                        window.dispatchEvent(new Event(FONT_SCALE_CHANGE_EVENT));
                       }}
                       className={cn(
                         "rounded-lg px-2.5 py-1 text-[11px] font-medium",
@@ -1175,25 +1402,23 @@ export function StudioSettingsPanel({
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs sm:col-span-2">
                 <span className="text-[var(--text-secondary)]">Màu nhấn yêu thích (1 chạm):</span>
                 <div className="flex items-center gap-1.5">
-                  {savedAccents.map((hex) => (
-                    <button
-                      key={hex}
-                      type="button"
-                      onClick={() => {
-                        setCustomAccent(hex);
-                        onApplyLocalTheme(
-                          user?.theme ?? "pure-white",
-                          user?.wallpaper ?? "none",
-                          hex,
-                          fontStyle,
-                          borderRadius
-                        );
-                      }}
-                      title={hex}
-                      className="h-5 w-5 rounded-full border border-black/15 transition-transform hover:scale-110"
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
+                  {savedAccents.map((hex) => {
+                    const isActive = customAccent.toLowerCase() === hex.toLowerCase();
+                    return (
+                      <button
+                        key={hex}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => selectAccent(hex)}
+                        title={hex}
+                        className={cn(
+                          "h-5 w-5 rounded-full border border-black/15 transition-transform hover:scale-110",
+                          isActive && "ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg-canvas)]"
+                        )}
+                        style={{ backgroundColor: hex }}
+                      />
+                    );
+                  })}
                   {customAccent && !savedAccents.includes(customAccent) && (
                     <button
                       type="button"
@@ -1271,27 +1496,22 @@ export function StudioSettingsPanel({
                   })}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setFontScale("100%");
-                  setGlassOpacity(96);
-                  safeSetItem("kronoflow-font-scale", "100%");
-                  safeSetItem("kronoflow-glass-opacity", "96");
-                  safeSetItem("kronoflow-warm-filter", "0");
-                  safeSetItem("kronoflow-auto-theme", "off");
-                  document.documentElement.style.fontSize = "100%";
-                  document.documentElement.style.setProperty("--glass-opacity", "0.96");
-                  document.documentElement.classList.remove("compact-ui");
-                  window.dispatchEvent(new Event("kronoflow-warm-change"));
-                  onApplyLocalTheme("pure-white", "none", null, "editorial", "normal");
-                  setRestoreMsg("Đã khôi phục giao diện mặc định (giữ nguyên 100% dữ liệu học tập).");
-                }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] sm:col-span-2"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Đặt lại giao diện mặc định (an toàn, không xóa dữ liệu)
-              </button>
+              <div className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 sm:col-span-2">
+                <button
+                  type="button"
+                  disabled={resettingUi}
+                  onClick={handleResetAppearance}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-60"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  {resettingUi
+                    ? "Đang đặt lại giao diện mặc định..."
+                    : "Đặt lại giao diện mặc định (an toàn, không xóa dữ liệu)"}
+                </button>
+                <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+                  Đặt lại: bảng màu (Trắng Tinh Khôi), màu nhấn, cặp phông chữ, độ bo góc, hình nền, cỡ chữ, độ đục kính, bộ lọc ấm, nhắc nghỉ mắt và các chế độ hiển thị phụ. Toàn bộ dữ liệu học tập được giữ nguyên.
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[11px]">
