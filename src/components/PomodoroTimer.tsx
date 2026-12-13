@@ -2,7 +2,7 @@
 
 import { kfNotify, kfConfirm, kfPrompt } from "@/lib/notify";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Play,
   Pause,
@@ -31,10 +31,12 @@ import {
   Bell,
   Presentation,
   Pencil,
+  VolumeX,
+  X,
 } from "lucide-react";
-import {cn, formatDuration, getLocalDateIso, safeSetItem } from "@/lib/utils";
+import { cn, formatDuration, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { ambientEngine, AmbientChannel, BellStyle } from "@/lib/ambient-audio";
-import { MODE_CONFIG, TimerMode, useTimer } from "./TimerProvider";
+import { MODE_CONFIG, StudySceneId, TimerMode, useTimer } from "./TimerProvider";
 import { BreathingModal } from "./BreathingModal";
 import { playUiTick } from "@/lib/ui-sounds";
 
@@ -76,6 +78,9 @@ export function PomodoroTimer({
   onSessionSaved?: () => void;
 }) {
   const timer = useTimer();
+  const timerRef = useRef(timer);
+  timerRef.current = timer;
+  const zenMode = timer.zenMode;
   const [clockTab, setClockTab] = useState<"pomodoro" | "exam" | "stopwatch" | "rehearsal">("pomodoro");
   const [rehTargetMins, setRehTargetMins] = useState(10);
   const [rehElapsed, setRehElapsed] = useState(0);
@@ -130,6 +135,9 @@ export function PomodoroTimer({
         setFlowRunning(false);
         setFlowSecs(0);
         setFlowOpen(false);
+        if (!timer.isRunning && !timer.activeSessionId && timer.hasActiveSessionEffects) {
+          timer.exitSessionEffects({ silent: true });
+        }
         onSessionSaved?.();
       } else {
         kfNotify("Không thể lưu phiên Flowtime lúc này.", "warn");
@@ -200,7 +208,6 @@ export function PomodoroTimer({
     a.click();
     URL.revokeObjectURL(url);
   };
-  const [zenMode, setZenMode] = useState(false);
   const [zenTheme, setZenTheme] = useState<"aurora" | "sunset" | "ocean" | "minimal">("aurora");
   const [breathOpen, setBreathOpen] = useState(false);
   const [pipOpen, setPipOpen] = useState(false);
@@ -341,30 +348,49 @@ export function PomodoroTimer({
     ]);
   };
 
+  // Clean up visual & audio session effects when leaving the focus tab with no active timer
+  useEffect(() => {
+    return () => {
+      const t = timerRef.current;
+      if (t.zenMode) {
+        t.setZenMode(false);
+      }
+      if (!t.isRunning && !t.activeSessionId && t.hasActiveSessionEffects) {
+        t.exitSessionEffects({ silent: true });
+      }
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const t = timerRef.current;
+      if (e.key === "Escape" && t.zenMode) {
+        e.preventDefault();
+        t.setZenMode(false);
+        return;
+      }
       if (document.querySelector('[data-kf-dialog="true"], [role="dialog"]')) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (timer.isRunning) timer.pause();
-        else timer.start();
+        if (t.isRunning) t.pause();
+        else void t.start();
       } else if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        timer.reset();
+        void t.reset();
       } else if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        if (timer.ambient !== "none") {
-          timer.changeAmbient("none");
+        if (t.hasActiveAudio) {
+          t.stopAllAmbient();
         } else {
-          timer.changeAmbient("rain");
+          t.changeAmbient("rain");
         }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [timer]);
+  }, []);
 
   const completedSessions = sessions.filter((s) => s.status === "completed");
   const suggestedMins =
@@ -400,23 +426,10 @@ export function PomodoroTimer({
     .filter((s) => s.status === "completed" && getLocalDateIso(new Date(s.startedAt)) === todayIso)
     .reduce((a, b) => a + b.actualMinutes, 0);
 
-  const applyStudyScene = (scene: "night" | "cafe" | "sprint") => {
-    if (scene === "night") {
-      timer.changeMode("deep_work");
-      timer.changeAmbient("rain");
-      timer.changeVolume(0.4);
-      safeSetItem("kronoflow-warm-filter", "35");
-      window.dispatchEvent(new Event("kronoflow-warm-change"));
-    } else if (scene === "cafe") {
-      timer.changeMode("pomodoro");
-      timer.changeAmbient("cafe");
-      timer.changeVolume(0.35);
-      safeSetItem("kronoflow-warm-filter", "0");
-      window.dispatchEvent(new Event("kronoflow-warm-change"));
-    } else {
-      timer.changeMode("deep_work");
-      timer.changeAmbient("brown");
-      timer.changeVolume(0.3);
+  const applyStudyScene = (scene: StudySceneId) => {
+    const isTogglingOff = timer.activeScene === scene;
+    timer.applyStudyScene(scene);
+    if (!isTogglingOff && scene === "sprint") {
       setClockTab("pomodoro");
     }
   };
@@ -526,14 +539,6 @@ export function PomodoroTimer({
   const [swRunning, setSwRunning] = useState(false);
   const [swSavedMsg, setSwSavedMsg] = useState<string | null>(null);
 
-  // 4-Channel Sound Mixer volumes
-  const [mix, setMix] = useState<Record<AmbientChannel, number>>({
-    rain: 0,
-    brown: 0,
-    cafe: 0,
-    binaural: 0,
-  });
-
   useEffect(() => {
     if (focusedTaskTitle) {
       timer.setNotes(focusedTaskTitle);
@@ -547,8 +552,7 @@ export function PomodoroTimer({
   }, [swRunning]);
 
   const handleMixChange = (ch: AmbientChannel, value: number) => {
-    setMix((prev) => ({ ...prev, [ch]: value }));
-    ambientEngine.setChannelVolume(ch, value);
+    timer.setAmbientChannel(ch, value);
   };
 
   const handleSaveStopwatch = async () => {
@@ -580,6 +584,9 @@ export function PomodoroTimer({
         }
         setSwSeconds(0);
         setSwSavedMsg(`Đã lưu ${mins} phút bấm giờ vào PostgreSQL!`);
+        if (!timer.isRunning && !timer.activeSessionId && timer.hasActiveSessionEffects) {
+          timer.exitSessionEffects({ silent: true });
+        }
         onSessionSaved?.();
         setTimeout(() => setSwSavedMsg(null), 3000);
       } else {
@@ -621,7 +628,7 @@ export function PomodoroTimer({
       style={zenBackdropStyle}
     >
       {zenMode && (
-        <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-[11px] text-white backdrop-blur-md">
+        <div className="mb-3 flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[11px] text-white backdrop-blur-md">
           <span className="mr-1 opacity-75">Zen Cinema:</span>
           {(
             [
@@ -643,6 +650,13 @@ export function PomodoroTimer({
               {lb}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => timer.setZenMode(false)}
+            className="ml-1 inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2.5 py-0.5 font-medium text-white hover:bg-white/25"
+          >
+            <Minimize2 className="h-3 w-3" /> Thoát Zen (Esc)
+          </button>
         </div>
       )}
       <section
@@ -748,15 +762,7 @@ export function PomodoroTimer({
           </button>
           <button
             type="button"
-            onClick={() => {
-              const next = !zenMode;
-              setZenMode(next);
-              if (next && document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(() => {});
-              } else if (!next && document.fullscreenElement) {
-                document.exitFullscreen().catch(() => {});
-              }
-            }}
+            onClick={() => timer.setZenMode(!zenMode)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
           >
             {zenMode ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -800,6 +806,9 @@ export function PomodoroTimer({
                   onClick={() => {
                     setFlowRunning(false);
                     setFlowSecs(0);
+                    if (!timer.isRunning && !timer.activeSessionId && timer.hasActiveSessionEffects) {
+                      timer.exitSessionEffects({ silent: true });
+                    }
                   }}
                   className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--text-muted)]"
                 >
@@ -817,24 +826,62 @@ export function PomodoroTimer({
             <button
               type="button"
               onClick={() => applyStudyScene("night")}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              title={timer.activeScene === "night" ? "Đang bật — nhấn lại để tắt & khôi phục màu màn hình" : "Bật Deep Work 50p, lọc ấm 35% và tiếng mưa"}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-lg border px-2 py-1 transition-colors",
+                timer.activeScene === "night"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              )}
             >
               <Moon className="h-3 w-3" /> Ôn thi khuya
             </button>
             <button
               type="button"
               onClick={() => applyStudyScene("cafe")}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              title={timer.activeScene === "cafe" ? "Đang bật — nhấn lại để tắt & khôi phục" : "Bật Pomodoro 25p và âm thanh quán cà phê"}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-lg border px-2 py-1 transition-colors",
+                timer.activeScene === "cafe"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              )}
             >
               <Coffee className="h-3 w-3" /> Cà phê sáng
             </button>
             <button
               type="button"
               onClick={() => applyStudyScene("sprint")}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              title={timer.activeScene === "sprint" ? "Đang bật — nhấn lại để tắt & khôi phục" : "Bật Deep Work 50p và Brown Noise"}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-lg border px-2 py-1 transition-colors",
+                timer.activeScene === "sprint"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              )}
             >
               <Zap className="h-3 w-3" /> Nước rút 50p
             </button>
+            {timer.hasActiveSessionEffects && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {timer.hasActiveAudio && (
+                  <button
+                    type="button"
+                    onClick={timer.stopAllAmbient}
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1 font-medium text-amber-600 transition-colors hover:bg-amber-500/20 dark:text-amber-400"
+                  >
+                    <VolumeX className="h-3 w-3" /> Tắt âm
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => timer.exitSessionEffects()}
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-1 font-semibold text-rose-600 transition-colors hover:bg-rose-500/20 dark:text-rose-400"
+                >
+                  <X className="h-3 w-3" /> Tắt hiệu ứng / Thoát chế độ phiên
+                </button>
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -1033,6 +1080,9 @@ export function PomodoroTimer({
                   onClick={() => {
                     setRehRunning(false);
                     setRehElapsed(0);
+                    if (!timer.isRunning && !timer.activeSessionId && timer.hasActiveSessionEffects) {
+                      timer.exitSessionEffects({ silent: true });
+                    }
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs text-[var(--text-secondary)]"
                 >
@@ -1076,6 +1126,9 @@ export function PomodoroTimer({
                 onClick={() => {
                   setSwRunning(false);
                   setSwSeconds(0);
+                  if (!timer.isRunning && !timer.activeSessionId && timer.hasActiveSessionEffects) {
+                    timer.exitSessionEffects({ silent: true });
+                  }
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-secondary)]"
               >
@@ -1599,10 +1652,7 @@ export function PomodoroTimer({
             </span>
             <button
               type="button"
-              onClick={() => {
-                ambientEngine.stop();
-                setMix({ rain: 0, brown: 0, cafe: 0, binaural: 0 });
-              }}
+              onClick={timer.stopAllAmbient}
               className="text-[11px] text-[var(--text-muted)] hover:text-rose-500"
             >
               Tắt tất cả
@@ -1618,7 +1668,7 @@ export function PomodoroTimer({
                 <div className="flex justify-between text-[11px]">
                   <span className="font-medium text-[var(--text-primary)]">{ch.label}</span>
                   <span className="font-mono text-[var(--accent)]">
-                    {Math.round(mix[ch.id] * 100)}%
+                    {Math.round(timer.ambientMix[ch.id] * 100)}%
                   </span>
                 </div>
                 <input
@@ -1626,7 +1676,7 @@ export function PomodoroTimer({
                   min={0}
                   max={0.7}
                   step={0.05}
-                  value={mix[ch.id]}
+                  value={timer.ambientMix[ch.id]}
                   onChange={(e) => handleMixChange(ch.id, Number(e.target.value))}
                   className="mt-1 h-1.5 w-full cursor-pointer accent-[var(--accent)]"
                 />
