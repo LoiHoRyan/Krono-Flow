@@ -1,6 +1,7 @@
 "use client";
 
 import { kfNotify } from "@/lib/notify";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { useEffect, useState } from "react";
 import { Flame, Printer,
@@ -37,14 +38,7 @@ export function LastMinuteCramModal({
     return () => clearInterval(id);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
