@@ -185,6 +185,8 @@ export function SmartCalendar({
     setZoomTier((cur) => (cur === "days" ? "months" : cur === "months" ? "years" : "days"));
   };
 
+  const [busyBlockId, setBusyBlockId] = useState<string | null>(null);
+
   const handleQuickAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (quickSaving || !quickTitle.trim()) return;
@@ -219,6 +221,8 @@ export function SmartCalendar({
   };
 
   const toggleDayBlock = async (b: TimeBlockRecord) => {
+    if (busyBlockId) return;
+    setBusyBlockId(b.id);
     try {
       const res = await fetch(`/api/timeblocks/${b.id}`, {
         method: "PATCH",
@@ -232,10 +236,14 @@ export function SmartCalendar({
       }
     } catch {
       kfNotify("Lỗi kết nối khi cập nhật khung giờ.", "warn");
+    } finally {
+      setBusyBlockId(null);
     }
   };
 
   const deleteDayBlock = async (b: TimeBlockRecord) => {
+    if (busyBlockId) return;
+    setBusyBlockId(b.id);
     try {
       const res = await fetch(`/api/timeblocks/${b.id}`, { method: "DELETE" });
       if (res.ok) {
@@ -246,10 +254,16 @@ export function SmartCalendar({
       }
     } catch {
       kfNotify("Lỗi kết nối khi xóa khung giờ.", "warn");
+    } finally {
+      setBusyBlockId(null);
     }
   };
 
   const handleExportIcs = () => {
+    if (exams.length === 0 && timeBlocks.length === 0) {
+      kfNotify("Chưa có lịch thi hay khung giờ nào để xuất .ics.", "info");
+      return;
+    }
     const ics = buildIcsContent(exams, timeBlocks);
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
