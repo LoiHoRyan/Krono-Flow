@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { Binary, Braces, Calculator, Copy, Cpu, KeyRound, X } from "lucide-react";
 import { useEscapeKey } from "@/lib/use-escape-key";
+import { kfNotify } from "@/lib/notify";
+import { copyToClipboard } from "@/lib/utils";
 
 function fmtOps(n: number): string {
   if (!isFinite(n)) return "∞ (Quá lớn)";
@@ -429,7 +431,13 @@ export function TechFinanceLabModal({
                   <span className="truncate font-bold text-[var(--accent)]">{pwOut}</span>
                   <button
                     type="button"
-                    onClick={() => navigator.clipboard?.writeText(pwOut).catch(() => {})}
+                    onClick={async () => {
+                      const ok = await copyToClipboard(pwOut);
+                      kfNotify(
+                        ok ? "Đã sao chép mật khẩu!" : "Không thể sao chép tự động.",
+                        ok ? "success" : "warn"
+                      );
+                    }}
                     className="inline-flex items-center gap-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent)]"
                   >
                     <Copy className="h-3 w-3" /> Chép
