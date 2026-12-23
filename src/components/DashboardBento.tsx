@@ -2,7 +2,7 @@
 
 import { kfNotify, kfConfirm, kfPrompt } from "@/lib/notify";
 
-import { cn, ensureExternalUrl, getLocalDateIso, safeSetItem } from "@/lib/utils";
+import { cn, copyToClipboard, ensureExternalUrl, getLocalDateIso, safeSetItem } from "@/lib/utils";
 
 import { memo, useEffect, useMemo, useState } from "react";
 import {
@@ -1617,7 +1617,7 @@ export function DashboardBento({
               {exams.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     const lines = [
                       "📅 Lịch thi sắp tới:",
                       ...exams.map((ex) => {
@@ -1625,8 +1625,13 @@ export function DashboardBento({
                         return `• ${ex.title} — ${ex.examDate.slice(0, 10)} (${d >= 0 ? `còn ${d} ngày` : "đã qua"})`;
                       }),
                     ];
-                    navigator.clipboard?.writeText(lines.join("\n")).catch(() => {});
-                    kfNotify("Đã sao chép danh sách Lịch thi để gửi nhóm học!");
+                    const copied = await copyToClipboard(lines.join("\n"));
+                    kfNotify(
+                      copied
+                        ? "Đã sao chép danh sách Lịch thi để gửi nhóm học!"
+                        : "Không thể sao chép tự động vào bộ nhớ tạm.",
+                      copied ? "success" : "warn"
+                    );
                   }}
                   title="Sao chép lịch thi gửi nhóm học"
                   className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
