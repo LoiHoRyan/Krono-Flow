@@ -22,6 +22,8 @@ import backup_diff as bdiff  # noqa: E402
 import pomodoro_heatmatrix as phm  # noqa: E402
 import habit_streak_audit as hsa  # noqa: E402
 import burnout_guard as bg  # noqa: E402
+import retention_forecast as rf  # noqa: E402
+import goal_velocity as gv  # noqa: E402
 
 
 class AnalyticsTests(unittest.TestCase):
@@ -486,6 +488,49 @@ class BurnoutGuardTests(unittest.TestCase):
         self.assertEqual(rep.total_sessions, 0)
         self.assertEqual(rep.burnout_score, 0)
         self.assertEqual(rep.risk_level, "LOW")
+
+
+class RetentionForecastTests(unittest.TestCase):
+    def test_at_risk_cards_and_high_tier(self) -> None:
+        payload = {
+            "flashcards": [
+                {"front": "Binary Search", "mastery": 4, "lastReviewedAt": "2026-12-19"},
+                {"front": "AVL Rotation", "mastery": 0, "lastReviewedAt": "2026-12-17"},
+            ]
+        }
+        rep = rf.analyze_retention(payload, today=date(2026, 12, 20))
+        self.assertEqual(rep.total_cards, 2)
+        self.assertEqual(rep.at_risk_count, 1)
+        self.assertEqual(rep.risk_tier, "HIGH")
+
+    def test_empty_flashcards(self) -> None:
+        rep = rf.analyze_retention({"flashcards": []}, today=date(2026, 12, 20))
+        self.assertEqual(rep.total_cards, 0)
+        self.assertEqual(rep.avg_retention_pct, 100.0)
+
+
+class GoalVelocityTests(unittest.TestCase):
+    def test_velocity_eta_and_stalled_subject(self) -> None:
+        payload = {
+            "subjects": [
+                {"id": "s1", "name": "Algorithms", "targetHours": 10},
+                {"id": "s2", "name": "Databases", "targetHours": 5},
+            ],
+            "sessions": [
+                {"subjectId": "s1", "status": "completed", "actualMinutes": 280, "startedAt": "2026-12-18T10:00:00+07:00"},
+            ],
+        }
+        rep = gv.analyze_goal_velocity(payload, today=date(2026, 12, 20), window_days=14)
+        self.assertEqual(rep.total_subjects, 2)
+        self.assertEqual(rep.on_track_count, 1)
+        self.assertEqual(rep.stalled_count, 1)
+        self.assertEqual(rep.subjects[0].subject, "Algorithms")
+        self.assertEqual(rep.subjects[0].eta_days, 16)
+
+    def test_empty_subjects_velocity(self) -> None:
+        rep = gv.analyze_goal_velocity({"subjects": [], "sessions": []}, today=date(2026, 12, 20))
+        self.assertEqual(rep.total_subjects, 0)
+        self.assertEqual(rep.stalled_count, 0)
 
 
 if __name__ == "__main__":

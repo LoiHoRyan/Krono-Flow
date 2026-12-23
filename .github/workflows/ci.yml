@@ -50,6 +50,8 @@ jobs:
           python tools/python/pomodoro_heatmatrix.py --self-test
           python tools/python/habit_streak_audit.py --self-test
           python tools/python/burnout_guard.py --self-test
+          python tools/python/retention_forecast.py --self-test
+          python tools/python/goal_velocity.py --self-test
           python -m unittest discover -s tools/python/tests -v
 
       - name: Build and test C++20 utilities
