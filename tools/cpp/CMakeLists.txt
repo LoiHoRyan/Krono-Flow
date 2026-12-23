@@ -63,6 +63,14 @@ add_executable(burnout_guard
     burnout_guard.cpp
 )
 
+add_executable(retention_forecast
+    retention_forecast.cpp
+)
+
+add_executable(goal_velocity
+    goal_velocity.cpp
+)
+
 add_executable(test_scheduler
     tests/test_scheduler.cpp
     study_scheduler.cpp
@@ -120,6 +128,14 @@ add_executable(test_burnout_guard
     tests/test_burnout_guard.cpp
 )
 
+add_executable(test_retention_forecast
+    tests/test_retention_forecast.cpp
+)
+
+add_executable(test_goal_velocity
+    tests/test_goal_velocity.cpp
+)
+
 if(MSVC)
     target_compile_options(kronoflow_scheduler PRIVATE /W4)
     target_compile_options(pomodoro_stats PRIVATE /W4)
@@ -135,6 +151,8 @@ if(MSVC)
     target_compile_options(pomodoro_heatmatrix PRIVATE /W4)
     target_compile_options(habit_tracker PRIVATE /W4)
     target_compile_options(burnout_guard PRIVATE /W4)
+    target_compile_options(retention_forecast PRIVATE /W4)
+    target_compile_options(goal_velocity PRIVATE /W4)
     target_compile_options(test_scheduler PRIVATE /W4)
     target_compile_options(test_pomodoro_stats PRIVATE /W4)
     target_compile_options(test_flashcard_sm2 PRIVATE /W4)
@@ -149,6 +167,8 @@ if(MSVC)
     target_compile_options(test_pomodoro_heatmatrix PRIVATE /W4)
     target_compile_options(test_habit_tracker PRIVATE /W4)
     target_compile_options(test_burnout_guard PRIVATE /W4)
+    target_compile_options(test_retention_forecast PRIVATE /W4)
+    target_compile_options(test_goal_velocity PRIVATE /W4)
 else()
     target_compile_options(kronoflow_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
@@ -164,6 +184,8 @@ else()
     target_compile_options(pomodoro_heatmatrix PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(habit_tracker PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(burnout_guard PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(retention_forecast PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(goal_velocity PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_scheduler PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_pomodoro_stats PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_flashcard_sm2 PRIVATE -Wall -Wextra -Wpedantic)
@@ -178,6 +200,8 @@ else()
     target_compile_options(test_pomodoro_heatmatrix PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_habit_tracker PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_options(test_burnout_guard PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(test_retention_forecast PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(test_goal_velocity PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 enable_testing()
@@ -195,6 +219,8 @@ add_test(NAME note_wordcount_unit_tests COMMAND test_note_wordcount)
 add_test(NAME pomodoro_heatmatrix_unit_tests COMMAND test_pomodoro_heatmatrix)
 add_test(NAME habit_tracker_unit_tests COMMAND test_habit_tracker)
 add_test(NAME burnout_guard_unit_tests COMMAND test_burnout_guard)
+add_test(NAME retention_forecast_unit_tests COMMAND test_retention_forecast)
+add_test(NAME goal_velocity_unit_tests COMMAND test_goal_velocity)
 add_test(NAME scheduler_cli_self_test COMMAND kronoflow_scheduler --self-test)
 add_test(NAME pomodoro_stats_self_test COMMAND pomodoro_stats --self-test)
 add_test(NAME flashcard_sm2_self_test COMMAND flashcard_sm2 --self-test)
@@ -209,3 +235,5 @@ add_test(NAME note_wordcount_self_test COMMAND note_wordcount --self-test)
 add_test(NAME pomodoro_heatmatrix_self_test COMMAND pomodoro_heatmatrix --self-test)
 add_test(NAME habit_tracker_self_test COMMAND habit_tracker --self-test)
 add_test(NAME burnout_guard_self_test COMMAND burnout_guard --self-test)
+add_test(NAME retention_forecast_self_test COMMAND retention_forecast --self-test)
+add_test(NAME goal_velocity_self_test COMMAND goal_velocity --self-test)
