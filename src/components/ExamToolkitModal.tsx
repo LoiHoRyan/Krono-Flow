@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso, safeSetItem } from "@/lib/utils";
+import { copyToClipboard, getLocalDateIso, safeSetItem } from "@/lib/utils";
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
 
@@ -574,15 +574,18 @@ export function ExamToolkitModal({
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         const md = [
                           `### ${activeCmp.title}`,
                           `| Tiêu chí | ${activeCmp.nameA} | ${activeCmp.nameB} |`,
                           `| --- | --- | --- |`,
                           ...activeCmp.rows.map((r) => `| ${r.criterion} | ${r.colA} | ${r.colB} |`),
                         ].join("\n");
-                        navigator.clipboard?.writeText(md).catch(() => {});
-                        kfNotify("Đã sao chép bảng so sánh Markdown!");
+                        const ok = await copyToClipboard(md);
+                        kfNotify(
+                          ok ? "Đã sao chép bảng so sánh Markdown!" : "Không thể sao chép tự động.",
+                          ok ? "success" : "warn"
+                        );
                       }}
                       className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2 py-1 text-[11px] text-[var(--accent)]"
                     >
