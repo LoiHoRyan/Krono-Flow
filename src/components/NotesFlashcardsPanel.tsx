@@ -1010,6 +1010,7 @@ export function NotesFlashcardsPanel({
   useEffect(() => {
     if (subTab !== "flashcards" || deck.length === 0) return;
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('[data-kf-dialog="true"], [role="dialog"]')) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.code === "Space") {
@@ -1031,24 +1032,32 @@ export function NotesFlashcardsPanel({
   }, [subTab, deck.length]);
 
   const updateMastery = async (card: FlashcardRecord, delta: number) => {
-    setTodayCardsDone((prev) => {
-      const next = prev + 1;
-      try {
-        safeSetItem(`kronoflow-cards-done-${getLocalDateIso()}`, String(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
     const next = Math.max(0, Math.min(5, card.mastery + delta));
-    await fetch(`/api/flashcards/${card.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mastery: next }),
-    });
-    setFlipped(false);
-    if (deck.length > 1) setCardIdx((i) => (i + 1) % deck.length);
-    onRefresh();
+    try {
+      const res = await fetch(`/api/flashcards/${card.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mastery: next }),
+      });
+      if (!res.ok) {
+        kfNotify("Không thể cập nhật mức độ thuộc thẻ lúc này.", "warn");
+        return;
+      }
+      setTodayCardsDone((prev) => {
+        const updated = prev + 1;
+        try {
+          safeSetItem(`kronoflow-cards-done-${getLocalDateIso()}`, String(updated));
+        } catch {
+          // ignore
+        }
+        return updated;
+      });
+      setFlipped(false);
+      if (deck.length > 1) setCardIdx((i) => (i + 1) % deck.length);
+      onRefresh();
+    } catch {
+      kfNotify("Lỗi kết nối khi cập nhật thẻ Flashcard.", "warn");
+    }
   };
 
   const deleteCard = async (id: string) => {
