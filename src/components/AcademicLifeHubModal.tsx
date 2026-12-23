@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso, safeSetItem } from "@/lib/utils";
+import { copyToClipboard, getLocalDateIso, safeSetItem } from "@/lib/utils";
 import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { kfConfirm, kfNotify } from "@/lib/notify";
@@ -427,9 +427,12 @@ export function AcademicLifeHubModal({
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(`Tiêu đề: ${curMail.subject}\n\n${curMail.body}`).catch(() => {});
-                    kfNotify("Đã sao chép trọn bộ Tiêu đề & Nội dung email!");
+                  onClick={async () => {
+                    const ok = await copyToClipboard(`Tiêu đề: ${curMail.subject}\n\n${curMail.body}`);
+                    kfNotify(
+                      ok ? "Đã sao chép trọn bộ Tiêu đề & Nội dung email!" : "Không thể sao chép tự động.",
+                      ok ? "success" : "warn"
+                    );
                   }}
                   className="btn-primary inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px]"
                 >
@@ -554,10 +557,13 @@ export function AcademicLifeHubModal({
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   const txt = `📌 ${shTitle}\n📝 ${shNote}\n🔗 ${shUrl}`;
-                  navigator.clipboard?.writeText(txt).catch(() => {});
-                  kfNotify("Đã sao chép thẻ chia sẻ gửi nhóm!");
+                  const ok = await copyToClipboard(txt);
+                  kfNotify(
+                    ok ? "Đã sao chép thẻ chia sẻ gửi nhóm!" : "Không thể sao chép tự động.",
+                    ok ? "success" : "warn"
+                  );
                 }}
                 className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 font-medium hover:border-[var(--accent)]"
               >
