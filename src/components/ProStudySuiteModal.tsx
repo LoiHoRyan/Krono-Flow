@@ -1,6 +1,6 @@
 "use client";
 
-import { getLocalDateIso } from "@/lib/utils";
+import { copyToClipboard, getLocalDateIso } from "@/lib/utils";
 import { useEscapeKey } from "@/lib/use-escape-key";
 
 import { kfNotify } from "@/lib/notify";
@@ -445,9 +445,12 @@ export function ProStudySuiteModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(essayText).catch(() => {});
-                    kfNotify("Đã sao chép văn bản đã làm sạch!");
+                  onClick={async () => {
+                    const ok = await copyToClipboard(essayText);
+                    kfNotify(
+                      ok ? "Đã sao chép văn bản đã làm sạch!" : "Không thể sao chép tự động.",
+                      ok ? "success" : "warn"
+                    );
                   }}
                   className="btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px]"
                 >
