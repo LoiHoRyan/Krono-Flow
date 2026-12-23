@@ -3,10 +3,11 @@
 import { kfNotify } from "@/lib/notify";
 
 
-import {useState, useEffect } from "react";
+import { useState } from "react";
 import { CheckSquare, FileText, Layers, Plus, Wallet, X } from "lucide-react";
 import { cn, getLocalDateIso } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 type CaptureKind = "todo" | "note" | "card" | "expense";
 
@@ -26,20 +27,19 @@ export function QuickCaptureModal({
   const [amount, setAmount] = useState("50000");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   if (!open) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) return;
+  const submitCapture = async () => {
+    if (saving || !title.trim()) return;
+    if (kind === "expense") {
+      const parsedAmount = Number(amount);
+      if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+        kfNotify(lang === "vi" ? "Số tiền chi tiêu phải lớn hơn 0." : "Expense amount must be positive.", "warn");
+        return;
+      }
+    }
     setSaving(true);
     try {
       let ok = false;
@@ -147,7 +147,10 @@ export function QuickCaptureModal({
         </div>
 
         <form
-          onSubmit={handleSubmit}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitCapture();
+          }}
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
               e.preventDefault();
