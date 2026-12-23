@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Wind, X, Play, Pause, RotateCcw } from "lucide-react";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 const PHASES = [
   { name: "Hít vào chậm qua mũi", seconds: 4, scale: "scale-125", color: "bg-sky-500/25 border-sky-400" },
@@ -38,14 +39,22 @@ export function BreathingModal({
     return () => clearInterval(id);
   }, [open, running]);
 
+  useEscapeKey(open, onClose);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
+      if (document.querySelector('[data-kf-dialog="true"]')) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        setRunning((r) => !r);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   const phase = PHASES[phaseIdx] ?? PHASES[0];
