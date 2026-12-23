@@ -64,6 +64,8 @@ internal static class Program
             "heat" => HandleHeat(doc),
             "habits" => HandleHabits(doc, args.Skip(2).ToArray()),
             "burnout" => HandleBurnout(doc),
+            "retention" => HandleRetention(doc),
+            "velocity" => HandleVelocity(doc),
             _ => UnknownCommand(command),
         };
     }
@@ -350,6 +352,29 @@ internal static class Program
         return 0;
     }
 
+    private static int HandleRetention(BackupDocument doc)
+    {
+        var rep = RetentionForecastAnalyzer.Analyze(doc);
+        Console.WriteLine(FormattableString.Invariant(
+            $"Retention Forecast: {rep.AvgRetentionPercent:F1}% avg | Risk={rep.RiskTier} | AtRisk={rep.AtRiskCount}/{rep.TotalCards} | Due7d={rep.DueNext7Days}"
+        ));
+        return 0;
+    }
+
+    private static int HandleVelocity(BackupDocument doc)
+    {
+        var rep = GoalVelocityAnalyzer.Analyze(doc);
+        Console.WriteLine($"Goal Velocity ({rep.WindowDays}d): {rep.OnTrackCount}/{rep.TotalSubjects} on-track | Stalled={rep.StalledCount}");
+        foreach (var item in rep.Subjects)
+        {
+            var etaText = item.EtaDays == 0 ? "done" : (item.EtaDays is null ? "stalled" : $"{item.EtaDays}d");
+            Console.WriteLine(FormattableString.Invariant(
+                $"  - [{item.Status}] {item.Subject}: rem={item.RemainingMinutes}m | pace={item.DailyVelocityMinutes:F1}m/d | ETA={etaText}"
+            ));
+        }
+        return 0;
+    }
+
     private static int UnknownCommand(string cmd)
     {
         Console.Error.WriteLine($"Unknown command '{cmd}'.");
@@ -377,6 +402,8 @@ internal static class Program
         Console.WriteLine("  KronoFlow.Cli heat <backup.json>");
         Console.WriteLine("  KronoFlow.Cli habits <backup.json> [yyyy-MM-dd]");
         Console.WriteLine("  KronoFlow.Cli burnout <backup.json>");
+        Console.WriteLine("  KronoFlow.Cli retention <backup.json>");
+        Console.WriteLine("  KronoFlow.Cli velocity <backup.json>");
         Console.WriteLine("  KronoFlow.Cli --self-test");
     }
 

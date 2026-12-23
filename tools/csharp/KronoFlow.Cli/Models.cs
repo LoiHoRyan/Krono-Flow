@@ -135,6 +135,18 @@ public sealed class FlashcardDto
 
     [JsonPropertyName("mastery")]
     public int Mastery { get; set; }
+
+    [JsonPropertyName("lastReviewedAt")]
+    public string? LastReviewedAt { get; set; }
+
+    [JsonPropertyName("updatedAt")]
+    public string? UpdatedAt { get; set; }
+
+    [JsonPropertyName("createdAt")]
+    public string? CreatedAt { get; set; }
+
+    [JsonPropertyName("nextReviewAt")]
+    public string? NextReviewAt { get; set; }
 }
 
 public sealed class ExamDto

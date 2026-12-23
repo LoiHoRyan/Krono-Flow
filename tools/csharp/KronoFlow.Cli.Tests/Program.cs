@@ -397,9 +397,57 @@ TestBackupDiffService();
 TestFocusHeatMatrixAnalyzer();
 TestHabitAdherenceAnalyzer();
 TestBurnoutRiskAnalyzer();
+TestRetentionForecastAnalyzer();
+TestGoalVelocityAnalyzer();
 
-Console.WriteLine("KronoFlow.Cli.Tests passed (16 suites).");
+Console.WriteLine("KronoFlow.Cli.Tests passed (18 suites).");
 Debug.Assert(true);
+
+static void TestRetentionForecastAnalyzer()
+{
+    var empty = RetentionForecastAnalyzer.Analyze(new BackupDocument(), new DateOnly(2026, 12, 20));
+    Debug.Assert(empty.TotalCards == 0);
+    Debug.Assert(empty.AvgRetentionPercent == 100.0);
+    Debug.Assert(empty.RiskTier == "LOW");
+
+    var doc = new BackupDocument
+    {
+        Flashcards =
+        [
+            new FlashcardDto { Front = "Binary Search", Mastery = 4, LastReviewedAt = "2026-12-19" },
+            new FlashcardDto { Front = "AVL Rotation", Mastery = 0, LastReviewedAt = "2026-12-17" }
+        ]
+    };
+    var rep = RetentionForecastAnalyzer.Analyze(doc, new DateOnly(2026, 12, 20));
+    Debug.Assert(rep.TotalCards == 2);
+    Debug.Assert(rep.AtRiskCount == 1);
+    Debug.Assert(rep.RiskTier == "HIGH");
+}
+
+static void TestGoalVelocityAnalyzer()
+{
+    var empty = GoalVelocityAnalyzer.Analyze(new BackupDocument(), new DateOnly(2026, 12, 20), 14);
+    Debug.Assert(empty.TotalSubjects == 0);
+    Debug.Assert(empty.StalledCount == 0);
+
+    var doc = new BackupDocument
+    {
+        Subjects =
+        [
+            new SubjectDto { Id = "s1", Name = "Algorithms", TargetHours = 10 },
+            new SubjectDto { Id = "s2", Name = "Databases", TargetHours = 5 }
+        ],
+        Sessions =
+        [
+            new SessionDto { SubjectId = "s1", Status = "completed", ActualMinutes = 280, StartedAt = "2026-12-18T10:00:00+07:00" }
+        ]
+    };
+    var rep = GoalVelocityAnalyzer.Analyze(doc, new DateOnly(2026, 12, 20), 14);
+    Debug.Assert(rep.TotalSubjects == 2);
+    Debug.Assert(rep.OnTrackCount == 1);
+    Debug.Assert(rep.StalledCount == 1);
+    Debug.Assert(rep.Subjects[0].EtaDays == 16);
+}
 
 static void TestBurnoutRiskAnalyzer()
 {
