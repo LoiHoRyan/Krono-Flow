@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Braces, Check, Code2, Copy, Cpu, Download, ShieldAlert, Terminal, Wand2, X } from "lucide-react";
 import { kfNotify } from "@/lib/notify";
+import { useEscapeKey } from "@/lib/use-escape-key";
 
 type MainTab = "codegen" | "patterns" | "pitfalls" | "cli";
 type TargetLang = "cpp" | "csharp" | "python" | "ts";
@@ -48,14 +49,14 @@ const CLI_SUITE: {
       },
       {
         id: "py-exam",
-        name: "exam_readiness, playlist, workload, notes2cards, diff, heatmatrix, habits & burnout_guard",
-        desc: "Chấm điểm kỳ thi, xuất M3U8, cân bằng EDF, tách thẻ Markdown, so sánh backup, ma trận 7×4, kiểm toán thói quen hoặc cảnh báo kiệt sức.",
-        cmd: "python tools/python/burnout_guard.py kronoflow-backup.json",
+        name: "exam_readiness, playlist, workload, notes2cards, diff, heatmatrix, burnout_guard, retention & velocity",
+        desc: "Chấm điểm kỳ thi, xuất M3U8, cân bằng EDF, tách thẻ Markdown, so sánh backup, ma trận 7×4, cảnh báo kiệt sức, dự báo quên thẻ hoặc tốc độ mục tiêu.",
+        cmd: "python tools/python/retention_forecast.py kronoflow-backup.json",
       },
       {
         id: "py-tests",
-        name: "SM-2 & Unit Test Suite (30 tests)",
-        desc: "Chạy toàn bộ bộ kiểm thử Python chuẩn unittest (30 tests) và bộ mô phỏng SM-2.",
+        name: "SM-2 & Unit Test Suite (34 tests)",
+        desc: "Chạy toàn bộ bộ kiểm thử Python chuẩn unittest (34 tests) và bộ mô phỏng SM-2.",
         cmd: "python -m unittest discover -s tools/python/tests -v",
       },
     ],
@@ -66,8 +67,8 @@ const CLI_SUITE: {
     tools: [
       {
         id: "cpp-build",
-        name: "Biên dịch & chạy toàn bộ CTest (28 targets)",
-        desc: "Build toàn bộ 14 tiện ích C++20 (scheduler, stats, sm2, streak, budget, shuffle, leitner, coach, countdown, gpa, wordcount, heatmatrix, habit_tracker, burnout_guard) cùng 14 bộ test.",
+        name: "Biên dịch & chạy toàn bộ CTest (32 targets)",
+        desc: "Build toàn bộ 16 tiện ích C++20 (scheduler, stats, sm2, streak, budget, shuffle, leitner, coach, countdown, gpa, wordcount, heatmatrix, habit_tracker, burnout_guard, retention_forecast, goal_velocity) cùng 16 bộ test.",
         cmd: "cmake -S tools/cpp -B tools/cpp/build && cmake --build tools/cpp/build && ctest --test-dir tools/cpp/build --output-on-failure",
       },
       {
@@ -102,14 +103,14 @@ const CLI_SUITE: {
       },
       {
         id: "cs-report",
-        name: "KronoFlow.Cli report, plan, budget, focus, mistakes, anki, diff, heat, habits & burnout",
-        desc: "Xuất Markdown, chia quỹ ôn thi, chi tiêu, mục tiêu, lỗi sai, Anki TSV, so sánh backup, ma trận giờ vàng, thói quen hoặc rủi ro kiệt sức.",
-        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- burnout kronoflow-backup.json",
+        name: "KronoFlow.Cli report, plan, budget, focus, mistakes, anki, diff, heat, burnout, retention & velocity",
+        desc: "Xuất Markdown, chia quỹ ôn thi, chi tiêu, mục tiêu, lỗi sai, Anki TSV, so sánh backup, ma trận giờ vàng, rủi ro kiệt sức, dự báo trí nhớ hoặc tốc độ mục tiêu.",
+        cmd: "dotnet run --project tools/csharp/KronoFlow.Cli -- retention kronoflow-backup.json",
       },
       {
         id: "cs-tests",
-        name: "KronoFlow.Cli.Tests (16 suites)",
-        desc: "Chạy toàn bộ 16 bộ kiểm thử GPA, lịch, .ics, Streak, Markdown, ExamPrep, ExpenseBudget, FocusTarget, MistakeNotebook, AnkiExporter, Consistency, GoalProjector, BackupDiff, HeatMatrix, HabitAdherence và BurnoutRisk.",
+        name: "KronoFlow.Cli.Tests (18 suites)",
+        desc: "Chạy toàn bộ 18 bộ kiểm thử GPA, lịch, .ics, Streak, Markdown, ExamPrep, ExpenseBudget, FocusTarget, MistakeNotebook, AnkiExporter, Consistency, GoalProjector, BackupDiff, HeatMatrix, HabitAdherence, BurnoutRisk, RetentionForecast và GoalVelocity.",
         cmd: "dotnet run --project tools/csharp/KronoFlow.Cli.Tests",
       },
     ],
@@ -434,14 +435,7 @@ export function CodePolyglotModal({
   const [nElements, setNElements] = useState(100000);
   const [opsPerItem, setOpsPerItem] = useState(20);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector('[data-kf-dialog="true"]')) onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  useEscapeKey(open, onClose);
 
   const modelOut = useMemo(
     () => generateModels(jsonInput, rootName, targetLang, pyStyle),
